@@ -100,6 +100,14 @@ public final class RelaysTab extends LinearLayout {
             words.setOnClickListener(v -> com.eurobuddha.dexicon.integratedaccount.AccountSetup.reveal(act.activity()));
             LayoutParams wl = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT); wl.topMargin = Design.dp(act, 8);
             accountCard.addView(words, wl);
+            TextView search = button("SEARCH THE ARCHIVE AGAIN");
+            search.setOnClickListener(v -> com.eurobuddha.dexicon.integratedaccount.AccountSetup.searchArchive(act.activity(), act.dexNode()));
+            LayoutParams sl = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT); sl.topMargin = Design.dp(act, 8);
+            accountCard.addView(search, sl);
+            TextView about = button("ABOUT THIS ACCOUNT");
+            about.setOnClickListener(v -> com.eurobuddha.dexicon.integratedaccount.AccountSetup.about(act.activity()));
+            LayoutParams al = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT); al.topMargin = Design.dp(act, 8);
+            accountCard.addView(about, al);
             TextView move = button("MOVE TO ATOMIX / PANDAPOOLS");
             move.setOnClickListener(v -> moveAway());
             LayoutParams ml = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT); ml.topMargin = Design.dp(act, 8);

@@ -329,7 +329,7 @@ public class Recovery {
         Pool restored = poolFrom(e);
         // A recipe this device already holds keeps its own signing state: re-checking its reserves (the card's
         // button or the automatic pass) is not a wallet restore and must not pause a key the owner has confirmed.
-        // A recipe new to this device starts held, as before (2.2.44).
+        // A recipe new to this device starts held, as before (0.3.62).
         boolean held = true;
         for (Pool saved : OwnPoolStore.all(ctx)) if (restored.address.equalsIgnoreCase(saved.address)) { held = saved.signingStateUnverified; break; }
         restored.signingStateUnverified = held;

@@ -81,6 +81,7 @@ public final class Account {
         }
         if (!VirtualWallet.handles(verb)) return Route.NODE;
         Account a = get(c, t);
+        if ("newscript".equals(verb)) return a == null ? Route.NODE : Route.ACCOUNT;   // the account guards it (MAJOR-D)
         // No account here yet: a coins read that names an address or a coin can only be about a contract or someone
         // else's coin (there are no account addresses) — a plain chain read. Before 0.3.30 it was refused, so AtomiX /
         // PandaPools opened before account setup showed an empty market (on the Fold, 10 Nov: every pool's reserve read
@@ -90,7 +91,9 @@ public final class Account {
         return a != null ? Route.ACCOUNT : Route.NO_ACCOUNT;
     }
 
-    private static final String PREFS = "dexicon_account_state";
+    private static final String PREFS = "dexicon_account_state", SIGNED_PREFS = "dexicon_account_signed";
+    /** Transaction ids this install signed, newest kept: far more than the second-signer watch ever looks back over. */
+    private static final int SIGNED_CAP = 3000;
     private static volatile Account instance;
     /** The MegaMMR download (~5.6 MB, up to 90 s) runs here, never on the signing worker. */
     private static final ExecutorService ARCHIVE = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "account-archive"); t.setDaemon(true); return t; });
@@ -118,7 +121,7 @@ public final class Account {
     /** The transport of the call being handled: screens come and go, the account outlives them. Worker-thread only. */
     private volatile Transport current;
 
-    private Account(Context c, String secret, String mode, int restoreFloor, Transport node) {
+    private Account(Context c, String secret, String mode, int restoreFloor, boolean floorPending, Transport node) {
         Context app = c.getApplicationContext();
         SharedPreferences sp = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         final String[] fp = {""};   // filled once the keys exist: the cache below is keyed by the seed's fingerprint
@@ -132,6 +135,7 @@ public final class Account {
                 : AccountVault.MODE_ANY.equals(mode) ? AccountKeys.fromAnyPhrase(AccountVault.anyPhraseOf(secret), uses, cache)
                 : AccountKeys.fromPhrase(secret, uses, cache);
         keys.setRestoreFloor(restoreFloor);
+        keys.setRestoreFloorPending(floorPending);
         // the share is defined ONCE, by the app's package (Family): a Config that names another app's share is refused
         int ownSlot = Family.slotOf(app.getPackageName());
         if (ownSlot >= 0 && ownSlot != config.leafSlot)
@@ -165,6 +169,31 @@ public final class Account {
             public boolean savePosted(String json) { return sp.edit().putString("posted_" + fp[0], json).commit(); }
             public int archivedKeys(String nodeId) { return sp.getInt("archived_" + fp[0] + "_" + nodeId.toLowerCase(java.util.Locale.ROOT), 0); }
             public void setArchivedKeys(String nodeId, int n) { sp.edit().putInt("archived_" + fp[0] + "_" + nodeId.toLowerCase(java.util.Locale.ROOT), n).apply(); }
+            public boolean resetPending() { return sp.getBoolean("archive_reset_" + fp[0], false); }
+            public void setResetPending(boolean p) { sp.edit().putBoolean("archive_reset_" + fp[0], p).commit(); }   // commit: durable now
+            public void saveRestoreFloor(int floor) { new AccountVault(app).resolveRestoreFloor(floor); }
+            // what this install signed: its own prefs file (rewritten on every signature, so kept apart from the rest)
+            private final SharedPreferences signedSp = app.getSharedPreferences(SIGNED_PREFS, Context.MODE_PRIVATE);
+            private java.util.LinkedHashSet<String> signed;
+            private java.util.LinkedHashSet<String> signed() {
+                if (signed == null) {
+                    signed = new java.util.LinkedHashSet<>();
+                    try { org.json.JSONArray a = new org.json.JSONArray(signedSp.getString(fp[0], "[]")); for (int i = 0; i < a.length(); i++) signed.add(a.getString(i)); } catch (Exception fresh) { }
+                }
+                return signed;
+            }
+            public synchronized boolean recordSigned(String txnId) {
+                java.util.LinkedHashSet<String> s = signed();
+                s.remove(txnId); s.add(txnId);
+                java.util.Iterator<String> it = s.iterator();
+                while (s.size() > SIGNED_CAP) { it.next(); it.remove(); }
+                return signedSp.edit().putString(fp[0], new org.json.JSONArray(new java.util.ArrayList<>(s)).toString()).commit();
+            }
+            public synchronized boolean signedHere(String txnId) { return signed().contains(txnId); }
+            public String signerState() { return sp.getString("signers_" + fp[0], "{}"); }
+            public boolean saveSignerState(String json) { return sp.edit().putString("signers_" + fp[0], json).commit(); }
+            public String contractScripts() { return sp.getString("contracts_" + fp[0], null); }
+            public void saveContractScripts(String json) { sp.edit().putString("contracts_" + fp[0], json).apply(); }
         };
         this.app = app; this.sp = sp; this.seenKey = "seen_coins_" + fp[0];
         current = node;
@@ -186,7 +215,7 @@ public final class Account {
             catch (AccountVault.Unavailable later) { lockedAt = System.currentTimeMillis(); return null; }   // retry later, delete nothing
             catch (AccountVault.Lost lost) { v.quarantine(); return null; }    // key gone for good: setup offers RESTORE
             v.markCreated();
-            instance = new Account(c, secret, v.mode(), v.restoreFloor(), node);
+            instance = new Account(c, secret, v.mode(), v.restoreFloor(), v.restoreFloorPending(), node);
             v.recordIdentity(instance.keys.fingerprint(), v.mode());
             return instance;
         }
@@ -281,6 +310,7 @@ public final class Account {
                             java.util.Set<String> k = new java.util.HashSet<>();
                             for (String a : wallet.accountAddresses()) k.add(VirtualWallet.norm(a));
                             knownAddresses = k;
+                            wallet.watchSigners();
                             archivePass();
                         }
                         catch (Exception later) { android.util.Log.w(config.appName, "account re-track deferred: " + later); }   // never fails a claim
@@ -322,27 +352,113 @@ public final class Account {
             String nodeId = wallet.archiveWanted();
             if (nodeId == null) { archiveBusy.set(false); return; }
             archiveTriedAt = now; archiveAttempts++;
+            int gen = wallet.archiveGeneration();
             java.util.List<String> addresses = wallet.accountAddresses();
             ARCHIVE.execute(() -> {
                 try {
-                    java.util.List<org.minima.objects.CoinProof> proofs = ArchiveProofs.fetch(addresses);
-                    importBatch(nodeId, addresses.size(), proofs, 0, true);
+                    java.util.List<org.minima.objects.CoinProof> proofs = archive.get(addresses);
+                    importBatch(nodeId, gen, addresses.size(), proofs, 0, new VirtualWallet.ArchiveResult(ARCHIVE_SOURCE), null, null);
                 } catch (Throwable e) { android.util.Log.w(config.appName, "archive fetch deferred: " + e); archiveBusy.set(false); }
             });
         } catch (Throwable e) { archiveBusy.set(false); android.util.Log.w(config.appName, "archive check deferred: " + e); }
     }
 
-    private void importBatch(String nodeId, int keyCount, java.util.List<org.minima.objects.CoinProof> proofs, int from, boolean clean) {
+    /** The archive download; tests replace it, so no test ever contacts the archive. */
+    interface Fetch { java.util.List<org.minima.objects.CoinProof> get(java.util.Collection<String> addresses) throws Exception; }
+    static volatile Fetch archive = ArchiveProofs::fetch;
+
+    /** Which archive answers, as the person is told. */
+    public static final String ARCHIVE_SOURCE = ArchiveProofs.HOST + ":" + ArchiveProofs.PORT;
+    /** What the manual search does, in plain words (owner, 23 Nov 2026). */
+    public static final String ARCHIVE_SEARCH_ABOUT = "Looks for coins of this Trading Account that are older than your node keeps. "
+            + "Use it if a balance looks short after your node was resynced or restored. It moves nothing.\n\n"
+            + "It asks the MegaMMR archive at " + ARCHIVE_SOURCE + " (a download of a few MB), which reports only the coins it holds; "
+            + "your node checks every coin before taking it.";
+    static final String ARCHIVE_BUSY = "The archive is already being searched. Wait for that search to finish, then try again.";
+
+    /**
+     * "Search the archive again": the full archive pass for every account address on the current node, whatever the
+     * stored mark says (it closes the gap the automatic pass cannot see: an archive or node that answered short before).
+     * Safe to repeat: one search at a time (shared with the automatic pass), coins the node holds are skipped, nothing is
+     * signed or sent. A clean search records the mark again. Both callbacks run on the main thread; {@code done} once.
+     * {@code node} is the calling screen's connection: the account outlives screens (MakerService keeps the process), so
+     * the one it stored may have been closed with an earlier screen. The latest progress or result is kept
+     * ({@link #archiveSearchText}), so a screen closed meanwhile can show it when opened again.
+     */
+    public void searchArchive(Transport node, java.util.function.Consumer<String> progress, java.util.function.Consumer<String> done) {
+        if (!archiveBusy.compareAndSet(false, true)) { main().post(() -> { if (done != null) done.accept(ARCHIVE_BUSY); }); return; }
+        searching = true;
+        java.util.function.Consumer<String> shown = s -> { searchText = s; if (progress != null) progress.accept(s); };
+        java.util.function.Consumer<String> ended = s -> { searchText = s; searching = false; if (done != null) done.accept(s); };
+        searchArchive0(node, shown, ended);
+    }
+
+    /** The manual search's latest progress or result in this process; null = none yet. */
+    public String archiveSearchText() { return searchText; }
+    /** A manual search is running. */
+    public boolean archiveSearching() { return searching; }
+    private volatile String searchText;
+    private volatile boolean searching;
+
+    private void searchArchive0(Transport node, java.util.function.Consumer<String> progress, java.util.function.Consumer<String> done) {
+        VirtualWallet.ArchiveResult r = new VirtualWallet.ArchiveResult(ARCHIVE_SOURCE);
+        say(progress, "Asking your node…");
         WORKER.execute(() -> {
-            boolean ok = clean;
+            if (node != null) current = node;
+            String nodeId; java.util.List<String> addresses; int gen;
+            try { wallet.ensureTracked(); gen = wallet.archiveGeneration(); nodeId = wallet.nodeId(); addresses = wallet.accountAddresses(); }
+            catch (Throwable e) { r.failure = "Your node did not answer: " + why(e) + "."; finish(r, done); return; }
+            say(progress, "Asking the archive at " + ARCHIVE_SOURCE + " about " + addresses.size()
+                    + (addresses.size() == 1 ? " address" : " addresses") + " (a download of a few MB)…");
+            ARCHIVE.execute(() -> {
+                java.util.List<org.minima.objects.CoinProof> proofs;
+                try { proofs = archive.get(addresses); }
+                catch (Throwable e) {
+                    r.failure = (unusable(e) ? "The archive's answer could not be used: " : "No answer from the archive at " + ARCHIVE_SOURCE + ": ") + why(e) + ".";
+                    finish(r, done); return;
+                }
+                r.returned = proofs.size();
+                say(progress, "The archive listed " + proofs.size() + (proofs.size() == 1 ? " coin" : " coins")
+                        + " at this account's addresses. Your node is checking each one…");
+                importBatch(nodeId, gen, addresses.size(), proofs, 0, r, progress, done);
+            });
+        });
+    }
+
+    /** The reason, without a closing full stop (the sentence adds its own). */
+    private static String why(Throwable e) {
+        String m = e.getMessage() == null ? e.toString() : e.getMessage();
+        return m.endsWith(".") ? m.substring(0, m.length() - 1) : m;
+    }
+    /** The archive answered, but its reply broke a limit or the protocol (ArchiveProofs), or could not fit in memory. */
+    static boolean unusable(Throwable e) {
+        String m = String.valueOf(e.getMessage());
+        return e instanceof OutOfMemoryError || m.startsWith("ARCHIVE_PROTOCOL") || m.startsWith("ARCHIVE_REPLY_LIMIT") || m.startsWith("ARCHIVE_PROOF_LIMIT");
+    }
+    private static void say(java.util.function.Consumer<String> to, String s) { if (to != null) main().post(() -> to.accept(s)); }
+    private void finish(VirtualWallet.ArchiveResult r, java.util.function.Consumer<String> done) {
+        archiveBusy.set(false);
+        if (done != null) { String t = r.text(); main().post(() -> done.accept(t)); }
+    }
+
+    private void importBatch(String nodeId, int gen, int keyCount, java.util.List<org.minima.objects.CoinProof> proofs, int from,
+                             VirtualWallet.ArchiveResult r, java.util.function.Consumer<String> progress, java.util.function.Consumer<String> done) {
+        WORKER.execute(() -> {
             try {
                 int to = Math.min(proofs.size(), from + VirtualWallet.ARCHIVE_BATCH);
-                ok &= wallet.importArchived(proofs.subList(from, to), line -> android.util.Log.i(config.appName, "archive: " + line));
-                if (to < proofs.size()) { importBatch(nodeId, keyCount, proofs, to, ok); return; }
-                if (ok) wallet.markArchived(nodeId, keyCount);
-                android.util.Log.i(config.appName, "archive pass over " + proofs.size() + " coin(s) " + (ok ? "complete" : "incomplete, retried later"));
-            } catch (Throwable e) { android.util.Log.w(config.appName, "archive import deferred: " + e); }
-            archiveBusy.set(false);
+                wallet.importArchived(proofs.subList(from, to), line -> android.util.Log.i(config.appName, "archive: " + line), r);
+                if (to < proofs.size()) {
+                    say(progress, "Your node checked " + to + " of " + proofs.size() + " coins…");
+                    importBatch(nodeId, gen, keyCount, proofs, to, r, progress, done); return;
+                }
+                boolean marked = r.clean() && wallet.markArchived(nodeId, keyCount, gen);
+                android.util.Log.i(config.appName, "archive pass over " + proofs.size() + " coin(s) " + (marked ? "complete"
+                        : r.clean() ? "clean, but the node lost an account address meanwhile: run again" : "incomplete, retried later"));
+            } catch (Throwable e) {
+                r.failure = "Your node stopped answering while it checked the coins: " + why(e) + ".";
+                android.util.Log.w(config.appName, "archive import deferred: " + e);
+            }
+            finish(r, done);
         });
     }
 
@@ -350,6 +466,7 @@ public final class Account {
         long now = System.currentTimeMillis();
         if (now - scannedAt < 30_000L || app == null) return;
         scannedAt = now;
+        wallet.watchSigners();   // a second signer is looked for on every scan (bounded; never throws)
         try {
             JSONObject r = wallet.handle("coins relevant:true");
             if (r == null || !r.optBoolean("status")) return;
@@ -396,6 +513,34 @@ public final class Account {
             }
             sp.edit().putString(seenKey, new org.json.JSONArray(new java.util.ArrayList<>(seen)).toString()).apply();
         } catch (Exception later) { android.util.Log.w(config.appName, "incoming scan deferred: " + later); }
+    }
+
+    /** What the person must know about this account now (null = nothing), and whether signing is stopped because another
+     *  device signs with it (then "This is the only device now" is offered). Worked out on the worker; delivered on the
+     *  main thread. */
+    public void warnings(java.util.function.BiConsumer<String, Boolean> got) {
+        WORKER.execute(() -> {
+            String halt = wallet.secondSigner(), text = halt;
+            if (halt != null) { String d = wallet.secondSignerDetail(); if (d != null) text = halt + "\n\n" + d; }
+            else {
+                String ahead = wallet.aheadWarning(), end = wallet.exhaustionWarning();
+                text = ahead == null ? end : end == null ? ahead : ahead + "\n\n" + end;
+            }
+            final String t = text; final boolean stopped = halt != null;
+            main().post(() -> got.accept(t, stopped));
+        });
+    }
+
+    /** The person confirmed "This is the only device now" (VirtualWallet.onlyDeviceNow): {@code done} gets null, or why
+     *  signing stays stopped. On the worker; delivered on the main thread. */
+    public void onlyDeviceNow(Transport node, java.util.function.Consumer<String> done) {
+        WORKER.execute(() -> {
+            String err = null;
+            try { if (node != null) current = node; wallet.onlyDeviceNow(); }
+            catch (Exception e) { err = e.getMessage() == null ? e.toString() : e.getMessage(); }
+            final String r = err;
+            main().post(() -> done.accept(r));
+        });
     }
 
     /** The account's receive address (index 0), full 0x and Mx forms: [0x, Mx]. Computed on the worker. */

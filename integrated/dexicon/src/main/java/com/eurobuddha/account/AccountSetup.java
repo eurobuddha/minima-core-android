@@ -38,6 +38,121 @@ public final class AccountSetup {
     private static volatile boolean deferred;
     private static Transport lastNode;
 
+    // ---- seeds, in plain words (owner, 23 Nov 2026): before the first choice, in "About", beside the same-words paths ----
+    public static final String SEPARATE = "Your Trading Account is a separate wallet from your Minima node's wallet. Even with the "
+            + "same 24 words it has its own addresses and its own balance: coins in your node wallet do not appear here until "
+            + "you deposit them.";
+    public static final String NEW_WORDS = "A new set of words for the Trading Account is the better choice: then one leaked "
+            + "phrase cannot cost you both wallets.";
+    /** Review 23 Nov 2026 (MAJOR-B): on stock Minima Core any enabled companion app can read the node's words (postfrom's
+     *  id-injection runs `vault` as ADMIN; core/Minima postfrom.java, CommandRunner.runMultiCommand, vault.java), so an
+     *  account made from those words can be computed and spent by such an app. A password-locked vault prints only the
+     *  encrypted phrase. */
+    public static final String SAME_WORDS = "If you do use your node's 24 words here: on Minima Core, apps you have enabled on "
+            + "your node can read the node's words, and with them this account. Use new words for the Trading Account unless "
+            + "your node's vault is locked with a password.";
+    /** True to AccountKeys and the second-signer watch (VirtualWallet.watchSigners). Each install's leaf counter is raised
+     *  to a wall-clock floor (one leaf per 2 s) and a restore starts past the restore floor (the time floor + 1,800 +
+     *  40,000 leaves), but that is no guard against two LIVE installs: two phones signing within seconds pick the same
+     *  leaf, and a phone still running after the account was restored elsewhere reaches the restored phone's leaves about
+     *  a day later. Text and the watch are the defence: once a signature by another install shows up on chain, this one
+     *  raises its counters past it and (at or above its restore floor) stops signing until the person confirms it is the
+     *  only device. A leaf two live phones already shared stays exposed - so the first phone must stop for good. */
+    public static final String ONE_DEVICE = "Use a Trading Account on ONE device at a time. Restoring it on a second phone is "
+            + "fine once the first has stopped using it for good. Two devices trading with the same Trading Account can "
+            + "expose its keys; if the app sees another device signing, it stops signing here.";
+    static final String[] SEEDS = {SEPARATE, NEW_WORDS, SAME_WORDS, ONE_DEVICE};
+    /** The one-line reminder where the node's own words could be typed (Restore) or used (node seed). */
+    public static final String SAME_WORDS_REMINDER = "Using your node's 24 words? This is still a separate wallet with its own "
+            + "balance. On Minima Core, apps you have enabled on your node can read the node's words, and with them this "
+            + "account: use new words unless your node's vault is locked with a password.";
+    /** Under the words in "Show 24 words" (owner, 23 Nov 2026). */
+    public static final String REVEAL_NOTE = "These words restore your Trading Account only. Your node's wallet is separate, "
+            + "even if you used the same words.";
+    public static final String NODE_SEED_NOTE = "This account comes from your node's seed: your node's 24 words restore it. "
+            + "It is still a separate wallet with its own balance.";
+
+    /** The four points as a short list. */
+    static String seeds() {
+        StringBuilder b = new StringBuilder();
+        for (String s : SEEDS) b.append(b.length() == 0 ? "" : "\n").append("•  ").append(s);
+        return b.toString();
+    }
+
+    /** The same text for an existing account (its info button): never shown again on its own. */
+    public static void about(Activity a) {
+        dialog(a).setTitle(com.eurobuddha.dexicon.HostMode.tr("About your Trading Account")).setView(com.eurobuddha.dexicon.HostMode.translated(pad(a, text(a, seeds(), false)))).setPositiveButton(com.eurobuddha.dexicon.HostMode.tr("OK"), null).show();
+    }
+
+    /**
+     * The account's warnings ({@link Account#warnings}), as a dialog: each text once per process, except "signing is
+     * stopped" (another device signs with this account), which is shown on every call until the person confirms "This is
+     * the only device now" - a second confirmation, then {@link Account#onlyDeviceNow}. Each app calls this when its
+     * account check finds the account open.
+     */
+    public static void warnings(Activity a, Transport node) {
+        Account acc = Account.get(a, node);
+        if (acc == null) return;
+        acc.warnings((text, stopped) -> {
+            if (text == null || a.isFinishing() || a.isDestroyed()) return;
+            AlertDialog open = warningDialog.get();
+            if (open != null && open.isShowing()) return;
+            if (!stopped && !warned.add(text)) return;
+            AlertDialog.Builder b = dialog(a).setTitle(com.eurobuddha.dexicon.HostMode.tr(stopped ? "Signing stopped" : "Your Trading Account")).setView(com.eurobuddha.dexicon.HostMode.translated(pad(a, text(a, text, false))));
+            if (stopped) b.setPositiveButton(com.eurobuddha.dexicon.HostMode.tr(ONLY_DEVICE), (d, w) -> confirmOnlyDevice(a, node, acc)).setNegativeButton(com.eurobuddha.dexicon.HostMode.tr("Not now"), null);
+            else b.setPositiveButton(com.eurobuddha.dexicon.HostMode.tr("OK"), null);
+            warningDialog = new java.lang.ref.WeakReference<>(b.show());
+        });
+    }
+    public static final String ONLY_DEVICE = "This is the only device now";
+    static final String ONLY_DEVICE_CONFIRM = "Only continue if every other device has stopped using this Trading Account for good "
+            + "(its app uninstalled, or its data cleared). This device then signs only past every one-time key the other one used.";
+    private static final java.util.Set<String> warned = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+    private static java.lang.ref.WeakReference<AlertDialog> warningDialog = new java.lang.ref.WeakReference<>(null);
+
+    private static void confirmOnlyDevice(Activity a, Transport node, Account acc) {
+        dialog(a).setTitle(com.eurobuddha.dexicon.HostMode.tr(ONLY_DEVICE + "?")).setView(com.eurobuddha.dexicon.HostMode.translated(pad(a, text(a, ONLY_DEVICE_CONFIRM, false))))
+                .setPositiveButton(com.eurobuddha.dexicon.HostMode.tr(ONLY_DEVICE), (d, w) -> acc.onlyDeviceNow(node, err -> {
+                    if (a.isFinishing() || a.isDestroyed()) return;
+                    Toast.makeText(a, com.eurobuddha.dexicon.HostMode.tr(err == null ? "Signing is on again on this device." : "Signing stays stopped: " + err), Toast.LENGTH_LONG).show();
+                }))
+                .setNegativeButton(com.eurobuddha.dexicon.HostMode.tr("Back"), null).show();
+    }
+
+    /**
+     * "Search the archive again" ({@link Account#searchArchive}), the same in every app: what it does, then progress and
+     * the plain result in place. Closing the dialog never drops the answer: the account keeps the latest progress or
+     * result and this shows it when opened again (a running search is followed again). The dialog is held only weakly,
+     * so a running search never keeps a closed screen alive. {@code node}: the calling screen's connection.
+     */
+    public static void searchArchive(Activity a, Transport node) {
+        Account acc = Account.get(a, node);
+        if (acc == null) { Toast.makeText(a, com.eurobuddha.dexicon.HostMode.tr("The Trading Account is not open yet. Try again in a moment."), Toast.LENGTH_LONG).show(); return; }
+        String last = acc.archiveSearchText();
+        AlertDialog d = dialog(a).setTitle(com.eurobuddha.dexicon.HostMode.tr("Search the archive again"))
+                .setMessage(com.eurobuddha.dexicon.HostMode.tr(last == null ? Account.ARCHIVE_SEARCH_ABOUT : last))
+                .setPositiveButton(com.eurobuddha.dexicon.HostMode.tr(last == null ? "Search" : "Search again"), null).setNegativeButton(com.eurobuddha.dexicon.HostMode.tr("Close"), null).create();
+        searchDialog = new java.lang.ref.WeakReference<>(d);
+        d.setOnShowListener(x -> {
+            android.widget.Button go = d.getButton(AlertDialog.BUTTON_POSITIVE);
+            go.setEnabled(!acc.archiveSearching());
+            go.setOnClickListener(v -> {
+                go.setEnabled(false);
+                acc.searchArchive(node, AccountSetup::searchShown, AccountSetup::searchEnded);   // static: captures no screen
+            });
+        });
+        d.show();
+    }
+    private static java.lang.ref.WeakReference<AlertDialog> searchDialog = new java.lang.ref.WeakReference<>(null);
+    private static void searchShown(String s) { AlertDialog d = searchDialog.get(); if (d != null && d.isShowing()) d.setMessage(com.eurobuddha.dexicon.HostMode.tr(s)); }
+    private static void searchEnded(String s) {
+        AlertDialog d = searchDialog.get();
+        if (d == null || !d.isShowing()) return;
+        d.setMessage(com.eurobuddha.dexicon.HostMode.tr(s));
+        android.widget.Button go = d.getButton(AlertDialog.BUTTON_POSITIVE);
+        if (go != null) { go.setText("Search again"); go.setEnabled(true); }
+    }
+
     private static String app() { return Account.config().appName; }
     private static AlertDialog.Builder dialog(Activity a) {
         Look l = Account.config().look;
@@ -84,9 +199,9 @@ public final class AccountSetup {
         String notice = noticeOf == null ? null : noticeOf.apply(a);
         boolean tradedBefore = notice != null && !notice.isEmpty();
         TextView body = text(a, app() + " keeps its own Trading Account and signs every trade itself. Your Minima node only "
-                + "reads the chain and posts what " + app() + " has already signed — so no other app on this phone can touch "
-                + "these funds, and " + app() + " needs no ADMIN rights.\n\nMove funds in from your Minima wallet with "
-                + "RECEIVE; send them back any time."
+                + "reads the chain and posts what " + app() + " has already signed — so, with new words, no other app on this "
+                + "phone can touch these funds, and " + app() + " needs no ADMIN rights.\n\nMove funds in from your Minima wallet with "
+                + "RECEIVE; send them back any time.\n\n" + seeds()
                 + (tradedBefore ? "\n\n⚠ " + notice : ""), false);
         AlertDialog main = dialog(a).setTitle(com.eurobuddha.dexicon.HostMode.tr("Your Trading Account")).setView(com.eurobuddha.dexicon.HostMode.translated(pad(a, body))).setCancelable(false)
                 .setPositiveButton(com.eurobuddha.dexicon.HostMode.tr("Create new"), (d, w) -> create(a, done))
@@ -200,6 +315,7 @@ public final class AccountSetup {
                 + "everywhere else first.", false));
         box.addView(text(a, "Type each word in its box. A box completes itself as soon as the word is certain; tap a "
                 + "suggestion for short words. You can also paste all 24 words into box 1.", false));
+        box.addView(text(a, SAME_WORDS_REMINDER, false));
         box.addView(words.view);
         AlertDialog d = dialog(a).setTitle(com.eurobuddha.dexicon.HostMode.tr("Restore Trading Account")).setView(com.eurobuddha.dexicon.HostMode.translated(pad(a, box)))
                 .setCancelable(false).setPositiveButton(com.eurobuddha.dexicon.HostMode.tr("Restore"), null).setNegativeButton(com.eurobuddha.dexicon.HostMode.tr("Back"), (x, w) -> back(a, done)).create();
@@ -225,7 +341,7 @@ public final class AccountSetup {
         dialog(a).setTitle(com.eurobuddha.dexicon.HostMode.tr("Derive from your node's seed"))
                 .setView(com.eurobuddha.dexicon.HostMode.translated(pad(a, text(a, app() + " will read ONE value derived from your node's seed. That needs ADMIN once: "
                         + "give " + app() + " ADMIN in Minima Core → Apps, tap Derive, then switch ADMIN off again.\n\n"
-                        + "Your node's 24 words will then also restore this account. Note: on Minima Core any app you have "
+                        + "Your node's 24 words will then also restore this account. " + SEPARATE + "\n\nNote: on Minima Core any app you have "
                         + "enabled could compute the same value, so a new phrase (Create new) is the safer choice.", false))))
                 .setCancelable(false)
                 .setPositiveButton(com.eurobuddha.dexicon.HostMode.tr("Derive"), (d, w) -> { node.reRegister(); new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> node.cmdDirect("seedrandom modifier:" + AccountKeys.DOMAIN, null, 0, new Transport.Reply() {
@@ -252,13 +368,21 @@ public final class AccountSetup {
             AccountVault vault = new AccountVault(a);
             String p = vault.revealPhrase();
             boolean any = AccountVault.MODE_ANY.equals(vault.mode());
-            if (p == null) { Toast.makeText(a, com.eurobuddha.dexicon.HostMode.tr("This account comes from your node's seed: your node's 24 words restore it."), Toast.LENGTH_LONG).show(); return; }
+            if (p == null) { Toast.makeText(a, com.eurobuddha.dexicon.HostMode.tr(NODE_SEED_NOTE), Toast.LENGTH_LONG).show(); return; }
             // No Copy: the 24 words never go on a clipboard any other app can read. Write them down.
-            AlertDialog d = dialog(a).setTitle(com.eurobuddha.dexicon.HostMode.tr(any ? "Trading Account phrase" : "Trading Account words")).setView(com.eurobuddha.dexicon.HostMode.translated(pad(a, text(a, (any ? p : numbered(p)), true))))
-                    .setPositiveButton(com.eurobuddha.dexicon.HostMode.tr("Done"), null).create();
+            String[] t = revealTexts(p, any);
+            LinearLayout box = new LinearLayout(a); box.setOrientation(LinearLayout.VERTICAL);
+            box.addView(text(a, t[1], true));
+            box.addView(text(a, t[2], false));
+            AlertDialog d = dialog(a).setTitle(com.eurobuddha.dexicon.HostMode.tr(t[0])).setView(com.eurobuddha.dexicon.HostMode.translated(pad(a, box))).setPositiveButton(com.eurobuddha.dexicon.HostMode.tr("Done"), null).create();
             secure(d);
             d.show();
         } catch (Exception e) { Toast.makeText(a, com.eurobuddha.dexicon.HostMode.tr(e.getMessage()), Toast.LENGTH_LONG).show(); }
+    }
+
+    /** Title, the words exactly as stored (the phrase as made, or the 24 words numbered), and the note shown under them. */
+    static String[] revealTexts(String phrase, boolean any) {
+        return new String[]{any ? "Trading Account phrase" : "Trading Account words", any ? phrase : numbered(phrase), REVEAL_NOTE};
     }
 
     /** No screenshots, screen recordings or recents thumbnails of the words. */

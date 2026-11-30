@@ -381,8 +381,11 @@ android {
         // not after 12 (review of 2.2.130). P2PManager and P2PManager$1 recompiled from minima-core
         // 4169b72b8cfdd46fe99b4b97f7669b9bde6d202e; new sha256
         // 84f78147b0efad6440419d17713e285d072f6b8ec89cb2a0228745e3cfbf76b0.
-        versionCode 402
-        versionName "2.2.132"
+        // 2.2.133: Dexicon 0.3.81 (f02d5d95b8a3c9df87791061bfd5f60f7f111c9a; AtomiX 0.2.55 engine + its host rules), snapshot
+        // the documented way (import_app('dexicon') + adapt-pandamonium-dexicon.py); the adapter now keeps 2.2.112's quiet
+        // wallet-keeper back-off and drops Dexicon's standalone-only RegisterGateTest.
+        versionCode 403
+        versionName "2.2.133"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // PANDA_SHELL: Pandamonium-style tabs (Wallet/History/Apps/Chat/Node) + the embedded

@@ -222,9 +222,20 @@ final class DirectLink implements NodeLink {
                        'TradingGateTest', 'TwoPagesTest', 'WalletActionsTest',
                        'doors/DoorHostFreshIdentityTest',
                        # the sibling-app gate, which host mode turns off by design
-                       'doors/DoorHostMakerTest', 'maker/GateLivenessTest', 'maker/MakerServicePausedTest']
+                       'doors/DoorHostMakerTest', 'maker/GateLivenessTest', 'maker/MakerServicePausedTest',
+                       # Dexicon 0.3.79: NodeTransportService's re-registration gate (the IPC service is deleted above)
+                       'RegisterGateTest']
     for name in STANDALONE_ONLY:
         (test / 'com/eurobuddha/dexicon' / (name + '.java')).unlink()
+    # Dexicon 0.3.64-0.3.68: Trading Account setup / archive DIALOG tests open an AppCompatActivity, which needs the
+    # standalone app's AppCompat theme (a library module has none) - and host-node mode never offers a Trading Account.
+    # The archive search's logic tests stay.
+    (test / 'com/eurobuddha/account/AccountSetupSeedsTest.java').unlink()
+    arch = test / 'com/eurobuddha/account/ArchiveSearchTest.java'
+    a0 = arch.read_text()
+    a1 = re.sub(r'\n    @Test public void aClosedDialogKeepsTheResult\(\) throws Exception \{.*?\n    \}\n', '\n', a0, count=1, flags=re.S)
+    assert a1 != a0, 'ArchiveSearchTest drift'
+    arch.write_text(a1)
     # The money-path tests that build a real NodeApi (DoorHost withdrawal, market switch) run here as the host package,
     # which DirectNodeApi serves (2.2.35 review: they had been dropped).
     for name in ('doors/DoorHostWithdrawalTest', 'doors/DoorHostSwitchTest'):
@@ -420,6 +431,21 @@ public class HostGateOffTest {
     }
 }
 ''')
+
+    # 3d. Pandamonium 2.2.112, kept across snapshots (2.2.133: the Dexicon 0.3.81 refresh had dropped it): the AtomiX
+    #     wallet keeper backs off QUIETLY on a failed merge/split - logged and retried after KEEP_GAP_MS, never a failure
+    #     notice. The wallet is untouched and a host-node user cannot act on it (the coinage:1 split is refused by every
+    #     real node, "Coinage MUST be >= 3"). Notification only: no coin, command or rule changes.
+    replace_once(main / 'com/eurobuddha/atomix/swap/SwapEngine.java', """                @Override public void err(String msg) {
+                    endConsolidate(); keepLastMs = System.currentTimeMillis();
+                    SwapLog.w("wallet keeper " + plan + " failed: " + msg);
+                    ui.post(() -> notifier.notify(title + " failed", String.valueOf(msg)));
+                }""", """                @Override public void err(String msg) {
+                    // Automatic upkeep: back off quietly (logged, retried after KEEP_GAP_MS), never a failure notice
+                    // - the wallet is untouched and the user can not act on it (Pandamonium 2.2.112).
+                    endConsolidate(); keepLastMs = System.currentTimeMillis();
+                    SwapLog.w("wallet keeper " + plan + " failed, retrying later: " + msg);
+                }""")
 
     # 4. Manifest: no launcher alias, restart process, IPC service or package-delete permission in a node app.
     manifest = app / 'src/main/AndroidManifest.xml'

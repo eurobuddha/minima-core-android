@@ -69,6 +69,26 @@ public final class VirtualWallet {
          *  ({@link #archiveWanted}); 0 = never. */
         default int archivedKeys(String nodeId) { return Integer.MAX_VALUE; }
         default void setArchivedKeys(String nodeId, int keyCount) {}
+        /** The node lost an account address and the archive mark is not reset yet ({@link #archiveWanted}). Durable
+         *  (synchronous), so a process death before the node's status answers cannot lose it. */
+        default boolean resetPending() { return false; }
+        default void setResetPending(boolean pending) {}
+        /** A restored account's floor, computed from a chain-checked clock: durable (synchronous), raise-only; throws when
+         *  it could not be saved (then nothing signs). */
+        default void saveRestoreFloor(int floor) {}
+        /** This install signs {@code txnId} (called BEFORE the signature exists): durable (synchronous); false = not
+         *  saved, and then nothing is signed. The second-signer watch never mistakes these for another device. */
+        default boolean recordSigned(String txnId) { return true; }
+        /** {@code txnId} was signed by this install ({@link #recordSigned}). */
+        default boolean signedHere(String txnId) { return false; }
+        /** The second-signer watch's state (JSON object): position, the reading mark, the latch. */
+        default String signerState() { return "{}"; }
+        /** Durable (synchronous) save; false = not written. */
+        default boolean saveSignerState(String json) { return true; }
+        /** Contract scripts the engines registered through this account (JSON object address -> script), so the
+         *  {@code scripts} list never needs the node's whole, unbounded table; null = never recorded (seeded once). */
+        default String contractScripts() { return null; }
+        default void saveContractScripts(String json) {}
     }
 
     /** Wall clock (tests inject one). */
@@ -95,7 +115,7 @@ public final class VirtualWallet {
 
     private static final Set<String> WALLET_VERBS = new HashSet<>(Arrays.asList(
             "getaddress", "newaddress", "keys", "balance", "send", "consolidate", "seedrandom", "vault",
-            "sign", "sendpoll", "sendnosign", "multisig", "checkmode", "scripts"));
+            "sign", "sendpoll", "sendnosign", "multisig", "checkmode", "scripts", "newscript"));
 
     private final Node node;
     private final AccountKeys keys;
@@ -107,12 +127,10 @@ public final class VirtualWallet {
     private final Map<String, String> scripts = new HashMap<>();       // address -> script text
     private final Map<String, Long> spending = new HashMap<>();        // coinid -> when we posted a txn spending it
     private final SecureRandom rnd = new SecureRandom();
-    private Set<String> nodeSimple;                                     // the NODE wallet's own simple addresses
-    private long nodeSimpleAt;
     /** Re-checked immediately before the one write (postfrom): the engine's "market changed" contract. */
     private BooleanSupplier postGuard;
 
-    private static final long PROOF_TTL_MS = 60_000L, SPENDING_TTL_MS = 15 * 60_000L, NODE_SIMPLE_TTL_MS = 10 * 60_000L;
+    private static final long PROOF_TTL_MS = 60_000L, SPENDING_TTL_MS = 15 * 60_000L;
 
     private static final class Cached { final CoinProof cp; final String data; final long at; Cached(CoinProof cp, String data, long at) { this.cp = cp; this.data = data; this.at = at; } }
 
@@ -136,25 +154,41 @@ public final class VirtualWallet {
     /** Register every account script with the node (trackall:true) unless already tracked. Re-run periodically: any
      *  companion can downgrade a script row with its own newscript (newscript REPLACES the row). */
     public synchronized void ensureTracked() throws Exception {
+        boolean lost = false;
         for (int i = 0; i < store.keyCount(); i++) {
-            track(i);
             String a = keys.address(i);
+            // a lost row lost the address's coins from the node's wallet too: look for them in its own chain again
+            if (track(i)) { lost = true; recovered.remove(norm(a)); }
             if (!recovered.contains(norm(a)) && recoverExisting(a)) recovered.add(norm(a));
+        }
+        if (lost) {   // applied by archiveWanted; if the node's status fails now, by the next one (kept in the store)
+            lostTracking = true; archiveGeneration++;
+            store.setResetPending(true);
+            try { archiveWanted(); } catch (Exception later) { }
         }
     }
     /** Addresses whose existing coins were looked for on THIS node in this process (a node switch restarts the app). */
     private final Set<String> recovered = new HashSet<>();
+    /** The node had stopped tracking an account address ({@link #archiveWanted}); also in the store until applied. */
+    private boolean lostTracking;
+    /** Bumped on every such loss: a pass that started before it must not record the mark after it ({@link #markArchived}). */
+    private int archiveGeneration;
 
-    /** True when the node was NOT tracking this address yet (it was just registered). */
+    /** True when the node was NOT tracking this address and now does: registered, then READ BACK as tracked. A node that
+     *  never reports the row as tracked keeps answering false, so it can never re-open the archive pass in a loop. */
     private boolean track(int i) throws Exception {
         String addr = keys.address(i);
         scripts.put(norm(addr), keys.script(i));
-        JSONObject s = node.call("scripts address:" + addr);
-        JSONObject r = s.optJSONObject("response");
-        if (s.optBoolean("status") && r != null && addr.equalsIgnoreCase(r.optString("address")) && r.optBoolean("track")) return false;
+        if (tracked(addr)) return false;
         JSONObject n = node.call("newscript trackall:true script:\"" + keys.script(i) + "\"");
         if (!n.optBoolean("status")) throw new IllegalStateException("could not register account address " + addr + ": " + err(n));
-        return true;
+        return tracked(addr);
+    }
+
+    private boolean tracked(String addr) throws Exception {
+        JSONObject s = node.call("scripts address:" + addr);
+        JSONObject r = s.optJSONObject("response");
+        return s.optBoolean("status") && r != null && addr.equalsIgnoreCase(r.optString("address")) && r.optBoolean("track");
     }
 
     /**
@@ -200,19 +234,47 @@ public final class VirtualWallet {
      * without a usable row on BlackBear (10 Nov, the pass silently never ran). Null = the archive pass already covered
      * every account address on this node. A coin the node saw arrive is tracked; only coins OLDER than its tracking (it
      * took the account over from another node, or after a restore) are missing. Re-run when the key count grows.
-     * ponytail: a resync or reseed of the SAME node keeps its folder, and an archive that withholds coins is believed;
-     * add a manual "search the archive again" if either is ever seen.
+     *
+     * <p>Re-run, too, when the SAME node (same folder) lost its wallet table: a reseed ({@code megammrsync phrase:},
+     * {@code archive resync phrase:}) deletes the wallet file, and a restore of an older backup brings back a script table
+     * without the account — either way {@link #ensureTracked} finds an account address no longer tracked and registers it
+     * again. Ordinary operation never does that (the rows stay; only the account's own apps register these scripts, always
+     * trackall:true), and the registration makes the next check pass, so it cannot loop. A resync that keeps the wallet
+     * table needs no re-run: megammrsync asks the archive for every tracked address, the account's too. An archive that
+     * withholds coins is still believed; the manual search (Account.searchArchive) names the archive that answered.
      */
     public synchronized String archiveWanted() throws Exception {
+        String id = nodeId();
+        if (lostTracking || store.resetPending()) {
+            if (store.archivedKeys(id) > 0) store.setArchivedKeys(id, 0);
+            store.setResetPending(false);
+            lostTracking = false;
+        }
+        return store.archivedKeys(id) >= store.keyCount() ? null : id;
+    }
+
+    /** The node's data folder ({@code status} → {@code data}): its identity for the archive mark. */
+    public synchronized String nodeId() throws Exception {
         JSONObject st = node.call("status");
         JSONObject r = st.optBoolean("status") ? st.optJSONObject("response") : null;
         String id = r == null ? "" : r.optString("data", "").trim();
         if (id.isEmpty()) throw new IllegalStateException("the node's status gave no data folder: " + err(st));
-        return store.archivedKeys(id) >= store.keyCount() ? null : id;
+        return id;
     }
 
     /** Record a clean pass over the first {@code keyCount} account addresses on this node. */
     public synchronized void markArchived(String nodeId, int keyCount) { store.setArchivedKeys(nodeId, keyCount); }
+
+    /** The current {@link #archiveGeneration}: read it when a pass starts, hand it to {@link #markArchived(String, int, int)}. */
+    public synchronized int archiveGeneration() { return archiveGeneration; }
+
+    /** As above, unless the node lost an account address since the pass started ({@code generation}): then what the pass
+     *  imported may have gone with the wallet table, and the mark stays reset. False = not recorded. */
+    public synchronized boolean markArchived(String nodeId, int keyCount, int generation) {
+        if (generation != archiveGeneration || lostTracking || store.resetPending()) return false;
+        store.setArchivedKeys(nodeId, keyCount);
+        return true;
+    }
 
     /**
      * Import coins this node is missing from part of the archive's reply ({@link ArchiveProofs#fetch}, downloaded OFF the
@@ -226,30 +288,98 @@ public final class VirtualWallet {
 
     /** As above; {@code log} (may be null) gets one line per coin: its id and what happened to it. */
     public synchronized boolean importArchived(List<CoinProof> archive, java.util.function.Consumer<String> log) throws Exception {
+        return importArchived(archive, log, null);
+    }
+
+    /** As above; {@code into} (may be null) collects the coins imported and the ones the node refused. Safe to repeat:
+     *  a coin the node already holds is skipped, and an import the node answers "Attempting to add relevant coin we
+     *  already have" (coinimport, a coin it took meanwhile) counts as held, not as a failure. No key, no transaction. */
+    public synchronized boolean importArchived(List<CoinProof> archive, java.util.function.Consumer<String> log, ArchiveResult into) throws Exception {
         boolean clean = true;
         for (CoinProof cp : archive) {
             String id = cp.getCoin().getCoinID().to0xString();
             if (indexOfAddress(cp.getCoin().getAddress().to0xString()) < 0) continue;
-            String outcome;
+            String outcome, refused = null;
             Boolean held = relevantNow(id);
-            if (held == null) { clean = false; outcome = "lookup failed"; }
+            if (held == null) { clean = false; outcome = "lookup failed"; refused = "your node did not answer the lookup"; }
             else if (held) outcome = "already held";
             else {
                 String data = MiniData.getMiniDataVersion(cp).to0xString();
                 JSONObject chk = node.call("coincheck data:" + data);
                 JSONObject r = chk.optJSONObject("response");
-                if (!chk.optBoolean("status") || r == null || !r.optBoolean("valid")) { clean = false; outcome = "refused by coincheck: " + err(chk); }   // spent, or not synced yet
-                else {
+                if (!chk.optBoolean("status") || r == null || !r.optBoolean("valid")) {   // spent, or not synced yet
+                    clean = false; outcome = "refused by coincheck: " + err(chk);
+                    refused = "your node could not verify it (spent since the archive's copy, or your node is still syncing)";
+                } else {
                     JSONObject im = node.call("coinimport track:true data:" + data);
-                    if (!im.optBoolean("status")) { clean = false; outcome = "coinimport failed: " + err(im); }
-                    else if (!Boolean.TRUE.equals(relevantNow(id))) { clean = false; outcome = "imported but not visible as relevant"; }
-                    else outcome = "imported";
+                    boolean nowHeld = Boolean.TRUE.equals(relevantNow(id));
+                    if (!im.optBoolean("status")) {
+                        if (nowHeld) outcome = "already held";
+                        else { clean = false; outcome = "coinimport failed: " + err(im); refused = "your node refused the import: " + err(im); }
+                    }
+                    else if (!nowHeld) { clean = false; outcome = "imported but not visible as relevant"; refused = "imported, but your node does not show it"; }
+                    else { outcome = "imported"; if (into != null) into.imported.add(cp); }
                 }
             }
+            if (into != null && refused != null) into.refused.add(id + " — " + refused);
             if (log != null) log.accept(id + " " + outcome);
         }
         return clean;
     }
+
+    /** One archive pass, for the person who asked for it: what was found, what was refused, and which archive answered. */
+    public static final class ArchiveResult {
+        public final String source;
+        /** Coins the archive returned at the account's addresses; -1 = it was never asked. */
+        public int returned = -1;
+        public final List<CoinProof> imported = new ArrayList<>();
+        public final List<String> refused = new ArrayList<>();
+        /** The pass could not finish: what failed, in plain words. */
+        public String failure;
+        public ArchiveResult(String source) { this.source = source; }
+        public boolean clean() { return failure == null && refused.isEmpty(); }
+
+        public String text() {
+            StringBuilder b = new StringBuilder();
+            if (failure != null) b.append(failure);
+            if (!imported.isEmpty()) {
+                if (b.length() > 0) b.append("\n\nBefore that: ");
+                b.append("Found ").append(imported.size()).append(imported.size() == 1 ? " coin" : " coins")
+                        .append(" your node did not have: ").append(amounts(imported)).append('.');
+            } else if (failure == null) b.append("Nothing new found.");
+            if (!refused.isEmpty()) {
+                b.append("\n\nYour node did not take ").append(refused.size()).append(refused.size() == 1 ? " coin" : " coins")
+                        .append(" the archive listed — search again later:");
+                for (String r : refused) b.append('\n').append(r);
+            }
+            b.append("\n\n");
+            if (returned >= 0) b.append("Answered by the MegaMMR archive at ").append(source).append(" (")
+                    .append(returned).append(returned == 1 ? " coin" : " coins").append(" at this account's addresses). It reports only the coins that archive holds.\n");
+            b.append("Nothing was moved and no key was used.");
+            return b.toString();
+        }
+
+        /** Exact sums per token, never rounded: "12.5 MINIMA, 3 MxUSD, 7 of token 0x…" (full token id). */
+        static String amounts(List<CoinProof> coins) {
+            Map<String, java.math.BigDecimal> per = new LinkedHashMap<>();
+            for (CoinProof cp : coins) {
+                Coin c = cp.getCoin();
+                String tid = c.getTokenID().to0xString();
+                MiniNumber amt = "0x00".equals(tid) || c.getToken() == null ? c.getAmount() : c.getToken().getScaledTokenAmount(c.getAmount());
+                per.merge(tid, new java.math.BigDecimal(amt.toString()), java.math.BigDecimal::add);
+            }
+            StringBuilder b = new StringBuilder();
+            for (Map.Entry<String, java.math.BigDecimal> e : per.entrySet()) {
+                if (b.length() > 0) b.append(", ");
+                String tid = e.getKey();
+                b.append(e.getValue().stripTrailingZeros().toPlainString()).append(' ')
+                        .append("0x00".equals(tid) ? "MINIMA" : MXUSD.equalsIgnoreCase(tid) ? "MxUSD" : "of token " + tid);
+            }
+            return b.toString();
+        }
+    }
+    /** The Minima dollar token. */
+    static final String MXUSD = "0x7D39745FBD29049BE29850B55A18BF550E4D442F930F86266E34193D89042A90";
 
     /** Is the coin one this node tracks as unspent? null = the lookup failed. */
     private Boolean relevantNow(String coinid) throws Exception {
@@ -321,6 +451,7 @@ public final class VirtualWallet {
             switch (verb) {
                 case "getaddress":  return ok(verb, addressRow(0, true));
                 case "scripts":     return scriptsCmd(p);
+                case "newscript":   return newScript(p);
                 case "newaddress":  return newAddress();
                 case "keys":        return keysCmd(p);
                 case "balance":     return balance(p);
@@ -369,16 +500,93 @@ public final class VirtualWallet {
             int k = indexOfAddress(address);
             return k < 0 ? null : ok("scripts", addressRow(k, k == 0));
         }
-        JSONObject r = node.call("scripts");
-        if (!r.optBoolean("status")) return r;
-        JSONArray rows = r.optJSONArray("response"), out = new JSONArray();
+        // review 23 Nov 2026: never the node's whole table on every read (a stock reply over ~131K chars kills the app; a
+        // node polluted with pool rows is the likeliest to have one) - the account's rows, then each contract the engines
+        // registered through the account, looked up one by one (`scripts address:`, one small row each)
+        JSONObject known = contracts();
+        JSONArray out = new JSONArray();
         for (int i = 0; i < store.keyCount(); i++) out.put(addressRow(i, i == 0));
+        for (java.util.Iterator<String> it = known.keys(); it.hasNext(); ) {
+            String a = it.next();
+            JSONObject r = node.call("scripts address:" + a);
+            JSONObject row = r.optBoolean("status") ? r.optJSONObject("response") : null;
+            if (row != null && a.equalsIgnoreCase(row.optString("address")) && !row.optBoolean("simple")) out.put(row);
+            else if (scripts.containsKey(norm(a))) out.put(scriptRow(known.getString(a), a, false));   // kept in-app (newscript)
+        }
+        return ok("scripts", out);
+    }
+
+    /** Most contract rows listed by {@code scripts}: beyond this the oldest are dropped from the list (not from the node). */
+    static final int MAX_CONTRACT_ROWS = 400;
+
+    /** The recorded contract scripts. The first time (an install from before this record existed), seeded ONCE from the
+     *  node's whole table - the read every list used to make. */
+    private JSONObject contracts() throws Exception {
+        String saved = store.contractScripts();
+        if (saved != null) try { return new JSONObject(saved); } catch (Exception bad) { /* reseeded below */ }
+        JSONObject r = node.call("scripts");
+        if (!r.optBoolean("status")) throw new IllegalStateException("scripts: " + err(r));
+        JSONObject known = new JSONObject();
+        JSONArray rows = r.optJSONArray("response");
         if (rows != null) for (int i = 0; i < rows.length(); i++) {
             JSONObject row = rows.getJSONObject(i);
             if (row.optBoolean("simple") || indexOfAddress(row.optString("address")) >= 0) continue;
-            out.put(row);
+            known.put(row.optString("address"), row.optString("script"));
         }
-        return ok("scripts", out);
+        trimContracts(known);
+        store.saveContractScripts(known.toString());
+        return known;
+    }
+
+    private void recordContract(String address, String script) {
+        try {
+            JSONObject known = contracts();
+            known.remove(address);
+            known.put(address, script);
+            trimContracts(known);
+            store.saveContractScripts(known.toString());
+        } catch (Exception later) { /* listed again once recorded */ }
+    }
+
+    private static void trimContracts(JSONObject known) {
+        for (java.util.Iterator<String> it = known.keys(); it.hasNext() && known.length() > MAX_CONTRACT_ROWS; ) { it.next(); it.remove(); }
+    }
+
+    private static JSONObject scriptRow(String script, String addr, boolean track) throws Exception {
+        return new JSONObject().put("script", script).put("address", addr)
+                .put("miniaddress", org.minima.objects.Address.makeMinimaAddress(new MiniData(addr))).put("simple", false)
+                .put("default", false).put("publickey", "0x00").put("track", track);
+    }
+
+    /**
+     * Review 23 Nov 2026 (MAJOR-D): {@code newscript} REPLACES the node's row for the script's address, and with an account
+     * loaded the engines' {@code scripts} read leaves out the node's own simple rows, so a hostile order listing
+     * {@code RETURN SIGNEDBY(<a node key>)} passed the taker's guard and its {@code newscript … trackall:false} turned the
+     * node's wallet row into simple:false / track:false (the address left the sendable set and stopped being tracked). So:
+     * <ul><li>an account address: answered here, its row is the account's own (never replaced by an engine);</li>
+     * <li>the node holds a row and it is SIMPLE (a key of the node's own wallet): refused, the node is never asked;</li>
+     * <li>no row, trackall:false (a counterparty's script, needed only in our own witness): kept HERE for
+     * {@code txninput … scriptmmr:true} / txnbasics - nothing is written on the node;</li>
+     * <li>otherwise (trackall:true, or a contract row the node already holds - PandaPools' own pools, its foreign-row
+     * demotion): null = the node registers it, as before.</li></ul>
+     * The lookup is {@code scripts address:} with the address exactly as the node stores it (0x, upper-case hex).
+     */
+    private JSONObject newScript(P p) throws Exception {
+        String script = p.s("script", "");
+        if (script.trim().isEmpty()) return fail("newscript", "newscript needs script:");
+        if (p.b("clean", false)) script = org.minima.kissvm.Contract.cleanScript(script);
+        String addr = new org.minima.objects.Address(script).getAddressData().to0xString();
+        JSONObject row = scriptRow(script, addr, p.b("trackall", false));
+        int k = indexOfAddress(addr);
+        if (k >= 0) return ok("newscript", addressRow(k, k == 0));
+        JSONObject r = node.call("scripts address:" + addr);
+        JSONObject held = r.optBoolean("status") ? r.optJSONObject("response") : null;
+        boolean exists = held != null && addr.equalsIgnoreCase(held.optString("address"));
+        if (exists && held.optBoolean("simple"))
+            return fail("newscript", "Refused: that script is an address of your node's own wallet (" + addr + "). Nothing was changed.");
+        recordContract(addr, script);
+        if (!exists && !p.b("trackall", false)) { scripts.put(norm(addr), script); return ok("newscript", row); }
+        return null;
     }
 
     private JSONObject newAddress() throws Exception {
@@ -541,19 +749,6 @@ public final class VirtualWallet {
             if (indexOfAddress(row.optString("address")) >= 0 && !isSpending(row.optString("coinid"))) kept.put(row);
         }
         return ok("coins", kept);
-    }
-
-    private Set<String> nodeSimpleAddresses() throws Exception {
-        if (nodeSimple != null && clock.now() - nodeSimpleAt < NODE_SIMPLE_TTL_MS) return nodeSimple;
-        Set<String> out = new HashSet<>();
-        JSONObject r = node.call("scripts");
-        JSONArray rows = r.optJSONArray("response");
-        if (rows != null) for (int k = 0; k < rows.length(); k++) {
-            JSONObject s = rows.getJSONObject(k);
-            if (s.optBoolean("simple") && indexOfAddress(s.optString("address")) < 0) out.add(norm(s.optString("address")));
-        }
-        nodeSimple = out; nodeSimpleAt = clock.now();
-        return out;
     }
 
     private JSONObject balance(P p) throws Exception {
@@ -875,10 +1070,19 @@ public final class VirtualWallet {
         List<Integer> needed = new ArrayList<>();
         for (int k : toSign) if (!w.isSignedBy(keys.publicKey(k))) needed.add(k);
         if (!needed.isEmpty()) {
+            if (!watchedOnce) watchSigners();                 // at account open, before the first signature
+            String halt = secondSigner();
+            if (halt != null) return new JSONObject().put("error", halt);
             long now = checkedClock();
-            int estimate = hex(r).length() + needed.size() * SIG_HEX_ESTIMATE + proofEstimate(r);
+            // review 23 Nov 2026: EVERY account key this transaction still needs counts, not only the one this call signs -
+            // engines sign key by key (txnsign publickey:), and a post refused for size after the first key signed burnt a leaf
+            Set<Integer> unsigned = new HashSet<>(needed);
+            for (Coin c : t.getAllInputs()) { int k = indexOfAddress(c.getAddress().to0xString()); if (k >= 0 && !w.isSignedBy(keys.publicKey(k))) unsigned.add(k); }
+            int estimate = hex(r).length() + unsigned.size() * SIG_HEX_ESTIMATE + proofEstimate(r);
             if (estimate > MAX_POST_HEX)
                 return new JSONObject().put("error", "Transaction too large for the node link (~" + estimate + " chars) — use fewer coins. Nothing was signed.");
+            if (!store.recordSigned(norm(t.getTransactionID().to0xString())))   // durable BEFORE any signature exists
+                return new JSONObject().put("error", "Could not record this signature on the phone. Nothing was signed.");
             for (int k : needed) {
                 Signature s = keys.sign(t.getTransactionID(), k, now);
                 w.addSignature(s);
@@ -896,18 +1100,180 @@ public final class VirtualWallet {
         return resp;
     }
 
+    // ------------------------------------------------------------------------------------------ second-signer watch
+
+    /** Shown when another install signs with this account's keys (review 23 Nov 2026), and the refusal of every sign. */
+    public static final String ANOTHER_DEVICE = "This Trading Account is being used on another device. Signing is stopped here to "
+            + "protect its keys. Use it on one device only: on the device you keep, press 'This is the only device now'.";
+    /** History items read per pass (each one TxPoW reply), and on the first pass ever (a baseline: raise only). */
+    static final int SIGNER_PER_PASS = 20, SIGNER_SEEN = 500, SIGNER_POISON = 20;
+    private boolean watchedOnce;
+
+    /** Review 23 Nov 2026: a counter more than half the restore margin ahead of the time floor means a restore elsewhere
+     *  (which starts one restore margin past the time floor) could land on leaves this install already signed. The
+     *  warning says how long to wait after the last trade here; null when no key is that far ahead. Phone clock: a
+     *  warning only, nothing is written. */
+    public synchronized String aheadWarning() {
+        long now = clock.now();
+        int tf = AccountKeys.timeFloor(now), margin = AccountKeys.restoreFloor(now) - tf, worst = -1, ahead = 0;
+        for (int k = 0; k < store.keyCount(); k++) { int a = keys.storedUses(k) - tf; if (a > ahead) { ahead = a; worst = k; } }
+        if (worst < 0 || ahead <= margin / 2) return null;
+        long hours = ((long) ahead * AccountKeys.LEAF_MILLIS + 3_599_999L) / 3_600_000L;
+        return "This Trading Account has signed more often than its clock allows for: key " + worst + " is " + ahead
+                + " one-time keys ahead. If you ever restore it on another device, first stop using it here and wait at least "
+                + hours + (hours == 1 ? " hour." : " hours.");
+    }
+
+    /** From one year before every key's leaves run out (AccountKeys.EXHAUSTED_MS), the date and what to do; else null. */
+    public String exhaustionWarning() {
+        if (clock.now() < AccountKeys.EXHAUSTED_MS - AccountKeys.EXHAUSTION_NOTICE_MS) return null;
+        return EXHAUSTION;
+    }
+    static final String EXHAUSTION = "The one-time keys of this Trading Account run out on 2043-01-05 at 18:48:32 UTC: from then "
+            + "on it cannot sign at all. Move everything in it to a new Trading Account (new words) before then.";
+
+    /** The halt text while the latch is set, else null. */
+    public synchronized String secondSigner() {
+        JSONObject st = signerState();
+        return st.optJSONObject("latch") == null ? null : ANOTHER_DEVICE;
+    }
+
+    /** What the latch recorded (key index, leaf, transaction id), for the person; null when not latched. */
+    public synchronized String secondSignerDetail() {
+        JSONObject l = signerState().optJSONObject("latch");
+        return l == null ? null : "Key " + l.optInt("key") + " signed with one-time key " + l.optInt("leaf") + " in transaction "
+                + l.optString("txnid") + ", which this device never signed.";
+    }
+
+    private JSONObject signerState() {
+        try { return new JSONObject(store.signerState()); } catch (Exception bad) { return new JSONObject(); }
+    }
+
+    /**
+     * Second-signer detection, on the worker's regular scans and before the first signature. The node keeps every TxPoW
+     * that spends a tracked coin as "relevant" (TxPoWDB.checkTxPoWRelevant: account scripts are tracked), and
+     * {@code history action:list max:1 offset:} pages them newest first, one TxPoW per reply (a READ command on stock:
+     * CommandRunner ALL_WRITE_COMMANDS). Each one's verified account-key signatures ({@link SignerWatch}) over a
+     * transaction id this install never signed ({@link Store#signedHere}):
+     * <ul><li>raise this install's counter above that leaf (per key, share-aligned);</li>
+     * <li>at or above the restore floor: HALT signing here with a durable latch ({@link #ANOTHER_DEVICE}); below it the
+     * signature predates this install (the words' earlier install) and only raises.</li></ul>
+     * Leaves in the sibling app's share (AtomiX with PandaPools on one phone) are that app's to judge. Bounded: a pass reads
+     * at most {@link #SIGNER_PER_PASS} items, positions counted from the oldest so new items never hide old ones; the first
+     * pass ever is a baseline (raise only: an upgraded install has no record of what it signed before). A reply too big
+     * for the node link on stock Minima Core kills the process: a durable mark is set before each read, and an item read
+     * while the process died is skipped for good. Best effort: never throws.
+     */
+    public synchronized void watchSigners() {
+        watchedOnce = true;
+        try { watchSigners0(false); } catch (Exception later) { /* the next scan retries */ }
+    }
+
+    private void watchSigners0(boolean rescan) throws Exception {
+        checkedClock();                                        // the restore floor must be known (and the clock sane)
+        JSONObject st = signerState();
+        JSONObject sz = node.call("history action:size");
+        JSONObject szr = sz.optBoolean("status") ? sz.optJSONObject("response") : null;
+        if (szr == null || !szr.has("size")) return;
+        int size = szr.optInt("size", 0);
+        JSONArray poison = st.optJSONArray("poison") == null ? new JSONArray() : st.optJSONArray("poison");
+        if (st.has("reading")) {                               // the process died reading this item: never again
+            poison.put(st.getInt("reading"));
+            while (poison.length() > SIGNER_POISON) poison.remove(0);
+            st.remove("reading"); st.put("poison", poison);
+        }
+        boolean baseline = rescan || !st.has("done");
+        int done = Math.min(st.optInt("done", size), size);
+        int from = baseline ? Math.max(0, size - SIGNER_PER_PASS) : done;
+        Set<Integer> skip = new HashSet<>();
+        for (int i = 0; i < poison.length(); i++) skip.add(poison.optInt(i));
+        JSONArray seen = st.optJSONArray("seen") == null ? new JSONArray() : st.optJSONArray("seen");
+        Set<String> seenSet = new HashSet<>();
+        for (int i = 0; i < seen.length(); i++) seenSet.add(seen.optString(i));
+        int pos = from;
+        for (int n = 0; pos < size && n < SIGNER_PER_PASS; pos++, n++) {
+            if (skip.contains(pos)) continue;
+            st.put("reading", pos);
+            if (!store.saveSignerState(st.toString())) return;   // never read an item without its mark on disk
+            JSONObject r = node.call("history action:list max:1 offset:" + (size - 1 - pos));
+            st.remove("reading");
+            JSONObject resp = r.optBoolean("status") ? r.optJSONObject("response") : null;
+            JSONArray items = resp == null ? null : resp.optJSONArray("txpows");
+            JSONObject item = items == null || items.length() == 0 ? null : items.optJSONObject(0);
+            String id = item == null ? "" : item.optString("txpowid", "");
+            if (!id.isEmpty() && seenSet.contains(id)) break;    // the list moved under us: the next pass re-reads its size
+            if (item != null) examine(item, baseline, st);
+            if (!id.isEmpty()) { seenSet.add(id); seen.put(id); }
+        }
+        while (seen.length() > SIGNER_SEEN) seen.remove(0);
+        st.put("seen", seen);
+        if (!rescan) st.put("done", baseline ? size : pos);
+        store.saveSignerState(st.toString());
+    }
+
+    /** One TxPoW: raise past every foreign leaf; latch on a live one (see {@link #watchSigners}). A transaction spending
+     *  only account coins made internal outputs: they are recorded as the account's own, so the sibling app's change
+     *  (AtomiX and PandaPools share one account, each with its own record) is never filed as "Received". */
+    private void examine(JSONObject txpow, boolean baseline, JSONObject st) throws Exception {
+        if (SignerWatch.fundedByAccount(txpow, this::indexOfAddress)) {
+            List<String> outs = new ArrayList<>();
+            for (String id : SignerWatch.outputIds(txpow)) outs.add(norm(id));
+            store.ownOutputs(outs);
+        }
+        int mine = keys.leafSlot();
+        for (SignerWatch.Seen s : SignerWatch.signatures(txpow, this::indexOfKey)) {
+            if (store.signedHere(norm(s.txnId))) continue;                       // this install signed it
+            int slot = Math.floorMod(s.leaf, AccountKeys.LEAF_SLOTS);
+            if (slot != mine && sibling(mine, slot)) continue;                   // AtomiX / PandaPools beside us: theirs
+            keys.raiseAbove(s.key, s.leaf);
+            if (!baseline && s.leaf >= keys.restoreFloor() && st.optJSONObject("latch") == null)
+                st.put("latch", new JSONObject().put("key", s.key).put("leaf", s.leaf).put("txnid", s.txnId)
+                        .put("txpowid", txpow.optString("txpowid", "")).put("at", clock.now()));
+        }
+    }
+
+    /** AtomiX and PandaPools may hold the account side by side on one phone; Dexicon never shares a phone (Family). */
+    static boolean sibling(int mine, int slot) {
+        return (mine == AccountKeys.SLOT_ATOMIX || mine == AccountKeys.SLOT_PANDAPOOLS)
+                && (slot == AccountKeys.SLOT_ATOMIX || slot == AccountKeys.SLOT_PANDAPOOLS);
+    }
+
+    /**
+     * "This is the only device now" (confirmed by the person): re-read the latest history, then raise EVERY key past what
+     * was seen and the restore margin (time floor + two phones' skew + the out-signing margin, as a restore does), make
+     * that the new restore floor, and clear the latch. Throws (and keeps the latch) when the clock or the node fail.
+     */
+    public synchronized void onlyDeviceNow() throws Exception {
+        long now = checkedClock();
+        watchSigners0(true);
+        int floor = AccountKeys.restoreFloor(now), margin = floor - AccountKeys.timeFloor(now);
+        for (int k = 0; k < store.keyCount(); k++) keys.raiseTo(k, Math.max(floor, (int) Math.min(Integer.MAX_VALUE, (long) keys.storedUses(k) + margin)));
+        store.saveRestoreFloor(floor);
+        keys.setRestoreFloor(floor);
+        JSONObject st = signerState();
+        st.remove("latch");
+        if (!store.saveSignerState(st.toString())) throw new IllegalStateException("Could not save the change on the phone. Signing stays stopped.");
+    }
+
     /** Hex chars of the coin + script proofs still to be attached before posting. */
     private int proofEstimate(TxnRow r) {
         int have = r.getWitness().getAllCoinProofs().size(), inputs = r.getTransaction().getAllInputs().size();
         return Math.max(0, inputs - have) * 3_000;
     }
 
-    /** Wall clock, after checking it against the chain tip's time. */
+    /** Wall clock, after checking it against the chain tip's time. A restored account's pending floor is set here, from
+     *  this checked clock (raise-only, saved before it is used) - never from the phone clock alone. */
     private long checkedClock() throws Exception {
         JSONObject b = blockInfo();
         long tipTime = Long.parseLong(b.optString("timemilli", "0")), now = clock.now();
         if (tipTime <= 0 || Math.abs(now - tipTime) > MAX_CLOCK_SKEW_MS)
             throw new IllegalStateException("This phone's clock and the Minima chain disagree by more than 30 minutes (or the node is not synced). Fix the clock / wait for the node, then retry. Nothing was signed.");
+        if (keys.restoreFloorPending()) {
+            int floor = AccountKeys.restoreFloor(now);
+            store.saveRestoreFloor(floor);          // durable first: a floor in memory only would be lost by a crash
+            keys.setRestoreFloor(floor);
+            keys.setRestoreFloorPending(false);
+        }
         return now;
     }
 
