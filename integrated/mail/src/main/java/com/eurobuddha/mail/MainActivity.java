@@ -159,6 +159,8 @@ public class MainActivity extends AppCompatActivity {
     private String openPayContact;
 
     private final Handler ui = new Handler(Looper.getMainLooper());
+    /** Row ids of retries currently being posted by THIS activity (exempt from the stale-posting sweep). */
+    private final java.util.Set<Long> retrying = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private final java.util.concurrent.ExecutorService io = java.util.concurrent.Executors.newSingleThreadExecutor();
     private DirectNodeEvents.Listener notifyReceiver;
 
@@ -189,6 +191,7 @@ public class MainActivity extends AppCompatActivity {
         MailAddress.init(this);
         ls = Sodium.get();
         db = new CommsDb(this);
+        io.execute(() -> db.failStalePosting(retrying));   // a send whose reply was dropped last run: failed + uncertain
         Design.load(db.getMeta("theme", "light"));
         // Reuse PandaPools: native dialogs follow the selected app palette, not the system mode.
         getDelegate().setLocalNightMode(!Design.LIGHT
@@ -992,6 +995,7 @@ public class MainActivity extends AppCompatActivity {
         rv.setAdapter(adapter);
 
         io.execute(() -> {
+            if (outboxView) db.failStalePosting(retrying);   // io is single-threaded: this runs before the read below
             List<MailMessage> l = outboxView ? db.outbox() : db.sent();
             ui.post(() -> {
                 data.clear(); data.addAll(l); adapter.notifyDataSetChanged();
@@ -1016,7 +1020,8 @@ public class MainActivity extends AppCompatActivity {
         if ("posting".equals(m.status)) {
             ic = R.drawable.pm_mail_ic_ring; tint = Design.ACCENT; label = Language.msg(l10n_mail_posting); labelColor = Design.ACCENT_TEXT;
         } else if ("failed".equals(m.status)) {
-            ic = R.drawable.pm_mail_ic_close; tint = Design.RED; label = Language.msg(l10n_mail_failed_chain); labelColor = Design.RED;
+            ic = R.drawable.pm_mail_ic_close; tint = Design.RED; labelColor = Design.RED;
+            label = m.uncertain ? Language.msg(l10n_mail_may_have_been_sent) : Language.msg(l10n_mail_failed_chain);
         } else if ("confirmed".equals(m.status)) {
             ic = R.drawable.pm_mail_ic_check; tint = Design.GREEN;
             label = Language.join(Language.msg(l10n_mail_confirmed), m.sentblock > 0 ? Language.join(" · ", Language.msg(l10n_mail_block, m.sentblock)) : "");
@@ -1053,7 +1058,7 @@ public class MainActivity extends AppCompatActivity {
                 LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
                 dlp.setMargins(dp(6), 0, 0, 0);
                 del.setLayoutParams(dlp);
-                del.setOnClickListener(v -> confirmDeleteFailed(m.id));
+                del.setOnClickListener(v -> confirmDeleteFailed(m.id, m.uncertain));
                 line.addView(del);
             }
         }
@@ -1239,7 +1244,7 @@ public class MainActivity extends AppCompatActivity {
                 if (!r.m.incoming) {
                     int ic = 0; int tint = 0; CharSequence label = null; int labelColor = Design.DIM;
                     if ("posting".equals(r.m.status)) { ic = R.drawable.pm_mail_ic_ring; tint = Design.ACCENT; label = Language.msg(l10n_mail_posting); labelColor = Design.ACCENT_TEXT; }
-                    else if ("failed".equals(r.m.status)) { ic = R.drawable.pm_mail_ic_close; tint = Design.RED; label = Language.msg(l10n_mail_failed_retry); labelColor = Design.RED; }
+                    else if ("failed".equals(r.m.status)) { ic = R.drawable.pm_mail_ic_close; tint = Design.RED; label = r.m.uncertain ? Language.msg(l10n_mail_may_have_been_sent) : Language.msg(l10n_mail_failed_retry); labelColor = Design.RED; }
                     else if ("confirmed".equals(r.m.status)) { ic = R.drawable.pm_mail_ic_check; tint = Design.GREEN; label = Language.msg(l10n_mail_confirmed); }
                     else if ("sent".equals(r.m.status)) {
                         ic = R.drawable.pm_mail_ic_chain; tint = Design.DIM;
@@ -1879,17 +1884,19 @@ public class MainActivity extends AppCompatActivity {
     private void postMessage(final MailMessage m) {
         CommsTransport.send(node, crypto, m, new CommsTransport.SendCb() {
             @Override public void onSent() {
+                retrying.remove(m.id);
                 io.execute(() -> {
                     db.setStatus(m.id, "sent");
                     db.setSentBlock(m.id, chainBlock);
                     ui.post(() -> { reloadConversation(m.hashref); refreshFolderIfVisible(); });
                 });
             }
-            @Override public void onFailed(String err) {
+            @Override public void onFailed(String err, boolean uncertain) {
+                retrying.remove(m.id);
                 io.execute(() -> {
-                    db.setStatus(m.id, "failed");
+                    db.markFailed(m.id, uncertain);
                     ui.post(() -> {
-                        toast(Language.msg(l10n_mail_send_error, MailMessages.message(err)));
+                        toast(Language.msg(uncertain ? l10n_mail_send_error_uncertain : l10n_mail_send_error, MailMessages.message(err)));
                         reloadConversation(m.hashref); refreshFolderIfVisible();
                     });
                 });
@@ -1898,9 +1905,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /** Outbox "Delete" on a failed message: confirm, then delete in the data layer (which refuses anything but outgoing+failed+non-payment). */
-    private void confirmDeleteFailed(final long id) {
+    private void confirmDeleteFailed(final long id, final boolean uncertain) {
         languageDialog().setTitle(Language.msg(l10n_mail_delete_failed_question))
-                .setMessage(Language.msg(l10n_mail_delete_failed_body))
+                .setMessage(Language.msg(uncertain ? l10n_mail_delete_uncertain_body : l10n_mail_delete_failed_body))
                 .setNegativeButton(Language.msg(l10n_mail_cancel), null)
                 .setPositiveButton(Language.msg(l10n_mail_delete), (d, w) -> io.execute(() -> {
                     db.deleteFailed(id);
@@ -1914,6 +1921,7 @@ public class MainActivity extends AppCompatActivity {
             // re-read the row right before marking it posting: it may have been deleted, or already retried (io is single-threaded)
             final MailMessage m = db.message(id);
             if (m == null || !"failed".equals(m.status)) { ui.post(() -> { toast(Language.msg(l10n_mail_outbox_gone)); refreshFolderIfVisible(); }); return; }
+            retrying.add(id);   // before the status flips, so no sweep can fail it while it is being posted
             db.setStatus(id, "posting");
             ui.post(() -> { refreshFolderIfVisible(); postMessage(m); });
         });
@@ -2096,7 +2104,7 @@ public class MainActivity extends AppCompatActivity {
                 });
                 CommsTransport.send(node, crypto, m, new CommsTransport.SendCb() {   // best-effort chat receipt
                     @Override public void onSent() {}
-                    @Override public void onFailed(String e) {}
+                    @Override public void onFailed(String e, boolean uncertain) {}
                 });
             }
             @Override public void onError(String m) { safeDismiss(progress); payResult(false, Language.msg(l10n_mail_payment_error, MailMessages.message(m)), null); }
@@ -2169,9 +2177,9 @@ public class MainActivity extends AppCompatActivity {
                         db.setStatus(msg.id, "sent"); db.setSentBlock(msg.id, chainBlock);
                         ui.post(() -> { reloadConversation(msg.hashref); refreshFolderIfVisible(); });
                     }); }
-                    @Override public void onFailed(String e) { io.execute(() -> {
-                        db.setStatus(msg.id, "failed");
-                        ui.post(() -> { toast(Language.msg(l10n_mail_image_error, MailMessages.message(e))); reloadConversation(msg.hashref); refreshFolderIfVisible(); });
+                    @Override public void onFailed(String e, boolean uncertain) { io.execute(() -> {
+                        db.markFailed(msg.id, uncertain);
+                        ui.post(() -> { toast(Language.msg(uncertain ? l10n_mail_image_error_uncertain : l10n_mail_image_error, MailMessages.message(e))); reloadConversation(msg.hashref); refreshFolderIfVisible(); });
                     }); }
                 });
             } catch (Throwable t) { ui.post(() -> { safeDismiss(progress); toast(Language.msg(l10n_mail_image_failed)); }); }
@@ -2257,7 +2265,7 @@ public class MainActivity extends AppCompatActivity {
         r.frompublickey = myId; r.topublickey = otherKey; r.payaddr = myPayaddr;
         r.message = ""; r.randomid = MailText.randomId(); r.date = System.currentTimeMillis();
         CommsTransport.send(node, crypto, r, new CommsTransport.SendCb() {
-            @Override public void onSent() {} @Override public void onFailed(String m) {}
+            @Override public void onSent() {} @Override public void onFailed(String m, boolean uncertain) {}
         });
     }
 
@@ -2332,6 +2340,7 @@ public class MainActivity extends AppCompatActivity {
                         o.put("message", m.message); o.put("randomid", m.randomid);
                         o.put("incoming", m.incoming); o.put("read", m.read); o.put("date", m.date); o.put("status", m.status);
                         o.put("type", m.type == null ? "text" : m.type);
+                        if (m.uncertain) o.put("uncertain", true);   // optional: absent = false; the desktop reader ignores unknown fields
                         if ("payment".equals(m.type)) {
                             o.put("amount", m.amount); o.put("tokenid", m.tokenid);
                             o.put("tokenname", m.tokenname); o.put("txpowid", m.txpowid);
@@ -2376,6 +2385,7 @@ public class MainActivity extends AppCompatActivity {
                     m.message = o.optString("message"); m.randomid = o.optString("randomid");
                     m.incoming = o.optBoolean("incoming"); m.read = o.optBoolean("read"); m.date = o.optLong("date"); m.status = o.optString("status", "");
                     m.type = o.optString("type", "text");
+                    m.uncertain = o.optBoolean("uncertain", false);   // old backups lack it
                     m.amount = o.optString("amount", ""); m.tokenid = o.optString("tokenid", "");
                     m.tokenname = o.optString("tokenname", ""); m.txpowid = o.optString("txpowid", "");
                     m.image = o.optString("image", "");

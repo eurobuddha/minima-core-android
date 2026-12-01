@@ -390,8 +390,12 @@ android {
         // 2.2.135: Mail 0.5.29 (1b343afe6112a658f23284717a5e6cd9c017b68d), ported by hand: Outbox "Delete" beside Retry on a
         // failed message (never on a payment row), behind a confirm; the data layer deletes only an outgoing, failed,
         // non-payment row; Retry re-checks the row is still failed. Three new texts in four languages.
-        versionCode 405
-        versionName "2.2.135"
+        // 2.2.136: Mail 0.5.31 (993d2fb336ca19db4a9a1341c951b9524af94c9f), ported by hand: a send that timed out says "May have
+        // been sent — check before retrying" (the row carries an uncertain flag; Delete warns it may have been sent) instead of
+        // "Failed"; an outgoing non-payment message stuck on "posting" for over 10 minutes becomes failed+uncertain at start and
+        // when the Outbox opens, so Retry/Delete appear. Four new texts in four languages.
+        versionCode 406
+        versionName "2.2.136"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // PANDA_SHELL: Pandamonium-style tabs (Wallet/History/Apps/Chat/Node) + the embedded

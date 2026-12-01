@@ -8944,4 +8944,10 @@
     <string name="l10n_mail_delete_failed_question" formatted="false">"Удалить это сообщение?"</string>
     <string name="l10n_mail_delete_failed_body" formatted="false">"Оно не попало в блокчейн. Оно будет удалено с этого телефона, и это нельзя отменить."</string>
     <string name="l10n_mail_outbox_gone" formatted="false">"Этого сообщения больше нет в «Исходящих»."</string>
+    <string name="l10n_mail_may_have_been_sent" formatted="false">"Возможно, отправлено — проверьте, прежде чем повторять"</string>
+    <string name="l10n_mail_delete_uncertain_body" formatted="false">"Оно могло быть отправлено. Оно будет удалено с этого телефона, и это нельзя отменить."</string>
+    <!-- Arguments: error -->
+    <string name="l10n_mail_send_error_uncertain">"Отправка могла не удаться: %1$s — сохранено в исходящих."</string>
+    <!-- Arguments: error -->
+    <string name="l10n_mail_image_error_uncertain">"Отправка изображения могла не удаться: %1$s — сохранено в исходящих."</string>
 </resources>

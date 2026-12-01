@@ -8870,4 +8870,10 @@
     <string name="l10n_mail_delete_failed_question" formatted="false">"Delete this message?"</string>
     <string name="l10n_mail_delete_failed_body" formatted="false">"It never reached the chain. It is removed from this phone and cannot be undone."</string>
     <string name="l10n_mail_outbox_gone" formatted="false">"That message is no longer in the Outbox."</string>
+    <string name="l10n_mail_may_have_been_sent" formatted="false">"May have been sent — check before retrying"</string>
+    <string name="l10n_mail_delete_uncertain_body" formatted="false">"It may have been sent. It is removed from this phone and cannot be undone."</string>
+    <!-- Arguments: error -->
+    <string name="l10n_mail_send_error_uncertain">"Send may have failed: %1$s — kept in Outbox."</string>
+    <!-- Arguments: error -->
+    <string name="l10n_mail_image_error_uncertain">"Image send may have failed: %1$s — kept in Outbox."</string>
 </resources>

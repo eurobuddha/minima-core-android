@@ -8833,4 +8833,10 @@
     <string name="l10n_mail_delete_failed_question" formatted="false">"删除这封邮件？"</string>
     <string name="l10n_mail_delete_failed_body" formatted="false">"它从未上链。它将从这部手机上删除，且无法撤销。"</string>
     <string name="l10n_mail_outbox_gone" formatted="false">"该邮件已不在发件箱中。"</string>
+    <string name="l10n_mail_may_have_been_sent" formatted="false">"可能已发送，请先确认再重试"</string>
+    <string name="l10n_mail_delete_uncertain_body" formatted="false">"它可能已被发送。它将从这部手机上删除，且无法撤销。"</string>
+    <!-- Arguments: error -->
+    <string name="l10n_mail_send_error_uncertain">"发送可能失败：%1$s，已保留在发件箱中。"</string>
+    <!-- Arguments: error -->
+    <string name="l10n_mail_image_error_uncertain">"图片发送可能失败：%1$s，已保留在发件箱中。"</string>
 </resources>
