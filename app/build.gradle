@@ -398,8 +398,12 @@ android {
         // resources that existed only in the four bear_strings.xml files (chatbak_*, vestr, keets, apps) and the wording
         // those files ship for params_rpc_body, vestr_collected_ok, params_keets, params_keets_body; the XML is normalised to
         // generate.cjs output (16 Arguments comment lines, two apostrophes escaped). No wording change.
-        versionCode 407
-        versionName "2.2.137"
+        // 2.2.138: Mail 0.5.33 (68b5e966554b0fa0c51a29216b741ed2c47b31ff), ported by hand: a send error that says "No command was
+        // sent." / "Nothing was sent." (embedded node not running, queue full, connection closed) is a definite failure again,
+        // not "May have been sent"; the stuck-"posting" sweep keys on a posting_since column (DB v6) instead of an in-memory set,
+        // so a retry in flight survives rotation and a second activity; the schema upgrade is tested from v1, v4 and v5.
+        versionCode 408
+        versionName "2.2.138"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // PANDA_SHELL: Pandamonium-style tabs (Wallet/History/Apps/Chat/Node) + the embedded

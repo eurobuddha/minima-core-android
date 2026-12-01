@@ -965,15 +965,15 @@
   },
   "mail": {
     "source": "../mail",
-    "revision": "993d2fb336ca19db4a9a1341c951b9524af94c9f",
-    "version": "0.5.31",
+    "revision": "68b5e966554b0fa0c51a29216b741ed2c47b31ff",
+    "version": "0.5.33",
     "namespace": "com.eurobuddha.mail",
     "files": {
       "src/main/AndroidManifest.xml": "23cdc45abda52fa5ceade79be7c64fd7e81187844b896eacf5d2a0a062a77cfd",
       "src/main/java/com/eurobuddha/mail/Design.java": "460efd9c85f6a672f8bb4fd9c4a2c83741fb634dc0da7d0c9553e3f72600f0c1",
       "src/main/java/com/eurobuddha/mail/Util.java": "10607b642066958779029056506c2508d3497bc65fec2573871c6f5e57d89afc",
       "src/main/java/com/eurobuddha/mail/IdentityRecord.java": "417683ec8b01c652c525eb299e8782ca9c88816b9a4624edea40e9fed2dae1e6",
-      "src/main/java/com/eurobuddha/mail/MainActivity.java": "703cd0e4ed128744cc1bd1995cdfdfa7f42e59deab5a00cd51e9187b666d53e7",
+      "src/main/java/com/eurobuddha/mail/MainActivity.java": "4597ec500c383f3f28701f20d958f8c0e235e636950448c7ec95caea657ec1c8",
       "src/main/java/com/eurobuddha/mail/AddressWordEntry.java": "0e1bdeae7ae097a95a3ac22a041a3f133a5a41a255c970cb52924944e34f1274",
       "src/main/java/com/eurobuddha/mail/MailAddress.java": "f712efcc245c1c12ca71882b5a7bd110b70aabe82c7b4827d43dffbab699cc61",
       "src/main/java/com/eurobuddha/mail/MailBeacon.java": "8e277b4ce8ba451396fa0adbe12a8c67204c8f6cd08f3d0f8e9be661e92cb413",
@@ -991,9 +991,9 @@
       "src/main/java/com/eurobuddha/comms/Images.java": "022af0e17b4a8acde276649478f535994c2c1faf9ccef4f7a0badeac755447dd",
       "src/main/java/com/eurobuddha/comms/BackupCrypto.java": "0b05180f2d312d80c53bf67d15ec29d6cd9ee445f3e7343f81392b6c595d6cad",
       "src/main/java/com/eurobuddha/comms/NodeApi.java": "a3c4fddd6d46e5ab720cf9474935238bdf27beb2c8ca246621a8e34f366d09fe",
-      "src/main/java/com/eurobuddha/comms/CommsDb.java": "2551ec1fc78394d72af177e833e6cd23730f498e7df5af30e482e75789a2349a",
+      "src/main/java/com/eurobuddha/comms/CommsDb.java": "039427762bfe1fdc3897163f3de059d45b003e8c622b5983f7994a6843789d11",
       "src/main/java/com/eurobuddha/comms/CryptoProvider.java": "177cdbd2077d002d5ea7dc00cf3c8fb1e44bb1272dd70fb477c0892a3d9c7bbc",
-      "src/main/java/com/eurobuddha/comms/CommsTransport.java": "cea8b3a17290a8d3f7436300eeb6d2ee52203e7d08c3de79a36382b432ff3e52",
+      "src/main/java/com/eurobuddha/comms/CommsTransport.java": "7dc3b0e34d410f3eeb0fd276676dad3d95a1c95aa0d8897e5d25f1e1b813b496",
       "src/main/java/com/eurobuddha/comms/Opened.java": "ded551a8ef15f2fad7e20035da119ba05066b3fe1b64379a8ab7e4592e8a894d",
       "src/main/java/com/eurobuddha/comms/MailText.java": "a2030a1b468218a9c18855da965a60bb905ee893ed8ab0d67f90b008923a84ac",
       "src/main/java/com/eurobuddha/comms/MailMessage.java": "407b02791ed44f9ba528d1dbbdedfdbe4a7ca80f8201ccf29af12d2ed031e39a",
@@ -1044,8 +1044,9 @@
       "src/test/java/com/eurobuddha/comms/SendPinQueryTest.java": "1178dc3effd40687e772f6518fd6876c0af4db29c7665fd8e803c73f7337fc17",
       "src/main/java/com/eurobuddha/mail/PaymentCurrency.java": "3107c55fc4f8b755ccabb1cb766972c078b2e82202de494b650423c6fb6ad9f3",
       "src/test/java/com/eurobuddha/comms/DeleteFailedTest.java": "bb01c634c44e702c6df028e368590236f9362dee4b3c956fb8888738081cff26",
-      "src/test/java/com/eurobuddha/comms/StalePostingTest.java": "03c45b63a7b979068841deda77ff375e1fe3a1ac3d24b6e1cee2678a363a29f5",
-      "src/test/java/com/eurobuddha/comms/UncertainSendTest.java": "a35913cdab64a7f1b0020bd272011d3f65233c89673b625f9e5ef4893f32c83d"
+      "src/test/java/com/eurobuddha/comms/StalePostingTest.java": "07910321f9c0cd2085d13d59d97de03b0833c96bbe8c9b4d327d2ae5b71df17d",
+      "src/test/java/com/eurobuddha/comms/UncertainSendTest.java": "6fea22577ac8f0a9359c7889b1dac020c00559e001b46912c1a2fe2d1c58aff0",
+      "src/test/java/com/eurobuddha/comms/DbUpgradeTest.java": "64131f661333a2310474f358729383484ed4d7ee5e3855559a17ed948be99d46"
     },
     "resource_prefix": "pm_mail_"
   },
