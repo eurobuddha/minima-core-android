@@ -8867,4 +8867,7 @@
     <string name="l10n_mall_inbox_mark_question">"Mark this order %1$s?"</string>
     <!-- Arguments: status -->
     <string name="l10n_mall_inbox_mark_status">"Mark %1$s"</string>
+    <string name="l10n_mail_delete_failed_question" formatted="false">"Delete this message?"</string>
+    <string name="l10n_mail_delete_failed_body" formatted="false">"It never reached the chain. It is removed from this phone and cannot be undone."</string>
+    <string name="l10n_mail_outbox_gone" formatted="false">"That message is no longer in the Outbox."</string>
 </resources>

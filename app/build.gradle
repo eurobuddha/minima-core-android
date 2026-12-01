@@ -387,8 +387,11 @@ android {
         // 2.2.134: Dexicon 0.3.82 (bfed6169462d239dbf02fcf237555f986a737fa1; AtomiX 0.2.57 engine + its host rules: a maker
         // honours locks priced on its just-replaced order, clean decimal prices, unanswered locks say why, "Withdrawn by
         // you"; relay failures say connect/TLS or reply and are logged with the relay's url), snapshot the documented way.
-        versionCode 404
-        versionName "2.2.134"
+        // 2.2.135: Mail 0.5.29 (1b343afe6112a658f23284717a5e6cd9c017b68d), ported by hand: Outbox "Delete" beside Retry on a
+        // failed message (never on a payment row), behind a confirm; the data layer deletes only an outgoing, failed,
+        // non-payment row; Retry re-checks the row is still failed. Three new texts in four languages.
+        versionCode 405
+        versionName "2.2.135"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // PANDA_SHELL: Pandamonium-style tabs (Wallet/History/Apps/Chat/Node) + the embedded

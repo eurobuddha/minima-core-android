@@ -44275,5 +44275,23 @@
     "zh-Hans": "标记为 {status}",
     "ru": "Установить статус {status}",
     "uk": "Установити статус {status}"
+  },
+  "mail.deleteFailedQuestion": {
+    "en": "Delete this message?",
+    "zh-Hans": "删除这封邮件？",
+    "ru": "Удалить это сообщение?",
+    "uk": "Видалити це повідомлення?"
+  },
+  "mail.deleteFailedBody": {
+    "en": "It never reached the chain. It is removed from this phone and cannot be undone.",
+    "zh-Hans": "它从未上链。它将从这部手机上删除，且无法撤销。",
+    "ru": "Оно не попало в блокчейн. Оно будет удалено с этого телефона, и это нельзя отменить.",
+    "uk": "Воно не потрапило в блокчейн. Його буде видалено з цього телефона, і це неможливо скасувати."
+  },
+  "mail.outboxGone": {
+    "en": "That message is no longer in the Outbox.",
+    "zh-Hans": "该邮件已不在发件箱中。",
+    "ru": "Этого сообщения больше нет в «Исходящих».",
+    "uk": "Цього повідомлення більше немає у «Вихідних»."
   }
 }

@@ -8830,4 +8830,7 @@
     <string name="l10n_mall_inbox_mark_question">"将此订单标记为 %1$s？"</string>
     <!-- Arguments: status -->
     <string name="l10n_mall_inbox_mark_status">"标记为 %1$s"</string>
+    <string name="l10n_mail_delete_failed_question" formatted="false">"删除这封邮件？"</string>
+    <string name="l10n_mail_delete_failed_body" formatted="false">"它从未上链。它将从这部手机上删除，且无法撤销。"</string>
+    <string name="l10n_mail_outbox_gone" formatted="false">"该邮件已不在发件箱中。"</string>
 </resources>

@@ -8941,4 +8941,7 @@
     <string name="l10n_mall_inbox_mark_question">"Установить этому заказу статус %1$s?"</string>
     <!-- Arguments: status -->
     <string name="l10n_mall_inbox_mark_status">"Установить статус %1$s"</string>
+    <string name="l10n_mail_delete_failed_question" formatted="false">"Удалить это сообщение?"</string>
+    <string name="l10n_mail_delete_failed_body" formatted="false">"Оно не попало в блокчейн. Оно будет удалено с этого телефона, и это нельзя отменить."</string>
+    <string name="l10n_mail_outbox_gone" formatted="false">"Этого сообщения больше нет в «Исходящих»."</string>
 </resources>
