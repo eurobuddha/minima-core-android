@@ -955,7 +955,7 @@
     <string name="l10n_params_mega" formatted="false">"MegaMMR (-megammr)"</string>
     <string name="l10n_params_mega_body" formatted="false">"Зберігати повний Mega MMR, щоб вузол міг обслуговувати синхронізацію за сід-фразою. Потребує значно більше пам’яті та місця."</string>
     <string name="l10n_params_rpc" formatted="false">"Увімкнути RPC (-rpcenable)"</string>
-    <string name="l10n_params_rpc_body" formatted="false">"Інтерфейс HTTP RPC на порту вузла плюс 4. Увімкнення відкриває його для мережі, до якої підключено цей телефон (Wi-Fi, точка доступу або мобільна мережа): будь-який пристрій у ній, що може зв'язатися з телефоном, може керувати цим вузлом за паролем нижче. Він ніколи не запускається без Basic-автентифікації (користувач minima, пароль нижче). Не вмикайте без потреби."</string>
+    <string name="l10n_params_rpc_body" formatted="false">"Інтерфейс HTTP RPC на порту вузла плюс 4. Увімкнення відкриває його для мережі, до якої підключено цей телефон (Wi-Fi, точка доступу або мобільна мережа): будь-який пристрій у ній, що може зв\'язатися з телефоном, може керувати цим вузлом за паролем нижче. Він ніколи не запускається без Basic-автентифікації (користувач minima, пароль нижче). Не вмикайте без потреби."</string>
     <string name="l10n_params_rpc_password" formatted="false">"Пароль RPC"</string>
     <string name="l10n_params_copy_rpc" formatted="false">"Копіювати пароль RPC"</string>
     <string name="l10n_params_rpc_clipboard" formatted="false">"Пароль RPC Minima"</string>
@@ -8639,7 +8639,9 @@
     <string name="l10n_chatbak_password_short" formatted="false">"Використайте щонайменше 8 символів."</string>
     <string name="l10n_chatbak_warning" formatted="false">"Будь-хто з цим файлом і паролем може читати ваші чати й писати від вашого імені. Без пароля файл не відкрити."</string>
     <string name="l10n_chatbak_saving" formatted="false">"Шифрування та збереження…"</string>
+    <!-- Arguments: contacts, messages -->
     <string name="l10n_chatbak_saved">"Копію чату збережено: контактів %1$s, повідомлень %2$s."</string>
+    <!-- Arguments: error -->
     <string name="l10n_chatbak_failed">"Помилка копії чату: %1$s"</string>
     <string name="l10n_chatbak_restore" formatted="false">"Відновити копію чату"</string>
     <string name="l10n_chatbak_restore_intro" formatted="false">"Введіть пароль копії, потім виберіть файл. Цей телефон отримає адреси чату з копії, а вузол перезапуститься, щоб завантажити їх."</string>
@@ -8647,10 +8649,12 @@
     <string name="l10n_chatbak_opening" formatted="false">"Відкриття копії…"</string>
     <string name="l10n_chatbak_bad_password" formatted="false">"Неправильний пароль, або це не копія чату."</string>
     <string name="l10n_chatbak_confirm_title" formatted="false">"Замінити особу чату на цьому телефоні?"</string>
+    <!-- Arguments: backupKeets, backupMax, currentKeets, contacts, messages -->
     <string name="l10n_chatbak_confirm_body">"Адреса keets у копії:\n%1$s\n\nАдреса MAX# у копії:\n%2$s\n\nПоточна адреса keets цього телефона:\n%3$s\n\n• Поточні адреси keets і MAX# цього телефона буде ЗАМІНЕНО. Вони зникнуть, якщо ви не зберегли їхню копію чату.\n• Буде додано контакти (%4$s) і повідомлення (%5$s); наявні чати залишаться.\n• Спершу зупиніть вузол на старому телефоні. Два вузли з однією адресою перехоплюють повідомлення одне одного.\n• Вузол перезапуститься.\n\nВведіть RESTORE для підтвердження."</string>
     <string name="l10n_chatbak_none" formatted="false">"(немає)"</string>
     <string name="l10n_chatbak_restart_later" formatted="false">"Готово. Копія завантажиться під час наступного запуску вузла."</string>
     <string name="l10n_apps_unverified_title" formatted="false">"Не підтверджено"</string>
+    <!-- Arguments: app -->
     <string name="l10n_apps_unverified_body">"Цей застосунок ще не підтвердив, що він — %1$s. Оновіть його до останньої версії й відкрийте один раз: після цього він підтвердиться сам. Вмикайте його непідтвердженим, лише якщо ви щойно самі його встановили."</string>
     <string name="l10n_apps_twin_refused" formatted="false">"Інший, підтверджений запис цього застосунку використовувався протягом останньої доби, а цей запис не підтвердив свою справжність, тому його не можна ввімкнути. Якщо ви самі перевстановили застосунок, видаліть СТАРИЙ запис (або зачекайте добу). Інакше видаліть цей."</string>
     <string name="l10n_apps_enable_anyway" formatted="false">"Все одно ввімкнути"</string>

@@ -4719,10 +4719,10 @@
     "uk": "Увімкнути RPC (-rpcenable)"
   },
   "params.rpcBody": {
-    "en": "HTTP RPC interface on port 11005. Anything that can reach the port can command this node, so it is never started without Basic auth: user minima, password below.",
-    "zh-Hans": "端口 11005 上的 HTTP RPC 接口。任何能访问此端口的程序都能向节点发送命令，因此始终启用 Basic 身份验证：用户名为 minima，密码见下方。",
-    "ru": "Интерфейс HTTP RPC на порту 11005. Любой, кто имеет доступ к порту, может отправлять узлу команды, поэтому он всегда запускается с Basic-аутентификацией: пользователь minima, пароль ниже.",
-    "uk": "Інтерфейс HTTP RPC на порту 11005. Будь-хто з доступом до порту може надсилати вузлу команди, тому він завжди запускається з Basic-автентифікацією: користувач minima, пароль нижче."
+    "en": "HTTP RPC interface on the node's port plus 4. Switching it ON opens it to the network this phone is on (Wi-Fi, hotspot or mobile network): anything there that can reach the phone can command this node with the password below. It is never started without Basic auth (user minima, password below). Leave it OFF unless you need it.",
+    "zh-Hans": "HTTP RPC 接口，端口为节点端口加 4。开启后，它会对这部手机所在的网络（Wi-Fi、热点或移动网络）开放：该网络中任何能连到这部手机的设备，都可以用下面的密码控制这个节点。它从不在没有 Basic 身份验证（用户名 minima，密码见下方）的情况下启动。如非需要，请保持关闭。",
+    "ru": "Интерфейс HTTP RPC на порту узла плюс 4. Включение открывает его для сети, к которой подключён этот телефон (Wi-Fi, точка доступа или мобильная сеть): любое устройство в ней, которое может связаться с телефоном, может управлять этим узлом с паролем ниже. Он никогда не запускается без Basic-аутентификации (пользователь minima, пароль ниже). Не включайте без необходимости.",
+    "uk": "Інтерфейс HTTP RPC на порту вузла плюс 4. Увімкнення відкриває його для мережі, до якої підключено цей телефон (Wi-Fi, точка доступу або мобільна мережа): будь-який пристрій у ній, що може зв'язатися з телефоном, може керувати цим вузлом за паролем нижче. Він ніколи не запускається без Basic-автентифікації (користувач minima, пароль нижче). Не вмикайте без потреби."
   },
   "params.rpcPassword": {
     "en": "RPC password",
@@ -15447,16 +15447,34 @@
     "uk": "Отримання…"
   },
   "vestr.collectedOk": {
-    "en": "✓ Collected — tokens will arrive shortly.",
-    "zh-Hans": "✓ 已领取，代币即将到账。",
-    "ru": "✓ Получено. Токены скоро поступят.",
-    "uk": "✓ Отримано. Токени незабаром надійдуть."
+    "en": "✓ Collect sent — waiting for the chain to confirm it.",
+    "zh-Hans": "✓ 领取已发送，正在等待区块链确认。",
+    "ru": "✓ Получение отправлено. Ожидается подтверждение в блокчейне.",
+    "uk": "✓ Отримання надіслано. Очікується підтвердження в блокчейні."
   },
   "vestr.collectFailed": {
     "en": "Collect failed",
     "zh-Hans": "领取失败",
     "ru": "Не удалось получить",
     "uk": "Не вдалося отримати"
+  },
+  "vestr.checkInvalid": {
+    "en": "The node judged this collect transaction invalid. Nothing was sent.",
+    "zh-Hans": "节点判定此领取交易无效。未发送任何内容。",
+    "ru": "Узел счёл эту транзакцию получения недействительной. Ничего не отправлено.",
+    "uk": "Вузол визнав цю транзакцію отримання недійсною. Нічого не надіслано."
+  },
+  "vestr.postUnknown": {
+    "en": "The node did not confirm the collect. It may still have been sent: look again after the next block before collecting again.",
+    "zh-Hans": "节点未确认此次领取，它可能已经发送。请在下一个区块之后再查看，然后再决定是否重新领取。",
+    "ru": "Узел не подтвердил получение. Возможно, оно уже отправлено: проверьте снова после следующего блока, прежде чем получать ещё раз.",
+    "uk": "Вузол не підтвердив отримання. Можливо, його вже надіслано: перевірте знову після наступного блоку, перш ніж отримувати ще раз."
+  },
+  "vestr.alreadySpending": {
+    "en": "A collect of this coin is already waiting for the chain, or the coin is already spent. Nothing was sent. Look again after a few blocks; if the contract is still listed after about an hour and a half, collect again.",
+    "zh-Hans": "此硬币的一次领取已在等待区块链确认，或此硬币已被花费。未发送任何内容。请在几个区块后再查看；如果大约一个半小时后该合约仍在列表中，请重新领取。",
+    "ru": "Получение с этой монеты уже ожидает подтверждения в блокчейне, или монета уже потрачена. Ничего не отправлено. Проверьте снова через несколько блоков; если контракт всё ещё в списке примерно через полтора часа, выполните получение снова.",
+    "uk": "Отримання з цієї монети вже очікує підтвердження в блокчейні, або монету вже витрачено. Нічого не надіслано. Перевірте знову через кілька блоків; якщо контракт усе ще у списку приблизно через півтори години, виконайте отримання знову."
   },
   "vestr.failed": {
     "en": "Failed: {error}",
@@ -43041,22 +43059,178 @@
     "uk": "У {ready} із {total} пулів перевірено резерви та знайдено ключі власника. Підписання залишається на паузі. Підписи відновлення й виведення коштів не надсилалися."
   },
   "params.keets": {
-    "en": "Keets transport (-keets)",
-    "zh-Hans": "Keets 传输（-keets）",
-    "ru": "Транспорт Keets (-keets)",
-    "uk": "Транспорт Keets (-keets)"
+    "en": "Keets",
+    "zh-Hans": "Keets",
+    "ru": "Keets",
+    "uk": "Keets"
   },
   "params.keetsBody": {
-    "en": "On: KeetChat and the peer-to-peer keets transport, as before. Off: no Hyperswarm sidecar, no DHT and no Chat tab - the node runs on the classic Minima transport only and uses less battery and RAM. Your chats and keets identity stay on the phone and return when you switch it back on. Applies after a restart.",
-    "zh-Hans": "开启：KeetChat 与点对点 keets 传输，与之前相同。关闭：无 Hyperswarm 边车、无 DHT、无\"聊天\"标签页，节点仅使用经典 Minima 传输，耗电和内存更少。您的聊天记录和 keets 身份保留在手机上，重新开启后恢复。重启后生效。",
-    "ru": "Вкл.: KeetChat и одноранговый транспорт keets, как прежде. Выкл.: без сайдкара Hyperswarm, без DHT и без вкладки Чат - узел работает только через классический транспорт Minima и расходует меньше батареи и памяти. Ваши чаты и идентичность keets остаются на телефоне и возвращаются при включении. Применяется после перезапуска.",
-    "uk": "Увімк.: KeetChat і одноранговий транспорт keets, як раніше. Вимк.: без сайдкара Hyperswarm, без DHT і без вкладки Чат - вузол працює лише через класичний транспорт Minima та витрачає менше батареї й пам'яті. Ваші чати та ідентичність keets залишаються на телефоні й повертаються після ввімкнення. Застосовується після перезапуску."
+    "en": "Chat and network: KeetChat, and blocks and transactions also travel over keets, as before. Chat only: KeetChat, files and the mailbox stay, but blocks and transactions use the classic Minima network only. Classic only: no keets at all and no Chat tab - less battery and RAM. Your chats and keets identity stay on the phone in every setting. Applies after a restart.",
+    "zh-Hans": "聊天和网络：KeetChat，并且区块和交易也通过 keets 传输，与之前相同。仅聊天：保留 KeetChat、文件和邮箱，但区块和交易仅使用经典 Minima 网络。仅经典网络：完全不使用 keets，也没有\"聊天\"标签页，耗电和内存更少。无论哪种设置，您的聊天记录和 keets 身份都保留在手机上。重启后生效。",
+    "ru": "Чат и сеть: KeetChat, а блоки и транзакции передаются также через keets, как прежде. Только чат: KeetChat, файлы и почтовый ящик остаются, но блоки и транзакции идут только через классическую сеть Minima. Только классическая сеть: без keets и без вкладки Чат - меньше расход батареи и памяти. Ваши чаты и личность keets остаются на телефоне при любой настройке. Применяется после перезапуска.",
+    "uk": "Чат і мережа: KeetChat, а блоки й транзакції передаються також через keets, як раніше. Лише чат: KeetChat, файли та поштова скринька залишаються, але блоки й транзакції йдуть лише через класичну мережу Minima. Лише класична мережа: без keets і без вкладки Чат - менше витрат батареї та пам’яті. Ваші чати та особа keets залишаються на телефоні за будь-якого налаштування. Застосовується після перезапуску."
+  },
+  "params.keetsFull": {
+    "en": "Chat and network",
+    "zh-Hans": "聊天和网络",
+    "ru": "Чат и сеть",
+    "uk": "Чат і мережа"
+  },
+  "params.keetsChat": {
+    "en": "Chat only",
+    "zh-Hans": "仅聊天",
+    "ru": "Только чат",
+    "uk": "Лише чат"
+  },
+  "params.keetsClassic": {
+    "en": "Classic only",
+    "zh-Hans": "仅经典网络",
+    "ru": "Только классическая сеть",
+    "uk": "Лише класична мережа"
   },
   "chat.keetsOff": {
     "en": "The keets transport is off - turn it on in Startup Params to use Chat",
     "zh-Hans": "keets 传输已关闭 - 请在启动参数中开启后再使用聊天",
     "ru": "Транспорт keets выключен - включите его в параметрах запуска, чтобы пользоваться чатом",
     "uk": "Транспорт keets вимкнено - увімкніть його в параметрах запуску, щоб користуватися чатом"
+  },
+  "chatbak.title": {
+    "en": "Chat backup",
+    "zh-Hans": "聊天备份",
+    "ru": "Резервная копия чата",
+    "uk": "Резервна копія чату"
+  },
+  "chatbak.help": {
+    "en": "Save or restore your keets and MAX# chat addresses, contacts and messages.",
+    "zh-Hans": "保存或恢复您的 keets 和 MAX# 聊天地址、联系人和消息。",
+    "ru": "Сохранить или восстановить адреса чата keets и MAX#, контакты и сообщения.",
+    "uk": "Зберегти або відновити адреси чату keets і MAX#, контакти й повідомлення."
+  },
+  "chatbak.export": {
+    "en": "Save chat backup",
+    "zh-Hans": "保存聊天备份",
+    "ru": "Сохранить копию чата",
+    "uk": "Зберегти копію чату"
+  },
+  "chatbak.intro": {
+    "en": "One encrypted file with your keets chat address, your MAX# address, every chat contact and every message. Photos, voice notes and files are not included.",
+    "zh-Hans": "一个加密文件，包含您的 keets 聊天地址、MAX# 地址、所有聊天联系人和所有消息。不包括照片、语音消息和文件。",
+    "ru": "Один зашифрованный файл с вашим адресом чата keets, адресом MAX#, всеми контактами и всеми сообщениями. Фото, голосовые сообщения и файлы не входят.",
+    "uk": "Один зашифрований файл з вашою адресою чату keets, адресою MAX#, усіма контактами й усіма повідомленнями. Фото, голосові повідомлення та файли не входять."
+  },
+  "chatbak.passwordHint": {
+    "en": "at least 8 characters",
+    "zh-Hans": "至少 8 个字符",
+    "ru": "не менее 8 символов",
+    "uk": "щонайменше 8 символів"
+  },
+  "chatbak.passwordShort": {
+    "en": "Use at least 8 characters.",
+    "zh-Hans": "请至少使用 8 个字符。",
+    "ru": "Используйте не менее 8 символов.",
+    "uk": "Використайте щонайменше 8 символів."
+  },
+  "chatbak.warning": {
+    "en": "Anyone with this file and its password can read your chats and speak as you. Without the password the file cannot be opened.",
+    "zh-Hans": "任何持有此文件及其密码的人都能阅读您的聊天并以您的身份发言。没有密码无法打开此文件。",
+    "ru": "Любой, у кого есть этот файл и пароль, может читать ваши чаты и писать от вашего имени. Без пароля файл открыть нельзя.",
+    "uk": "Будь-хто з цим файлом і паролем може читати ваші чати й писати від вашого імені. Без пароля файл не відкрити."
+  },
+  "chatbak.saving": {
+    "en": "Encrypting and saving…",
+    "zh-Hans": "正在加密并保存…",
+    "ru": "Шифрование и сохранение…",
+    "uk": "Шифрування та збереження…"
+  },
+  "chatbak.saved": {
+    "en": "Chat backup saved: {contacts} contacts, {messages} messages.",
+    "zh-Hans": "聊天备份已保存：{contacts} 个联系人，{messages} 条消息。",
+    "ru": "Копия чата сохранена: контактов {contacts}, сообщений {messages}.",
+    "uk": "Копію чату збережено: контактів {contacts}, повідомлень {messages}."
+  },
+  "chatbak.failed": {
+    "en": "Chat backup failed: {error}",
+    "zh-Hans": "聊天备份失败：{error}",
+    "ru": "Ошибка копии чата: {error}",
+    "uk": "Помилка копії чату: {error}"
+  },
+  "chatbak.restore": {
+    "en": "Restore chat backup",
+    "zh-Hans": "恢复聊天备份",
+    "ru": "Восстановить копию чата",
+    "uk": "Відновити копію чату"
+  },
+  "chatbak.restoreIntro": {
+    "en": "Enter the backup's password, then choose the file. This phone takes over the chat addresses in the backup and the node restarts to load them.",
+    "zh-Hans": "输入备份的密码，然后选择文件。本手机将接管备份中的聊天地址，节点会重启以加载它们。",
+    "ru": "Введите пароль копии, затем выберите файл. Этот телефон получит адреса чата из копии, а узел перезапустится, чтобы загрузить их.",
+    "uk": "Введіть пароль копії, потім виберіть файл. Цей телефон отримає адреси чату з копії, а вузол перезапуститься, щоб завантажити їх."
+  },
+  "chatbak.choose": {
+    "en": "Choose backup file",
+    "zh-Hans": "选择备份文件",
+    "ru": "Выбрать файл копии",
+    "uk": "Вибрати файл копії"
+  },
+  "chatbak.opening": {
+    "en": "Opening the backup…",
+    "zh-Hans": "正在打开备份…",
+    "ru": "Открытие копии…",
+    "uk": "Відкриття копії…"
+  },
+  "chatbak.badPassword": {
+    "en": "Wrong password, or this is not a chat backup.",
+    "zh-Hans": "密码错误，或这不是聊天备份。",
+    "ru": "Неверный пароль, или это не копия чата.",
+    "uk": "Неправильний пароль, або це не копія чату."
+  },
+  "chatbak.confirmTitle": {
+    "en": "Replace this phone's chat identity?",
+    "zh-Hans": "替换本手机的聊天身份？",
+    "ru": "Заменить личность чата на этом телефоне?",
+    "uk": "Замінити особу чату на цьому телефоні?"
+  },
+  "chatbak.confirmBody": {
+    "en": "Keets address in the backup:\n{backupKeets}\n\nMAX# address in the backup:\n{backupMax}\n\nThis phone's keets address now:\n{currentKeets}\n\n• This phone's current keets and MAX# addresses are REPLACED. They are gone unless you saved a chat backup of them.\n• {contacts} contacts and {messages} messages are added; chats already here are kept.\n• Stop the node on the old phone first. Two nodes on one address take each other's messages.\n• The node restarts.\n\nType RESTORE to confirm.",
+    "zh-Hans": "备份中的 keets 地址：\n{backupKeets}\n\n备份中的 MAX# 地址：\n{backupMax}\n\n本手机当前的 keets 地址：\n{currentKeets}\n\n• 本手机当前的 keets 和 MAX# 地址将被替换。除非您已为其保存聊天备份，否则将永久丢失。\n• 将添加 {contacts} 个联系人和 {messages} 条消息；现有聊天会保留。\n• 请先停止旧手机上的节点。两个节点使用同一地址会互相截取消息。\n• 节点将重启。\n\n输入 RESTORE 以确认。",
+    "ru": "Адрес keets в копии:\n{backupKeets}\n\nАдрес MAX# в копии:\n{backupMax}\n\nТекущий адрес keets этого телефона:\n{currentKeets}\n\n• Текущие адреса keets и MAX# этого телефона будут ЗАМЕНЕНЫ. Они пропадут, если вы не сохранили их копию чата.\n• Будут добавлены контакты ({contacts}) и сообщения ({messages}); уже имеющиеся чаты сохранятся.\n• Сначала остановите узел на старом телефоне. Два узла с одним адресом перехватывают сообщения друг друга.\n• Узел перезапустится.\n\nВведите RESTORE для подтверждения.",
+    "uk": "Адреса keets у копії:\n{backupKeets}\n\nАдреса MAX# у копії:\n{backupMax}\n\nПоточна адреса keets цього телефона:\n{currentKeets}\n\n• Поточні адреси keets і MAX# цього телефона буде ЗАМІНЕНО. Вони зникнуть, якщо ви не зберегли їхню копію чату.\n• Буде додано контакти ({contacts}) і повідомлення ({messages}); наявні чати залишаться.\n• Спершу зупиніть вузол на старому телефоні. Два вузли з однією адресою перехоплюють повідомлення одне одного.\n• Вузол перезапуститься.\n\nВведіть RESTORE для підтвердження."
+  },
+  "chatbak.none": {
+    "en": "(none)",
+    "zh-Hans": "（无）",
+    "ru": "(нет)",
+    "uk": "(немає)"
+  },
+  "chatbak.restartLater": {
+    "en": "Ready. The backup loads the next time the node starts.",
+    "zh-Hans": "已就绪。备份将在节点下次启动时加载。",
+    "ru": "Готово. Копия загрузится при следующем запуске узла.",
+    "uk": "Готово. Копія завантажиться під час наступного запуску вузла."
+  },
+  "apps.unverifiedTitle": {
+    "en": "Not verified",
+    "zh-Hans": "未验证",
+    "ru": "Не подтверждено",
+    "uk": "Не підтверджено"
+  },
+  "apps.unverifiedBody": {
+    "en": "This app has not yet proven it is {app}. Update it to its latest version and open it once: it then verifies itself. Enable it unverified only if you installed it yourself just now.",
+    "zh-Hans": "此应用尚未证明它是 {app}。请将其更新到最新版本并打开一次，它会自动完成验证。只有在您刚刚亲自安装它时，才可在未验证状态下启用。",
+    "ru": "Это приложение ещё не подтвердило, что оно — {app}. Обновите его до последней версии и откройте один раз: после этого оно подтвердится само. Включайте его неподтверждённым, только если вы сами только что его установили.",
+    "uk": "Цей застосунок ще не підтвердив, що він — {app}. Оновіть його до останньої версії й відкрийте один раз: після цього він підтвердиться сам. Вмикайте його непідтвердженим, лише якщо ви щойно самі його встановили."
+  },
+  "apps.twinRefused": {
+    "en": "Another, verified entry for this app was in use within the last day, and this entry has not proven its identity, so it cannot be enabled. If you reinstalled the app yourself, delete the OLDER entry (or wait a day). Otherwise delete this one.",
+    "zh-Hans": "此应用的另一个已验证条目在过去一天内仍在使用，而此条目尚未证明其身份，因此无法启用。如果您亲自重新安装了此应用，请删除较旧的条目（或等待一天）。否则请删除此条目。",
+    "ru": "Другая, подтверждённая запись этого приложения использовалась в течение последних суток, а эта запись не подтвердила свою подлинность, поэтому её нельзя включить. Если вы сами переустановили приложение, удалите СТАРУЮ запись (или подождите сутки). Иначе удалите эту.",
+    "uk": "Інший, підтверджений запис цього застосунку використовувався протягом останньої доби, а цей запис не підтвердив свою справжність, тому його не можна ввімкнути. Якщо ви самі перевстановили застосунок, видаліть СТАРИЙ запис (або зачекайте добу). Інакше видаліть цей."
+  },
+  "apps.enableAnyway": {
+    "en": "Enable anyway",
+    "zh-Hans": "仍然启用",
+    "ru": "Всё равно включить",
+    "uk": "Все одно ввімкнути"
   },
   "mail.addressInput": {
     "en": "Six words, contact link or Mail key",

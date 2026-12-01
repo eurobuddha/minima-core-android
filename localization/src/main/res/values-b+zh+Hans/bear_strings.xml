@@ -8528,7 +8528,9 @@
     <string name="l10n_chatbak_password_short" formatted="false">"请至少使用 8 个字符。"</string>
     <string name="l10n_chatbak_warning" formatted="false">"任何持有此文件及其密码的人都能阅读您的聊天并以您的身份发言。没有密码无法打开此文件。"</string>
     <string name="l10n_chatbak_saving" formatted="false">"正在加密并保存…"</string>
+    <!-- Arguments: contacts, messages -->
     <string name="l10n_chatbak_saved">"聊天备份已保存：%1$s 个联系人，%2$s 条消息。"</string>
+    <!-- Arguments: error -->
     <string name="l10n_chatbak_failed">"聊天备份失败：%1$s"</string>
     <string name="l10n_chatbak_restore" formatted="false">"恢复聊天备份"</string>
     <string name="l10n_chatbak_restore_intro" formatted="false">"输入备份的密码，然后选择文件。本手机将接管备份中的聊天地址，节点会重启以加载它们。"</string>
@@ -8536,10 +8538,12 @@
     <string name="l10n_chatbak_opening" formatted="false">"正在打开备份…"</string>
     <string name="l10n_chatbak_bad_password" formatted="false">"密码错误，或这不是聊天备份。"</string>
     <string name="l10n_chatbak_confirm_title" formatted="false">"替换本手机的聊天身份？"</string>
+    <!-- Arguments: backupKeets, backupMax, currentKeets, contacts, messages -->
     <string name="l10n_chatbak_confirm_body">"备份中的 keets 地址：\n%1$s\n\n备份中的 MAX# 地址：\n%2$s\n\n本手机当前的 keets 地址：\n%3$s\n\n• 本手机当前的 keets 和 MAX# 地址将被替换。除非您已为其保存聊天备份，否则将永久丢失。\n• 将添加 %4$s 个联系人和 %5$s 条消息；现有聊天会保留。\n• 请先停止旧手机上的节点。两个节点使用同一地址会互相截取消息。\n• 节点将重启。\n\n输入 RESTORE 以确认。"</string>
     <string name="l10n_chatbak_none" formatted="false">"（无）"</string>
     <string name="l10n_chatbak_restart_later" formatted="false">"已就绪。备份将在节点下次启动时加载。"</string>
     <string name="l10n_apps_unverified_title" formatted="false">"未验证"</string>
+    <!-- Arguments: app -->
     <string name="l10n_apps_unverified_body">"此应用尚未证明它是 %1$s。请将其更新到最新版本并打开一次，它会自动完成验证。只有在您刚刚亲自安装它时，才可在未验证状态下启用。"</string>
     <string name="l10n_apps_twin_refused" formatted="false">"此应用的另一个已验证条目在过去一天内仍在使用，而此条目尚未证明其身份，因此无法启用。如果您亲自重新安装了此应用，请删除较旧的条目（或等待一天）。否则请删除此条目。"</string>
     <string name="l10n_apps_enable_anyway" formatted="false">"仍然启用"</string>

@@ -394,8 +394,12 @@ android {
         // been sent — check before retrying" (the row carries an uncertain flag; Delete warns it may have been sent) instead of
         // "Failed"; an outgoing non-payment message stuck on "posting" for over 10 minutes becomes failed+uncertain at start and
         // when the Outbox opens, so Retry/Delete appear. Four new texts in four languages.
-        versionCode 406
-        versionName "2.2.136"
+        // 2.2.137: localisation master list brought level with the shipped text: localization/catalog.json now holds the 29
+        // resources that existed only in the four bear_strings.xml files (chatbak_*, vestr, keets, apps) and the wording
+        // those files ship for params_rpc_body, vestr_collected_ok, params_keets, params_keets_body; the XML is normalised to
+        // generate.cjs output (16 Arguments comment lines, two apostrophes escaped). No wording change.
+        versionCode 407
+        versionName "2.2.137"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // PANDA_SHELL: Pandamonium-style tabs (Wallet/History/Apps/Chat/Node) + the embedded

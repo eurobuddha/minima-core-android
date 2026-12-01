@@ -933,7 +933,7 @@
     <string name="l10n_params_mega" formatted="false">"MegaMMR (-megammr)"</string>
     <string name="l10n_params_mega_body" formatted="false">"Keep the full Mega MMR so this node can serve seed resyncs. Uses significantly more RAM and storage."</string>
     <string name="l10n_params_rpc" formatted="false">"Enable RPC (-rpcenable)"</string>
-    <string name="l10n_params_rpc_body" formatted="false">"HTTP RPC interface on the node's port plus 4. Switching it ON opens it to the network this phone is on (Wi-Fi, hotspot or mobile network): anything there that can reach the phone can command this node with the password below. It is never started without Basic auth (user minima, password below). Leave it OFF unless you need it."</string>
+    <string name="l10n_params_rpc_body" formatted="false">"HTTP RPC interface on the node\'s port plus 4. Switching it ON opens it to the network this phone is on (Wi-Fi, hotspot or mobile network): anything there that can reach the phone can command this node with the password below. It is never started without Basic auth (user minima, password below). Leave it OFF unless you need it."</string>
     <string name="l10n_params_rpc_password" formatted="false">"RPC password"</string>
     <string name="l10n_params_copy_rpc" formatted="false">"Copy RPC password"</string>
     <string name="l10n_params_rpc_clipboard" formatted="false">"Minima RPC password"</string>
@@ -8565,7 +8565,9 @@
     <string name="l10n_chatbak_password_short" formatted="false">"Use at least 8 characters."</string>
     <string name="l10n_chatbak_warning" formatted="false">"Anyone with this file and its password can read your chats and speak as you. Without the password the file cannot be opened."</string>
     <string name="l10n_chatbak_saving" formatted="false">"Encrypting and saving…"</string>
+    <!-- Arguments: contacts, messages -->
     <string name="l10n_chatbak_saved">"Chat backup saved: %1$s contacts, %2$s messages."</string>
+    <!-- Arguments: error -->
     <string name="l10n_chatbak_failed">"Chat backup failed: %1$s"</string>
     <string name="l10n_chatbak_restore" formatted="false">"Restore chat backup"</string>
     <string name="l10n_chatbak_restore_intro" formatted="false">"Enter the backup\'s password, then choose the file. This phone takes over the chat addresses in the backup and the node restarts to load them."</string>
@@ -8573,10 +8575,12 @@
     <string name="l10n_chatbak_opening" formatted="false">"Opening the backup…"</string>
     <string name="l10n_chatbak_bad_password" formatted="false">"Wrong password, or this is not a chat backup."</string>
     <string name="l10n_chatbak_confirm_title" formatted="false">"Replace this phone\'s chat identity?"</string>
+    <!-- Arguments: backupKeets, backupMax, currentKeets, contacts, messages -->
     <string name="l10n_chatbak_confirm_body">"Keets address in the backup:\n%1$s\n\nMAX# address in the backup:\n%2$s\n\nThis phone\'s keets address now:\n%3$s\n\n• This phone\'s current keets and MAX# addresses are REPLACED. They are gone unless you saved a chat backup of them.\n• %4$s contacts and %5$s messages are added; chats already here are kept.\n• Stop the node on the old phone first. Two nodes on one address take each other\'s messages.\n• The node restarts.\n\nType RESTORE to confirm."</string>
     <string name="l10n_chatbak_none" formatted="false">"(none)"</string>
     <string name="l10n_chatbak_restart_later" formatted="false">"Ready. The backup loads the next time the node starts."</string>
     <string name="l10n_apps_unverified_title" formatted="false">"Not verified"</string>
+    <!-- Arguments: app -->
     <string name="l10n_apps_unverified_body">"This app has not yet proven it is %1$s. Update it to its latest version and open it once: it then verifies itself. Enable it unverified only if you installed it yourself just now."</string>
     <string name="l10n_apps_twin_refused" formatted="false">"Another, verified entry for this app was in use within the last day, and this entry has not proven its identity, so it cannot be enabled. If you reinstalled the app yourself, delete the OLDER entry (or wait a day). Otherwise delete this one."</string>
     <string name="l10n_apps_enable_anyway" formatted="false">"Enable anyway"</string>
