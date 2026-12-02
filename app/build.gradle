@@ -419,8 +419,13 @@ android {
         // the Pandamonium in-flight list comes from hasMoneyInFlight (Guardian, published offers, airdrops) with
         // Dexicon's line in the user's language; the mempool is labelled as the node's; the pill shows "v2.2.141"
         // with a gap from the centred title.
-        versionCode 411
-        versionName "2.2.141"
+        // 2.2.142: Dexicon 0.3.84 in the Dexicon tab (the dollar token is MxUSD by id in its wallet, Assets, consolidate
+        // and withdraw), and the same rule everywhere else: the host wallet (balances, coins, Send) in all three bears,
+        // and History, minimaWallet, UTXO Wallet, Vestr, NFT Wallet and Explorer in Pandamonium
+        // (scripts/adapt-pandamonium-mxusd-names.py) show MxUSD for 0x7D39745FBD29049BE29850B55A18BF550E4D442F930F86266E34193D89042A90
+        // instead of the node's on-chain "USDT".
+        versionCode 412
+        versionName "2.2.142"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // PANDA_SHELL: Pandamonium-style tabs (Wallet/History/Apps/Chat/Node) + the embedded

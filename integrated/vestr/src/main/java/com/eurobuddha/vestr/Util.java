@@ -30,6 +30,10 @@ public final class Util {
      * or (for raw coin entries) nested. Pull a human-readable name out of whatever we get.
      */
     public static String tokenName(Object token, String tokenid) {
+        return "0x7D39745FBD29049BE29850B55A18BF550E4D442F930F86266E34193D89042A90".equalsIgnoreCase(tokenid) ? "MxUSD" : tokenNameOnChain(token, tokenid);   // Pandamonium 2.2.142: the Minima dollar token by id, never its on-chain "USDT"
+    }
+
+    private static String tokenNameOnChain(Object token, String tokenid) {
         if (isMinima(tokenid)) return "Minima";
         if (token instanceof String) return (String) token;
         if (token instanceof JSONObject) {

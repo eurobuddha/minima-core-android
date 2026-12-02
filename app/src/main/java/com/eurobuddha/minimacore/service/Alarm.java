@@ -16,8 +16,11 @@ public class Alarm extends BroadcastReceiver
     public void onReceive(Context context, Intent intent){
         MinimaLogger.log("MINIMA ALARM RECEIVED : Start Service");
 
-        //Create the Minima Service Intent
-        try{
+        //2.2.142: the hourly and the one-shot alarm start the node only under the one test every unattended start uses
+        //(boot, update, an update that did not install): a wallet exists and no resync/restore was interrupted.
+        if (!BootReceiver.nodeMayStart(context.getSharedPreferences("main_prefs", Context.MODE_PRIVATE))) {
+            MinimaLogger.log("MINIMA ALARM : node not started (no wallet, or a resync/restore is pending)");
+        } else try{
             Intent serviceintent = new Intent(context, MinimaService.class);
             context.startForegroundService(serviceintent);
         }catch(Exception exc){

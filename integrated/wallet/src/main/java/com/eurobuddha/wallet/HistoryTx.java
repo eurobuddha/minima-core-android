@@ -54,6 +54,7 @@ class HistoryTx {
 
     String tokenName(String zTokenId) {
         if (Util.isMinima(zTokenId)) return "Minima";
+        if ("0x7D39745FBD29049BE29850B55A18BF550E4D442F930F86266E34193D89042A90".equalsIgnoreCase(zTokenId)) return "MxUSD";   // Pandamonium 2.2.142: the Minima dollar token by id, never its on-chain "USDT"
         String name = tokenNames.get(zTokenId);
         return (name == null || name.isEmpty()) ? zTokenId : name;
     }

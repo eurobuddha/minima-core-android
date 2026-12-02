@@ -28,8 +28,19 @@ public class TokenMeta {
         return tokenid == null || "0x00".equals(tokenid);
     }
 
-    /** Parse from a balance entry's tokenid + raw "token" value (String, JSONObject, or stringified JSON). */
+    /** The Minima dollar token (one id, whatever a bridge or the node calls it). */
+    public static final String MXUSD_TOKENID = "0x7D39745FBD29049BE29850B55A18BF550E4D442F930F86266E34193D89042A90";
+
+    /** Parse from a balance entry's tokenid + raw "token" value (String, JSONObject, or stringified JSON).
+     *  2.2.142: every wallet name - balances, the coins dialog, Send's token list and amount line - comes from here, and the
+     *  dollar token's on-chain name and ticker are "USDT"; it is named MxUSD by its id, as Dexicon 0.3.84 does. */
     public static TokenMeta parse(Object token, String tokenid) {
+        TokenMeta m = parseOnChain(token, tokenid);
+        if (MXUSD_TOKENID.equalsIgnoreCase(tokenid)) { m.name = "MxUSD"; m.ticker = "MxUSD"; m.nameProvided = true; }
+        return m;
+    }
+
+    private static TokenMeta parseOnChain(Object token, String tokenid) {
         TokenMeta m = new TokenMeta();
         if (isMinima(tokenid)) {
             m.name = "Minima";

@@ -21,7 +21,15 @@ public class TokenMeta {
     public String webvalidate = "";
     public String externalUrl = "";
 
+    static final String MXUSD_TOKENID = "0x7D39745FBD29049BE29850B55A18BF550E4D442F930F86266E34193D89042A90";
+
     public static TokenMeta parse(Object token, String tokenid) {
+        TokenMeta m = parseOnChain(token, tokenid);
+        if (MXUSD_TOKENID.equalsIgnoreCase(tokenid)) { m.name = "MxUSD"; m.ticker = "MxUSD"; m.nameProvided = true; }   // Pandamonium 2.2.142: the Minima dollar token by id, never its on-chain "USDT"
+        return m;
+    }
+
+    private static TokenMeta parseOnChain(Object token, String tokenid) {
         JSONObject object = tokenObject(token);
         if (object != null) token = object;
         TokenMeta m = new TokenMeta();

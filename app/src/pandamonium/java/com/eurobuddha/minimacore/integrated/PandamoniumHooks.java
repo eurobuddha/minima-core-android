@@ -616,16 +616,34 @@ public final class PandamoniumHooks {
         return lines;
     }
 
-    /** Dexicon's English summary ("2 swaps in flight, 1 pool you own") through Dexicon's own dictionary, piece by piece
-     *  (its dictionary holds the pieces: " swaps in flight", "orders unreadable", ...). A piece it does not know stays
-     *  English. {@code translate} answers null for English or an unknown text. */
+    /** The counted pieces LegacyPositions.scan writes (singular, plural), and the host plural that says each one with the
+     *  right form for any count (ru/uk have three) - Dexicon's dictionary has only one translation per English text. */
+    static final String[][] DEXICON_COUNTED = {
+        {" swap in flight", " swaps in flight"}, {" live order", " live orders"},
+        {" pool you own", " pools you own"}, {" closed pool not yet proven empty", " closed pools not yet proven empty"}};
+    static final int[] DEXICON_PLURALS = {
+        com.eurobuddha.minimacore.i18n.R.plurals.l10n_update_dexicon_swaps, com.eurobuddha.minimacore.i18n.R.plurals.l10n_update_dexicon_orders,
+        com.eurobuddha.minimacore.i18n.R.plurals.l10n_update_dexicon_pools, com.eurobuddha.minimacore.i18n.R.plurals.l10n_update_dexicon_closed_pools};
+
     static String localiseDexicon(String english, java.util.function.Function<String, String> translate) {
+        return localiseDexicon(english, translate, (kind, n) -> Language.count(DEXICON_PLURALS[kind], n));
+    }
+
+    /** Dexicon's English summary ("2 swaps in flight, 1 pool you own") in the user's language, piece by piece: a counted
+     *  piece through {@code plural} (kind = its row in {@link #DEXICON_COUNTED}), any other piece through Dexicon's own
+     *  dictionary ({@code translate}: null for English or an unknown text). Anything unknown stays English. */
+    static String localiseDexicon(String english, java.util.function.Function<String, String> translate,
+                                  java.util.function.BiFunction<Integer, Integer, CharSequence> plural) {
         StringBuilder out = new StringBuilder();
         for (String piece : english.split(", ")) {
             java.util.regex.Matcher counted = java.util.regex.Pattern.compile("^(\\d+)(\\D.*)$").matcher(piece);
-            String t;
-            if (counted.matches()) { String rest = translate.apply(counted.group(2)); t = rest == null ? piece : counted.group(1) + rest; }
-            else { String whole = translate.apply(piece); t = whole == null ? piece : whole; }
+            String t = null;
+            if (counted.matches()) {
+                for (int kind = 0; kind < DEXICON_COUNTED.length && t == null; kind++)
+                    if (DEXICON_COUNTED[kind][0].equals(counted.group(2)) || DEXICON_COUNTED[kind][1].equals(counted.group(2)))
+                        t = plural.apply(kind, Integer.parseInt(counted.group(1))).toString();
+                if (t == null) { String rest = translate.apply(counted.group(2)); t = rest == null ? piece : counted.group(1) + rest; }
+            } else { String whole = translate.apply(piece); t = whole == null ? piece : whole; }
             if (out.length() > 0) out.append(", ");
             out.append(t);
         }

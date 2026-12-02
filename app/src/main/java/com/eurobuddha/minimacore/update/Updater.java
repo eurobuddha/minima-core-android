@@ -13,6 +13,8 @@ import android.os.Looper;
 
 import com.eurobuddha.minimacore.i18n.Language;
 import com.eurobuddha.minimacore.main.MainActivity;
+import com.eurobuddha.minimacore.service.Alarm;
+import com.eurobuddha.minimacore.service.BootReceiver;
 import com.eurobuddha.minimacore.service.MinimaService;
 import com.eurobuddha.minimacore.utils.logger;
 
@@ -301,11 +303,16 @@ public final class Updater {
         }, "update-install").start();
     }
 
-    private static void armTimeout(Context c, int id) {
+    private static void armTimeout(Context c, int id) { armTimeout(c, id, 2); }
+
+    private static void armTimeout(Context c, int id, int extensions) {
         MAIN.postDelayed(() -> {
             boolean stillWaiting;
             synchronized (Updater.class) { stillWaiting = state.sessionId == id; }
             if (!stillWaiting) return;
+            // Android may already be installing it (the user confirmed): never abandon - and restart the node behind - a
+            // session that is doing work. Bounded: after two more periods it is treated as the wedge PandaApps saw.
+            if (extensions > 0 && Installer.active(c, id)) { armTimeout(c, id, extensions - 1); return; }
             Installer.abandon(c, id);
             installFinished(c, id, Language.msg(l10n_update_install_timeout));
         }, Installer.TIMEOUT_MS);
@@ -320,7 +327,12 @@ public final class Updater {
             restart = state.finished(id, failure == null);
             if (restart != null && failure != null) error = restart ? withRestart(failure) : failure;
         }
-        if (restart == null) return;   // not our session (stale)
+        if (restart == null) {
+            // Not a session this process knows: the process that stopped the node for it died while Android's prompt
+            // was open (its timer and state went with it). A decline or failure still means the node must run again.
+            if (failure != null) { logger.log("Update install ended in a later process: " + failure); restartNode(c); }
+            return;
+        }
         if (failure != null) logger.log("Update install failed: " + failure);
         if (restart) restartNode(c);
         changed();
@@ -343,8 +355,13 @@ public final class Updater {
     /** Background thread. MainActivity.shutdownMinima's path without its dialog or finish(): alarm cancelled, unbound,
      *  service stopped; its onDestroy stops keets/ChatDrainer and runs `quit compact:true`. True once it has finished. */
     private static boolean stopNode(Context c) {
+        armRestartAlarm(c);
         CountDownLatch issued = new CountDownLatch(1);
+        java.util.concurrent.atomic.AtomicBoolean wanted = new java.util.concurrent.atomic.AtomicBoolean(true);
         MAIN.post(() -> {
+            // Only while the install still wants it: a hand-off that timed out must not stop the node later, with nobody
+            // left to start it again.
+            if (!wanted.compareAndSet(true, false)) return;
             try {
                 MainActivity a = MainActivity.MAIN_ACTIVITY;
                 if (a != null) a.stopNodeForUpdate();
@@ -352,7 +369,10 @@ public final class Updater {
             } finally { issued.countDown(); }
         });
         try {
-            if (!issued.await(10, TimeUnit.SECONDS)) return false;
+            if (!issued.await(10, TimeUnit.SECONDS)) {
+                if (wanted.compareAndSet(true, false)) return false;   // never ran, and now never will
+                issued.await();                                        // running right now: it finishes in a moment
+            }
             long end = System.currentTimeMillis() + NODE_STOP_MS;
             while (!MinimaService.isShutdownComplete()) {
                 if (System.currentTimeMillis() > end) return false;
@@ -362,8 +382,23 @@ public final class Updater {
         } catch (InterruptedException e) { return false; }
     }
 
-    /** Start the node again once the stop has finished (never over one still shutting down; never a second one). */
-    private static void restartNode(Context c) {
+    /**
+     * The safety net that survives this process (2.2.142): if the process dies while Android's prompt is open, the 5-minute
+     * timer and the state that would start the node again die with it, and stopNodeForUpdate cancelled the hourly alarm.
+     * One alarm after the longest wait starts the node (Alarm, as after an automatic resync); harmless after a success -
+     * the new version is already running by then.
+     */
+    static void armRestartAlarm(Context c) {
+        new Alarm().setOnce(c, Installer.TIMEOUT_MS + 60_000);
+    }
+
+    /** Start the node again once the stop has finished (never over one still shutting down; never a second one; never
+     *  without a wallet or over an interrupted resync/restore - BootReceiver's own test). */
+    static void restartNode(Context c) {
+        if (!BootReceiver.nodeMayStart(c.getSharedPreferences("main_prefs", Context.MODE_PRIVATE))) {
+            logger.log("Update: node not started again (no wallet, or a resync/restore is pending)");
+            return;
+        }
         new Thread(() -> {
             long end = System.currentTimeMillis() + 3 * NODE_STOP_MS;
             while (!MinimaService.isShutdownComplete()) {

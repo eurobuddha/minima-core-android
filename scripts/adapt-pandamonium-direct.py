@@ -579,6 +579,10 @@ public final class MinimaNotifyReceiver implements DirectNodeEvents.Listener {
     spec=importlib.util.spec_from_file_location('atelier_mint_timing',Path(__file__).with_name('adapt-pandamonium-atelier-mint-timing.py'))
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);module.adapt(root)
 
+    # 2.2.142: the Minima dollar token is MxUSD by id on every host-app screen (after the language adapters that build VestrText).
+    spec=importlib.util.spec_from_file_location('mxusd_names',Path(__file__).with_name('adapt-pandamonium-mxusd-names.py'))
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);module.adapt(root)
+
     spec=importlib.util.spec_from_file_location('integrated_lint',Path(__file__).with_name('adapt-pandamonium-lint.py'))
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);module.adapt(root)
     # 2.2.34: the Dexicon tab (host-node mode, DirectLink) replaces the built-in AtomiX, PandaPools and PandaDEX.

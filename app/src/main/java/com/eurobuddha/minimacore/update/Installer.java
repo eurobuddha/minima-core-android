@@ -107,6 +107,14 @@ final class Installer {
         }
     }
 
+    /** True while Android is doing work on the session (installing it after the user confirmed). */
+    static boolean active(Context ctx, int sessionId) {
+        try {
+            PackageInstaller.SessionInfo info = ctx.getPackageManager().getPackageInstaller().getSessionInfo(sessionId);
+            return info != null && info.isActive();
+        } catch (RuntimeException gone) { return false; }
+    }
+
     /** Abandon a session we own. Safe with -1 or an already-finished id. */
     static void abandon(Context ctx, int sessionId) {
         if (sessionId < 0) return;

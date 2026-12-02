@@ -8950,4 +8950,26 @@
     <string name="l10n_update_inflight_dexicon_offers" formatted="false">"Dexicon: a market or OTC offer is published"</string>
     <!-- Arguments: app -->
     <string name="l10n_update_inflight_app">"%1$s: work in progress that pauses while the node is stopped"</string>
+    <!-- Arguments: count -->
+    <plurals name="l10n_update_dexicon_swaps">
+        <item quantity="one">"%1$d swap in flight"</item>
+        <item quantity="other">"%1$d swaps in flight"</item>
+    </plurals>
+    <!-- Arguments: count -->
+    <plurals name="l10n_update_dexicon_orders">
+        <item quantity="one">"%1$d live order"</item>
+        <item quantity="other">"%1$d live orders"</item>
+    </plurals>
+    <!-- Arguments: count -->
+    <plurals name="l10n_update_dexicon_pools">
+        <item quantity="one">"%1$d pool you own"</item>
+        <item quantity="other">"%1$d pools you own"</item>
+    </plurals>
+    <!-- Arguments: count -->
+    <plurals name="l10n_update_dexicon_closed_pools">
+        <item quantity="one">"%1$d closed pool not yet proven empty"</item>
+        <item quantity="other">"%1$d closed pools not yet proven empty"</item>
+    </plurals>
+    <string name="l10n_update_in_progress_title" formatted="false">"Update being installed"</string>
+    <string name="l10n_update_in_progress_body" formatted="false">"The node was stopped for an update that Android is installing. It starts again by itself when the install finishes, or if it is declined or fails."</string>
 </resources>

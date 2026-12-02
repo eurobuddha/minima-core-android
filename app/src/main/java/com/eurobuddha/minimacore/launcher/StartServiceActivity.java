@@ -116,6 +116,9 @@ public class StartServiceActivity extends AppCompatActivity implements ServiceCo
 
     public void startMinimaService() {
         if (bound) return;
+        // 2.2.142: an in-app update stopped the node and its install session is with Android: never start the node behind
+        // it (Android would kill it mid-start). The update starts it again itself on any outcome but success.
+        if (com.eurobuddha.minimacore.update.Updater.holdsNode()) { showUpdateInProgress(); return; }
         try {
             Intent intent = new Intent(this, MinimaService.class);
             startForegroundService(intent);
@@ -130,6 +133,13 @@ public class StartServiceActivity extends AppCompatActivity implements ServiceCo
                     .setNegativeButton(Language.msg(l10n_language_close), (d, w) -> finish())
                     .setOnCancelListener(d -> finish()).show();
         }
+    }
+
+    void showUpdateInProgress() {
+        message = new LanguageDialog(this).setTitle(Language.msg(l10n_update_in_progress_title))
+                .setMessage(Language.msg(l10n_update_in_progress_body))
+                .setPositiveButton(Language.msg(l10n_language_close), (d, w) -> finish())
+                .setOnCancelListener(d -> finish()).show();
     }
 
     @Override protected void onDestroy() {

@@ -9024,4 +9024,34 @@
     <string name="l10n_update_inflight_dexicon_offers" formatted="false">"Dexicon: опубліковано ринкову або OTC-пропозицію"</string>
     <!-- Arguments: app -->
     <string name="l10n_update_inflight_app">"%1$s: триває робота, яка призупиниться, поки вузол зупинено"</string>
+    <!-- Arguments: count -->
+    <plurals name="l10n_update_dexicon_swaps">
+        <item quantity="one">"%1$d обмін триває"</item>
+        <item quantity="few">"%1$d обміни тривають"</item>
+        <item quantity="many">"%1$d обмінів триває"</item>
+        <item quantity="other">"%1$d обміну триває"</item>
+    </plurals>
+    <!-- Arguments: count -->
+    <plurals name="l10n_update_dexicon_orders">
+        <item quantity="one">"%1$d активний ордер"</item>
+        <item quantity="few">"%1$d активні ордери"</item>
+        <item quantity="many">"%1$d активних ордерів"</item>
+        <item quantity="other">"%1$d активного ордера"</item>
+    </plurals>
+    <!-- Arguments: count -->
+    <plurals name="l10n_update_dexicon_pools">
+        <item quantity="one">"%1$d ваш пул"</item>
+        <item quantity="few">"%1$d ваші пули"</item>
+        <item quantity="many">"%1$d ваших пулів"</item>
+        <item quantity="other">"%1$d вашого пулу"</item>
+    </plurals>
+    <!-- Arguments: count -->
+    <plurals name="l10n_update_dexicon_closed_pools">
+        <item quantity="one">"%1$d закритий пул ще не доведено порожнім"</item>
+        <item quantity="few">"%1$d закриті пули ще не доведено порожніми"</item>
+        <item quantity="many">"%1$d закритих пулів ще не доведено порожніми"</item>
+        <item quantity="other">"%1$d закритого пулу ще не доведено порожніми"</item>
+    </plurals>
+    <string name="l10n_update_in_progress_title" formatted="false">"Встановлюється оновлення"</string>
+    <string name="l10n_update_in_progress_body" formatted="false">"Вузол зупинено для оновлення, яке встановлює Android. Він запуститься сам, коли встановлення завершиться, або якщо його відхилять чи воно не вдасться."</string>
 </resources>

@@ -45,6 +45,9 @@ public class AlarmBoundaryTest {
         assertEquals("Cancelling periodic wakeups must retain the one-shot resync restart",1,manager.getScheduledAlarms().size());
         ShadowAlarmManager.ScheduledAlarm restart=manager.getScheduledAlarms().get(0);
         assertEquals(1,shadowOf(restart.operation).getRequestCode());
+        // 2.2.142: an alarm starts the node only for a wallet with no interrupted resync/restore (BootReceiver.nodeMayStart).
+        app.getSharedPreferences("main_prefs",Context.MODE_PRIVATE).edit().putBoolean("SEED_SET",true)
+                .putBoolean(com.eurobuddha.minimacore.main.SeedSyncActivity.PREF_PENDING,false).commit();
         try(MockedStatic<NodeHealthMonitor> health=mockStatic(NodeHealthMonitor.class)) {
             restart.operation.send();
             shadowOf(android.os.Looper.getMainLooper()).idle();

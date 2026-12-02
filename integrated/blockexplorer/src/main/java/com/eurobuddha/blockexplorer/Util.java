@@ -40,6 +40,7 @@ public final class Util {
     public static String tokenLabel(JSONObject coin) {
         String tid = coin.optString("tokenid", "0x00");
         if (isMinima(tid)) return "MINIMA";
+        if ("0x7D39745FBD29049BE29850B55A18BF550E4D442F930F86266E34193D89042A90".equalsIgnoreCase(tid)) return "MxUSD";   // Pandamonium 2.2.142: the Minima dollar token by id, never its on-chain "USDT"
         JSONObject tok = coin.optJSONObject("token");
         if (tok != null) {
             // token.name is either a plain string or a JSON object with a "name" field

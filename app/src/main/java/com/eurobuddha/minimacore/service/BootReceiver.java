@@ -31,6 +31,12 @@ public class BootReceiver extends BroadcastReceiver {
      */
     static boolean shouldStart(String action, SharedPreferences prefs) {
         if (!Intent.ACTION_BOOT_COMPLETED.equals(action) && !Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) return false;
+        return nodeMayStart(prefs);
+    }
+
+    /** The one test for starting the node without the user (boot, update, an update that did not install): a wallet
+     *  exists and no resync or restore was interrupted. */
+    public static boolean nodeMayStart(SharedPreferences prefs) {
         return prefs.getBoolean("SEED_SET", false) && !prefs.getBoolean(SeedSyncActivity.PREF_PENDING, false);
     }
 }

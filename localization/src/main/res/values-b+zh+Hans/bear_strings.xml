@@ -8913,4 +8913,22 @@
     <string name="l10n_update_inflight_dexicon_offers" formatted="false">"Dexicon：已发布市场报价或场外报价"</string>
     <!-- Arguments: app -->
     <string name="l10n_update_inflight_app">"%1$s：有正在进行的工作，节点停止期间会暂停"</string>
+    <!-- Arguments: count -->
+    <plurals name="l10n_update_dexicon_swaps">
+        <item quantity="other">"%1$d 笔兑换进行中"</item>
+    </plurals>
+    <!-- Arguments: count -->
+    <plurals name="l10n_update_dexicon_orders">
+        <item quantity="other">"%1$d 个有效订单"</item>
+    </plurals>
+    <!-- Arguments: count -->
+    <plurals name="l10n_update_dexicon_pools">
+        <item quantity="other">"%1$d 个您持有的池"</item>
+    </plurals>
+    <!-- Arguments: count -->
+    <plurals name="l10n_update_dexicon_closed_pools">
+        <item quantity="other">"%1$d 个已关闭的池尚未证明为空"</item>
+    </plurals>
+    <string name="l10n_update_in_progress_title" formatted="false">"正在安装更新"</string>
+    <string name="l10n_update_in_progress_body" formatted="false">"节点已为 Android 正在安装的更新而停止。安装完成后，或安装被拒绝或失败时，节点会自动重新启动。"</string>
 </resources>

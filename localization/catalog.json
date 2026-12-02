@@ -44827,5 +44827,101 @@
     "zh-Hans": "{app}：有正在进行的工作，节点停止期间会暂停",
     "ru": "{app}: выполняется работа, которая приостановится, пока узел остановлен",
     "uk": "{app}: триває робота, яка призупиниться, поки вузол зупинено"
+  },
+  "update.dexiconSwaps": {
+    "en": {
+      "one": "{count} swap in flight",
+      "other": "{count} swaps in flight"
+    },
+    "zh-Hans": {
+      "other": "{count} 笔兑换进行中"
+    },
+    "ru": {
+      "one": "{count} обмен в процессе",
+      "few": "{count} обмена в процессе",
+      "many": "{count} обменов в процессе",
+      "other": "{count} обмена в процессе"
+    },
+    "uk": {
+      "one": "{count} обмін триває",
+      "few": "{count} обміни тривають",
+      "many": "{count} обмінів триває",
+      "other": "{count} обміну триває"
+    }
+  },
+  "update.dexiconOrders": {
+    "en": {
+      "one": "{count} live order",
+      "other": "{count} live orders"
+    },
+    "zh-Hans": {
+      "other": "{count} 个有效订单"
+    },
+    "ru": {
+      "one": "{count} активный ордер",
+      "few": "{count} активных ордера",
+      "many": "{count} активных ордеров",
+      "other": "{count} активного ордера"
+    },
+    "uk": {
+      "one": "{count} активний ордер",
+      "few": "{count} активні ордери",
+      "many": "{count} активних ордерів",
+      "other": "{count} активного ордера"
+    }
+  },
+  "update.dexiconPools": {
+    "en": {
+      "one": "{count} pool you own",
+      "other": "{count} pools you own"
+    },
+    "zh-Hans": {
+      "other": "{count} 个您持有的池"
+    },
+    "ru": {
+      "one": "{count} ваш пул",
+      "few": "{count} ваших пула",
+      "many": "{count} ваших пулов",
+      "other": "{count} вашего пула"
+    },
+    "uk": {
+      "one": "{count} ваш пул",
+      "few": "{count} ваші пули",
+      "many": "{count} ваших пулів",
+      "other": "{count} вашого пулу"
+    }
+  },
+  "update.dexiconClosedPools": {
+    "en": {
+      "one": "{count} closed pool not yet proven empty",
+      "other": "{count} closed pools not yet proven empty"
+    },
+    "zh-Hans": {
+      "other": "{count} 个已关闭的池尚未证明为空"
+    },
+    "ru": {
+      "one": "{count} закрытый пул ещё не доказанно пуст",
+      "few": "{count} закрытых пула ещё не доказанно пусты",
+      "many": "{count} закрытых пулов ещё не доказанно пусты",
+      "other": "{count} закрытого пула ещё не доказанно пусты"
+    },
+    "uk": {
+      "one": "{count} закритий пул ще не доведено порожнім",
+      "few": "{count} закриті пули ще не доведено порожніми",
+      "many": "{count} закритих пулів ще не доведено порожніми",
+      "other": "{count} закритого пулу ще не доведено порожніми"
+    }
+  },
+  "update.inProgressTitle": {
+    "en": "Update being installed",
+    "zh-Hans": "正在安装更新",
+    "ru": "Устанавливается обновление",
+    "uk": "Встановлюється оновлення"
+  },
+  "update.inProgressBody": {
+    "en": "The node was stopped for an update that Android is installing. It starts again by itself when the install finishes, or if it is declined or fails.",
+    "zh-Hans": "节点已为 Android 正在安装的更新而停止。安装完成后，或安装被拒绝或失败时，节点会自动重新启动。",
+    "ru": "Узел остановлен для обновления, которое устанавливает Android. Он запустится сам, когда установка завершится, или если её отклонят или она не удастся.",
+    "uk": "Вузол зупинено для оновлення, яке встановлює Android. Він запуститься сам, коли встановлення завершиться, або якщо його відхилять чи воно не вдасться."
   }
 }

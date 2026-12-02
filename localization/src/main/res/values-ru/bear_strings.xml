@@ -9024,4 +9024,34 @@
     <string name="l10n_update_inflight_dexicon_offers" formatted="false">"Dexicon: опубликовано рыночное или OTC-предложение"</string>
     <!-- Arguments: app -->
     <string name="l10n_update_inflight_app">"%1$s: выполняется работа, которая приостановится, пока узел остановлен"</string>
+    <!-- Arguments: count -->
+    <plurals name="l10n_update_dexicon_swaps">
+        <item quantity="one">"%1$d обмен в процессе"</item>
+        <item quantity="few">"%1$d обмена в процессе"</item>
+        <item quantity="many">"%1$d обменов в процессе"</item>
+        <item quantity="other">"%1$d обмена в процессе"</item>
+    </plurals>
+    <!-- Arguments: count -->
+    <plurals name="l10n_update_dexicon_orders">
+        <item quantity="one">"%1$d активный ордер"</item>
+        <item quantity="few">"%1$d активных ордера"</item>
+        <item quantity="many">"%1$d активных ордеров"</item>
+        <item quantity="other">"%1$d активного ордера"</item>
+    </plurals>
+    <!-- Arguments: count -->
+    <plurals name="l10n_update_dexicon_pools">
+        <item quantity="one">"%1$d ваш пул"</item>
+        <item quantity="few">"%1$d ваших пула"</item>
+        <item quantity="many">"%1$d ваших пулов"</item>
+        <item quantity="other">"%1$d вашего пула"</item>
+    </plurals>
+    <!-- Arguments: count -->
+    <plurals name="l10n_update_dexicon_closed_pools">
+        <item quantity="one">"%1$d закрытый пул ещё не доказанно пуст"</item>
+        <item quantity="few">"%1$d закрытых пула ещё не доказанно пусты"</item>
+        <item quantity="many">"%1$d закрытых пулов ещё не доказанно пусты"</item>
+        <item quantity="other">"%1$d закрытого пула ещё не доказанно пусты"</item>
+    </plurals>
+    <string name="l10n_update_in_progress_title" formatted="false">"Устанавливается обновление"</string>
+    <string name="l10n_update_in_progress_body" formatted="false">"Узел остановлен для обновления, которое устанавливает Android. Он запустится сам, когда установка завершится, или если её отклонят или она не удастся."</string>
 </resources>

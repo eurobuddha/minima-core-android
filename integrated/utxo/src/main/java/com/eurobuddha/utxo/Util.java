@@ -51,6 +51,10 @@ public final class Util {
      * or (for raw coin entries) nested. Pull a human-readable name out of whatever we get.
      */
     public static String tokenName(Object token, String tokenid) {
+        return "0x7D39745FBD29049BE29850B55A18BF550E4D442F930F86266E34193D89042A90".equalsIgnoreCase(tokenid) ? "MxUSD" : tokenNameOnChain(token, tokenid);   // Pandamonium 2.2.142: the Minima dollar token by id, never its on-chain "USDT"
+    }
+
+    private static String tokenNameOnChain(Object token, String tokenid) {
         JSONObject object = TokenMeta.tokenObject(token);
         if (object != null) token = object;
         if (isMinima(tokenid)) return "Minima";
@@ -72,6 +76,10 @@ public final class Util {
 
     /** Same provenance rule as core TokenMeta: literal Token is distinct from absent metadata. */
     public static boolean tokenNameProvided(Object token, String tokenid) {
+        return "0x7D39745FBD29049BE29850B55A18BF550E4D442F930F86266E34193D89042A90".equalsIgnoreCase(tokenid) || tokenNameProvidedOnChain(token, tokenid);   // Pandamonium 2.2.142: the Minima dollar token by id, never its on-chain "USDT"
+    }
+
+    private static boolean tokenNameProvidedOnChain(Object token, String tokenid) {
         JSONObject object = TokenMeta.tokenObject(token);
         if (object != null) token = object;
         if (isMinima(tokenid)) return true;
