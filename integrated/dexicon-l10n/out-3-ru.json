@@ -322,7 +322,7 @@
  "Opened": "Открыто",
  "Opened in MINIMA mode: {0}. Dexicon never switches a live market by itself. Use the ⇄ pill to go back to MxUSD when you are ready.": "Открыто в режиме MINIMA: {0}. Dexicon никогда сам не переключает работающий рынок. Когда будете готовы, вернитесь к MxUSD переключателем ⇄.",
  "Opening price:  {0} {1} / MINIMA\nProduct floor (KMIN):  {2}": "Начальная цена:  {0} {1} / MINIMA\nНижний порог произведения (KMIN):  {2}",
- "Opens at {0} USDT/MINIMA  (matches {1} ✓)": "Открывается по {0} USDT/MINIMA  (совпадает с {1} ✓)",
+ "Opens at {0} MxUSD/MINIMA  (matches {1} ✓)": "Открывается по {0} MxUSD/MINIMA  (совпадает с {1} ✓)",
  "Order book  ·  {0} live": "Книга ордеров  ·  активных: {0}",
  "Order published — id {0}": "Ордер опубликован — id {0}",
  "Order updated": "Ордер обновлён",

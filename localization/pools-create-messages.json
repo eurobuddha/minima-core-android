@@ -16,7 +16,7 @@
     "Get MxUSD first": "pools.createGetTokenTitle",
     "Pool MINIMA with…": "pools.createChooseToken",
     "e.g. 1.90": "pools.createExampleUsdt",
-    "Fetching MINIMA/USDT market price…": "pools.createFetchingPrice",
+    "Fetching MINIMA/MxUSD market price…": "pools.createFetchingPrice",
     "↻ Price": "pools.createRefreshPrice",
     "No price yet — tap ↻ and retry.": "pools.createNoPrice",
     "Enter the MxUSD amount.": "pools.createEnterUsdt",

@@ -5292,7 +5292,7 @@
     <!-- Arguments: percent -->
     <string name="l10n_pools_below_market">"на %1$s%% ниже рынка"</string>
     <!-- Arguments: market, pool, verdict -->
-    <string name="l10n_pools_market_compare">"Рынок ≈ %1$s USDT/MINIMA (MEXC)  ·  Пул %2$s  ·  %3$s"</string>
+    <string name="l10n_pools_market_compare">"Рынок ≈ %1$s MxUSD/MINIMA (MEXC)  ·  Пул %2$s  ·  %3$s"</string>
     <string name="l10n_pools_trade_too_large" formatted="false">"Объём обмена слишком велик для глубины пулов."</string>
     <string name="l10n_pools_rate" formatted="false">"Курс"</string>
     <string name="l10n_pools_impact" formatted="false">"Влияние на цену"</string>
@@ -5690,11 +5690,11 @@
     <!-- Arguments: token -->
     <string name="l10n_pools_create_provide_token">"Сумма %1$s для внесения (≈ USD)"</string>
     <string name="l10n_pools_create_example_usdt" formatted="false">"Например, 1.90"</string>
-    <string name="l10n_pools_create_fetching_price" formatted="false">"Получение рыночной цены MINIMA/USDT…"</string>
+    <string name="l10n_pools_create_fetching_price" formatted="false">"Получение рыночной цены MINIMA/MxUSD…"</string>
     <string name="l10n_pools_create_market_source" formatted="false">"Рынок MEXC"</string>
     <string name="l10n_pools_create_pool_source" formatted="false">"Активные пулы"</string>
     <!-- Arguments: price, source -->
-    <string name="l10n_pools_create_price_preview">"Цена: %1$s USDT/MINIMA (%2$s)\n"</string>
+    <string name="l10n_pools_create_price_preview">"Цена: %1$s MxUSD/MINIMA (%2$s)\n"</string>
     <!-- Arguments: minima, amount, token -->
     <string name="l10n_pools_create_balance_preview">"У вас: %1$s MINIMA · %2$s %3$s\n"</string>
     <!-- Arguments: amount -->
@@ -5716,7 +5716,7 @@
     <string name="l10n_pools_create_refreshing_price" formatted="false">"Обновление цены…"</string>
     <string name="l10n_pools_create_manual_price_warning" formatted="false">"⚠ Рыночная цена недоступна. Начальную цену задаёте ВЫ."</string>
     <!-- Arguments: price, source -->
-    <string name="l10n_pools_create_reference_price">"Опорная цена: %1$s USDT/MINIMA (%2$s)"</string>
+    <string name="l10n_pools_create_reference_price">"Опорная цена: %1$s MxUSD/MINIMA (%2$s)"</string>
     <!-- Arguments: token, minima, amount, price -->
     <string name="l10n_pools_create_review">"Пул MINIMA / %1$s\n\n%2$s MINIMA + %3$s %1$s\n%4$s\n\nКомиссия за обмен 0.5%% поступает поставщикам ликвидности."</string>
     <string name="l10n_pools_create_review_title" formatted="false">"Создать этот пул?"</string>

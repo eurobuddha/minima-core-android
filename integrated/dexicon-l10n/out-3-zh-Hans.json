@@ -322,7 +322,7 @@
  "Opened": "已开启",
  "Opened in MINIMA mode: {0}. Dexicon never switches a live market by itself. Use the ⇄ pill to go back to MxUSD when you are ready.": "已在 MINIMA 模式下开启：{0}。Dexicon 绝不会自行切换在线市场。准备好后，请用 ⇄ 按钮切回 MxUSD。",
  "Opening price:  {0} {1} / MINIMA\nProduct floor (KMIN):  {2}": "开盘价：  {0} {1} / MINIMA\n乘积下限（KMIN）：  {2}",
- "Opens at {0} USDT/MINIMA  (matches {1} ✓)": "开盘价 {0} USDT/MINIMA  （与 {1} 一致 ✓）",
+ "Opens at {0} MxUSD/MINIMA  (matches {1} ✓)": "开盘价 {0} MxUSD/MINIMA  （与 {1} 一致 ✓）",
  "Order book  ·  {0} live": "订单簿  ·  {0} 个有效",
  "Order published — id {0}": "订单已发布 — ID {0}",
  "Order updated": "订单已更新",

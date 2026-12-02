@@ -128,7 +128,7 @@
  " PandaPools keeps their contracts here, and that copy is deliberately never sent to any cloud — so if this phone is lost or wiped, recovery depends on having either a PandaPools pool file or a current MinimaCore wallet backup. Right now you have neither. Save one.": " PandaPools хранит их контракты здесь, и эта копия намеренно никогда не отправляется в облако — поэтому если телефон потерян или стёрт, восстановление зависит от наличия файла пулов PandaPools или актуальной резервной копии кошелька MinimaCore. Сейчас у вас нет ни того, ни другого. Сохраните одно из них.",
  " Parts run one at a time. If one can't start we stop and you keep the rest; unmatched parts auto-refund after the timelock. Keep this node running.": " Части выполняются по одной. Если одна не может стартовать, мы останавливаемся, а остальное остаётся у вас; несовпавшие части автоматически возвращаются после таймлока. Держите узел запущенным.",
  " USDT/": " USDT/",
- " USDT/MINIMA (": " USDT/MINIMA (",
+ " MxUSD/MINIMA (": " MxUSD/MINIMA (",
  " WHERE counterparty LIKE ? OR txpowid LIKE ? OR tokenname LIKE ? OR amount LIKE ? OR direction LIKE ?": " WHERE counterparty LIKE ? OR txpowid LIKE ? OR tokenname LIKE ? OR amount LIKE ? OR direction LIKE ?",
  " You hold {0} ETH.": " У вас {0} ETH.",
  " Your lock refunds automatically at its timelock.": " Ваша блокировка автоматически возвращается по истечении таймлока.",

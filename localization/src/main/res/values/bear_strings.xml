@@ -5236,7 +5236,7 @@
     <!-- Arguments: percent -->
     <string name="l10n_pools_below_market">"%1$s%% below market"</string>
     <!-- Arguments: market, pool, verdict -->
-    <string name="l10n_pools_market_compare">"Market ≈ %1$s USDT/MINIMA (MEXC)  ·  Pool %2$s  ·  %3$s"</string>
+    <string name="l10n_pools_market_compare">"Market ≈ %1$s MxUSD/MINIMA (MEXC)  ·  Pool %2$s  ·  %3$s"</string>
     <string name="l10n_pools_trade_too_large" formatted="false">"This trade is too large for the pools\' depth."</string>
     <string name="l10n_pools_rate" formatted="false">"Rate"</string>
     <string name="l10n_pools_impact" formatted="false">"Price impact"</string>
@@ -5628,11 +5628,11 @@
     <!-- Arguments: token -->
     <string name="l10n_pools_create_provide_token">"%1$s to provide (≈ US$)"</string>
     <string name="l10n_pools_create_example_usdt" formatted="false">"e.g. 1.90"</string>
-    <string name="l10n_pools_create_fetching_price" formatted="false">"Fetching MINIMA/USDT market price…"</string>
+    <string name="l10n_pools_create_fetching_price" formatted="false">"Fetching MINIMA/MxUSD market price…"</string>
     <string name="l10n_pools_create_market_source" formatted="false">"MEXC market"</string>
     <string name="l10n_pools_create_pool_source" formatted="false">"live pools"</string>
     <!-- Arguments: price, source -->
-    <string name="l10n_pools_create_price_preview">"Price: %1$s USDT/MINIMA (%2$s)\n"</string>
+    <string name="l10n_pools_create_price_preview">"Price: %1$s MxUSD/MINIMA (%2$s)\n"</string>
     <!-- Arguments: minima, amount, token -->
     <string name="l10n_pools_create_balance_preview">"You have: %1$s MINIMA · %2$s %3$s\n"</string>
     <!-- Arguments: amount -->
@@ -5654,7 +5654,7 @@
     <string name="l10n_pools_create_refreshing_price" formatted="false">"Refreshing price…"</string>
     <string name="l10n_pools_create_manual_price_warning" formatted="false">"⚠ No market price available — YOU are setting the opening price."</string>
     <!-- Arguments: price, source -->
-    <string name="l10n_pools_create_reference_price">"Reference price: %1$s USDT/MINIMA (%2$s)"</string>
+    <string name="l10n_pools_create_reference_price">"Reference price: %1$s MxUSD/MINIMA (%2$s)"</string>
     <!-- Arguments: token, minima, amount, price -->
     <string name="l10n_pools_create_review">"MINIMA / %1$s pool\n\n%2$s MINIMA + %3$s %1$s\n%4$s\n\nThe 0.5%% swap fee goes to liquidity providers."</string>
     <string name="l10n_pools_create_review_title" formatted="false">"Create this pool?"</string>

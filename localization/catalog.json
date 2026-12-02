@@ -26130,10 +26130,10 @@
     "uk": "на {percent}% нижче ринку"
   },
   "pools.marketCompare": {
-    "en": "Market ≈ {market} USDT/MINIMA (MEXC)  ·  Pool {pool}  ·  {verdict}",
-    "zh-Hans": "市场 ≈ {market} USDT/MINIMA（MEXC）  ·  池 {pool}  ·  {verdict}",
-    "ru": "Рынок ≈ {market} USDT/MINIMA (MEXC)  ·  Пул {pool}  ·  {verdict}",
-    "uk": "Ринок ≈ {market} USDT/MINIMA (MEXC)  ·  Пул {pool}  ·  {verdict}"
+    "en": "Market ≈ {market} MxUSD/MINIMA (MEXC)  ·  Pool {pool}  ·  {verdict}",
+    "zh-Hans": "市场 ≈ {market} MxUSD/MINIMA（MEXC）  ·  池 {pool}  ·  {verdict}",
+    "ru": "Рынок ≈ {market} MxUSD/MINIMA (MEXC)  ·  Пул {pool}  ·  {verdict}",
+    "uk": "Ринок ≈ {market} MxUSD/MINIMA (MEXC)  ·  Пул {pool}  ·  {verdict}"
   },
   "pools.tradeTooLarge": {
     "en": "This trade is too large for the pools' depth.",
@@ -28065,10 +28065,10 @@
     "uk": "Наприклад, 1.90"
   },
   "pools.createFetchingPrice": {
-    "en": "Fetching MINIMA/USDT market price…",
-    "zh-Hans": "正在获取 MINIMA/USDT 市场价格…",
-    "ru": "Получение рыночной цены MINIMA/USDT…",
-    "uk": "Отримання ринкової ціни MINIMA/USDT…"
+    "en": "Fetching MINIMA/MxUSD market price…",
+    "zh-Hans": "正在获取 MINIMA/MxUSD 市场价格…",
+    "ru": "Получение рыночной цены MINIMA/MxUSD…",
+    "uk": "Отримання ринкової ціни MINIMA/MxUSD…"
   },
   "pools.createMarketSource": {
     "en": "MEXC market",
@@ -28083,10 +28083,10 @@
     "uk": "Активні пули"
   },
   "pools.createPricePreview": {
-    "en": "Price: {price} USDT/MINIMA ({source})\n",
-    "zh-Hans": "价格：{price} USDT/MINIMA（{source}）\n",
-    "ru": "Цена: {price} USDT/MINIMA ({source})\n",
-    "uk": "Ціна: {price} USDT/MINIMA ({source})\n"
+    "en": "Price: {price} MxUSD/MINIMA ({source})\n",
+    "zh-Hans": "价格：{price} MxUSD/MINIMA（{source}）\n",
+    "ru": "Цена: {price} MxUSD/MINIMA ({source})\n",
+    "uk": "Ціна: {price} MxUSD/MINIMA ({source})\n"
   },
   "pools.createBalancePreview": {
     "en": "You have: {minima} MINIMA · {amount} {token}\n",
@@ -28167,10 +28167,10 @@
     "uk": "⚠ Ринкова ціна недоступна. Початкову ціну задаєте ВИ."
   },
   "pools.createReferencePrice": {
-    "en": "Reference price: {price} USDT/MINIMA ({source})",
-    "zh-Hans": "参考价格：{price} USDT/MINIMA（{source}）",
-    "ru": "Опорная цена: {price} USDT/MINIMA ({source})",
-    "uk": "Опорна ціна: {price} USDT/MINIMA ({source})"
+    "en": "Reference price: {price} MxUSD/MINIMA ({source})",
+    "zh-Hans": "参考价格：{price} MxUSD/MINIMA（{source}）",
+    "ru": "Опорная цена: {price} MxUSD/MINIMA ({source})",
+    "uk": "Опорна ціна: {price} MxUSD/MINIMA ({source})"
   },
   "pools.createReview": {
     "en": "MINIMA / {token} pool\n\n{minima} MINIMA + {amount} {token}\n{price}\n\nThe 0.5% swap fee goes to liquidity providers.",

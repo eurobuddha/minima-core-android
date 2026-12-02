@@ -5208,7 +5208,7 @@
     <!-- Arguments: percent -->
     <string name="l10n_pools_below_market">"比市场价格低 %1$s%%"</string>
     <!-- Arguments: market, pool, verdict -->
-    <string name="l10n_pools_market_compare">"市场 ≈ %1$s USDT/MINIMA（MEXC）  ·  池 %2$s  ·  %3$s"</string>
+    <string name="l10n_pools_market_compare">"市场 ≈ %1$s MxUSD/MINIMA（MEXC）  ·  池 %2$s  ·  %3$s"</string>
     <string name="l10n_pools_trade_too_large" formatted="false">"此交易超出池的流动性深度。"</string>
     <string name="l10n_pools_rate" formatted="false">"汇率"</string>
     <string name="l10n_pools_impact" formatted="false">"价格影响"</string>
@@ -5597,11 +5597,11 @@
     <!-- Arguments: token -->
     <string name="l10n_pools_create_provide_token">"提供的 %1$s（≈ 美元）"</string>
     <string name="l10n_pools_create_example_usdt" formatted="false">"例如 1.90"</string>
-    <string name="l10n_pools_create_fetching_price" formatted="false">"正在获取 MINIMA/USDT 市场价格…"</string>
+    <string name="l10n_pools_create_fetching_price" formatted="false">"正在获取 MINIMA/MxUSD 市场价格…"</string>
     <string name="l10n_pools_create_market_source" formatted="false">"MEXC 市场"</string>
     <string name="l10n_pools_create_pool_source" formatted="false">"运行中的池"</string>
     <!-- Arguments: price, source -->
-    <string name="l10n_pools_create_price_preview">"价格：%1$s USDT/MINIMA（%2$s）\n"</string>
+    <string name="l10n_pools_create_price_preview">"价格：%1$s MxUSD/MINIMA（%2$s）\n"</string>
     <!-- Arguments: minima, amount, token -->
     <string name="l10n_pools_create_balance_preview">"余额：%1$s MINIMA · %2$s %3$s\n"</string>
     <!-- Arguments: amount -->
@@ -5623,7 +5623,7 @@
     <string name="l10n_pools_create_refreshing_price" formatted="false">"正在刷新价格…"</string>
     <string name="l10n_pools_create_manual_price_warning" formatted="false">"⚠ 无可用市场价格，初始价格由您设定。"</string>
     <!-- Arguments: price, source -->
-    <string name="l10n_pools_create_reference_price">"参考价格：%1$s USDT/MINIMA（%2$s）"</string>
+    <string name="l10n_pools_create_reference_price">"参考价格：%1$s MxUSD/MINIMA（%2$s）"</string>
     <!-- Arguments: token, minima, amount, price -->
     <string name="l10n_pools_create_review">"MINIMA / %1$s 池\n\n%2$s MINIMA + %3$s %1$s\n%4$s\n\n0.5%% 的兑换费用归流动性提供者所有。"</string>
     <string name="l10n_pools_create_review_title" formatted="false">"创建此池？"</string>

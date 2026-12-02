@@ -128,7 +128,7 @@
  " PandaPools keeps their contracts here, and that copy is deliberately never sent to any cloud — so if this phone is lost or wiped, recovery depends on having either a PandaPools pool file or a current MinimaCore wallet backup. Right now you have neither. Save one.": " PandaPools 的合约副本保存在这里，并且特意从不发送到任何云端 — 因此如果此手机丢失或被清除，恢复将取决于您是否有 PandaPools 池文件或最新的 MinimaCore 钱包备份。目前两者您都没有。请保存其中之一。",
  " Parts run one at a time. If one can't start we stop and you keep the rest; unmatched parts auto-refund after the timelock. Keep this node running.": " 各部分依次执行。若某部分无法启动，我们会停止，您保留其余部分；未匹配的部分会在时间锁到期后自动退款。请保持此节点运行。",
  " USDT/": " USDT/",
- " USDT/MINIMA (": " USDT/MINIMA（",
+ " MxUSD/MINIMA (": " MxUSD/MINIMA（",
  " WHERE counterparty LIKE ? OR txpowid LIKE ? OR tokenname LIKE ? OR amount LIKE ? OR direction LIKE ?": " WHERE counterparty LIKE ? OR txpowid LIKE ? OR tokenname LIKE ? OR amount LIKE ? OR direction LIKE ?",
  " You hold {0} ETH.": " 您持有 {0} ETH。",
  " Your lock refunds automatically at its timelock.": " 您的锁定将在时间锁到期时自动退款。",

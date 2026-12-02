@@ -402,8 +402,12 @@ android {
         // sent." / "Nothing was sent." (embedded node not running, queue full, connection closed) is a definite failure again,
         // not "May have been sent"; the stuck-"posting" sweep keys on a posting_since column (DB v6) instead of an in-memory set,
         // so a retry in flight survives rotation and a second activity; the schema upgrade is tested from v1, v4 and v5.
-        versionCode 408
-        versionName "2.2.138"
+        // 2.2.139: Dexicon 0.3.83 (e9c67fb24a242bfa40f096635454cd76a18d0e28), snapshot the documented way: PandaPools in the
+        // Dexicon tab names the Minima dollar token MxUSD on its price lines ("Market ≈ … MxUSD/MINIMA (MEXC)", "Fetching
+        // MINIMA/MxUSD market price…", "Price: … MxUSD/MINIMA (…)", "Opens at … MxUSD/MINIMA") and a stored pool name of
+        // "USDT" shows as MxUSD. The same texts are MxUSD in the Dexicon dictionaries and the catalog, in four languages.
+        versionCode 409
+        versionName "2.2.139"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // PANDA_SHELL: Pandamonium-style tabs (Wallet/History/Apps/Chat/Node) + the embedded
