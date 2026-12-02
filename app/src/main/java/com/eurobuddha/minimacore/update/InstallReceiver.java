@@ -13,8 +13,9 @@ import com.eurobuddha.minimacore.i18n.Language;
 /**
  * Where the update's {@link PackageInstaller} session says what actually happened. Vendored from apks/pandaapps
  * InstallReceiver.java (2.2.140): every terminal state reaches {@link Updater#installFinished}, so the update never sits
- * on "Installing…" - success, failure and the user declining Android's confirmation all end the wait. (Success itself
- * is rarely seen: Android replaces this app and ends its process.) Not exported: only our own PendingIntent reaches it.
+ * on "Installing…" - success, failure and the user declining Android's confirmation all end the wait, and every outcome
+ * but success starts the node again (2.2.141). (Success itself is rarely seen: Android replaces this app and ends its
+ * process.) Not exported: only our own PendingIntent reaches it.
  */
 public class InstallReceiver extends BroadcastReceiver {
 
@@ -39,17 +40,17 @@ public class InstallReceiver extends BroadcastReceiver {
                 catch (Exception e) { /* fall through to the failure below */ }
             }
             Installer.abandon(ctx, sessionId);
-            Updater.installFinished(sessionId, Language.msg(l10n_update_install_no_confirm));
+            Updater.installFinished(ctx, sessionId, Language.msg(l10n_update_install_no_confirm));
             return;
         }
 
         if (status == PackageInstaller.STATUS_SUCCESS) {
-            Updater.installFinished(sessionId, null);
+            Updater.installFinished(ctx, sessionId, null);
             return;
         }
 
         // Any other status is terminal; abandoning a finished id is harmless and guards the paths where it is not.
         Installer.abandon(ctx, sessionId);
-        Updater.installFinished(sessionId, Installer.describe(status, message));
+        Updater.installFinished(ctx, sessionId, Installer.describe(status, message));
     }
 }

@@ -8916,12 +8916,12 @@
     <string name="l10n_update_error_signer">"The downloaded file is not signed with the Minima Family key (certificate %1$s). It was deleted and nothing was installed."</string>
     <string name="l10n_update_restart_title" formatted="false">"Install and restart the node?"</string>
     <!-- Arguments: version -->
-    <string name="l10n_update_restart_body">"Version %1$s is downloaded and verified.\n\nInstalling stops this node while Android replaces the app: no blocks, no transactions and no companion apps until it is back. The node starts again by itself once the install has finished.\n\nAndroid will ask you to confirm the install."</string>
+    <string name="l10n_update_restart_body">"Version %1$s is downloaded and verified.\n\nWhen you tap Install and restart, this node is first stopped cleanly, then Android asks you to confirm the install. While the node is stopped there are no blocks, no transactions and no companion apps. It starts again by itself when the install has finished, or straight away if the install is declined or fails."</string>
     <string name="l10n_update_inflight_reading" formatted="false">"Checking what is still in progress…"</string>
     <string name="l10n_update_inflight_header" formatted="false">"Still in progress:"</string>
     <string name="l10n_update_inflight_advice" formatted="false">"They pick up again when the node is back. A swap\'s timelock keeps running while the node is stopped, so finish anything close to its deadline first."</string>
     <!-- Arguments: number -->
-    <string name="l10n_update_inflight_mempool">"Transactions waiting to be mined: %1$s"</string>
+    <string name="l10n_update_inflight_mempool">"Transactions in this node\'s mempool, not yet in a block (anyone\'s, not only yours): %1$s"</string>
     <string name="l10n_update_inflight_node_unknown" formatted="false">"The node\'s status could not be read."</string>
     <string name="l10n_update_inflight_apps_unknown" formatted="false">"The built-in apps\' state could not be read."</string>
     <!-- Arguments: items -->
@@ -8929,8 +8929,6 @@
     <!-- Arguments: number -->
     <string name="l10n_update_inflight_mail">"Mail messages still sending: %1$s"</string>
     <string name="l10n_update_inflight_mail_unknown" formatted="false">"Mail\'s outbox could not be read."</string>
-    <!-- Arguments: app -->
-    <string name="l10n_update_inflight_mint">"%1$s is minting"</string>
     <string name="l10n_update_install_now" formatted="false">"Install and restart"</string>
     <string name="l10n_update_not_now" formatted="false">"Not now"</string>
     <string name="l10n_update_install_cancelled" formatted="false">"Install cancelled."</string>
@@ -8943,5 +8941,13 @@
     <!-- Arguments: reason -->
     <string name="l10n_update_install_failed_because">"Install failed: %1$s"</string>
     <string name="l10n_update_install_no_confirm" formatted="false">"Android\'s install confirmation could not be opened."</string>
-    <string name="l10n_update_install_timeout" formatted="false">"The installer did not respond. This is usually Play Protect holding the install: try again, or turn off Play Protect scanning for sideloaded apps and try again."</string>
+    <string name="l10n_update_install_timeout" formatted="false">"The install did not finish in time: Android\'s install prompt may have been left open too long."</string>
+    <string name="l10n_update_try_again" formatted="false">"Try again"</string>
+    <string name="l10n_update_preparing" formatted="false">"Stopping the node cleanly before the install…"</string>
+    <string name="l10n_update_node_restarted" formatted="false">"Nothing was installed. The node is starting again."</string>
+    <string name="l10n_update_error_file_gone" formatted="false">"The verified download is no longer on this phone (the app\'s cache was cleared). Download it again."</string>
+    <string name="l10n_update_error_node_stop" formatted="false">"The node did not stop in time, so nothing was installed."</string>
+    <string name="l10n_update_inflight_dexicon_offers" formatted="false">"Dexicon: a market or OTC offer is published"</string>
+    <!-- Arguments: app -->
+    <string name="l10n_update_inflight_app">"%1$s: work in progress that pauses while the node is stopped"</string>
 </resources>

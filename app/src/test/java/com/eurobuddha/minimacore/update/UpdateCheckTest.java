@@ -111,6 +111,14 @@ public class UpdateCheckTest {
         assertEquals(137641179L, UpdateCheck.pick(feed(r), PKG, 409).size);
     }
 
+    @Test public void pillShowsTheVersionWithoutTheFlavour() {
+        assertEquals("2.2.141", UpdateCheck.displayVersion("2.2.141-Pandamonium"));
+        assertEquals("2.2.141", UpdateCheck.displayVersion("2.2.141-BlackBear"));
+        assertEquals("2.2.141", UpdateCheck.displayVersion("2.2.141-PandaBear"));
+        assertEquals("2.2.141", UpdateCheck.displayVersion("2.2.141"));
+        assertEquals("", UpdateCheck.displayVersion(null));
+    }
+
     // ---- verification of the downloaded bytes ----
 
     private static UpdateCheck.Row rowFor(byte[] bytes, long size) throws Exception {

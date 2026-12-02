@@ -412,8 +412,15 @@ android {
         // sha256 + size + archive (package, versionCode, Minima Family key) verified, then a confirm that the node
         // restarts - naming what is in flight - before Android's own install prompt (PackageInstaller session vendored
         // from PandaApps). "Check for updates" in the overflow menu. The node restarts itself after the update.
-        versionCode 410
-        versionName "2.2.140"
+        // 2.2.141: review fixes to the in-app update. The node is stopped CLEANLY (quit compact:true, keets/ChatDrainer
+        // stopped) between writing and committing the install session, and started again on any outcome but success;
+        // no second restart confirm over an install already committing; the verified APK is kept until success or
+        // "Not now" (Try again, no re-download); BootReceiver never starts a node over an interrupted resync/restore;
+        // the Pandamonium in-flight list comes from hasMoneyInFlight (Guardian, published offers, airdrops) with
+        // Dexicon's line in the user's language; the mempool is labelled as the node's; the pill shows "v2.2.141"
+        // with a gap from the centred title.
+        versionCode 411
+        versionName "2.2.141"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // PANDA_SHELL: Pandamonium-style tabs (Wallet/History/Apps/Chat/Node) + the embedded

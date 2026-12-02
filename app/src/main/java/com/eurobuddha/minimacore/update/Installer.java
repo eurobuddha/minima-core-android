@@ -33,7 +33,8 @@ import java.io.OutputStream;
 final class Installer {
 
     /** Nothing may sit in "Installing…" longer than this before it is abandoned and reported (the wedge sat 8+ minutes).
-     *  PandaApps uses 90 s; here the clock also covers the user reading Android's own install prompt, so 5 minutes. */
+     *  PandaApps uses 90 s; here the clock also covers the user reading Android's own install prompt, so 5 minutes -
+     *  with the node stopped all the while, so not longer. */
     static final long TIMEOUT_MS = 5 * 60_000L;
 
     private Installer() {}
@@ -55,10 +56,10 @@ final class Installer {
     }
 
     /**
-     * Stream the APK into a session we own and commit it. Returns the session id, or -1 if the session could not be
-     * created or written - reported as a failure, never as a pending install. The outcome arrives at {@link InstallReceiver}.
+     * Stream the APK into a session we own, NOT yet committed (2.2.141: the node is stopped between the two). Returns the
+     * session id, or -1 if it could not be created or written - nothing is left behind.
      */
-    static int install(Context ctx, File apk) {
+    static int write(Context ctx, File apk) {
         PackageInstaller pi = ctx.getPackageManager().getPackageInstaller();
         int sessionId = -1;
         PackageInstaller.Session session = null;
@@ -72,24 +73,12 @@ final class Installer {
                 params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED);
             sessionId = pi.createSession(params);
             session = pi.openSession(sessionId);
-
             try (InputStream in = new FileInputStream(apk);
                  OutputStream out = session.openWrite("apk", 0, apk.length())) {
                 byte[] buf = new byte[65536];
                 for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
                 session.fsync(out);
             }
-
-            Intent callback = new Intent(ctx, InstallReceiver.class)
-                    .setAction(InstallReceiver.ACTION_RESULT)
-                    .setPackage(ctx.getPackageName())
-                    .putExtra(InstallReceiver.EXTRA_SESSION, sessionId);
-            // FLAG_MUTABLE is required: the installer fills EXTRA_STATUS and friends into this intent.
-            int flags = PendingIntent.FLAG_UPDATE_CURRENT
-                    | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0);
-            PendingIntent pending = PendingIntent.getBroadcast(ctx, sessionId, callback, flags);
-
-            session.commit(pending.getIntentSender());
             return sessionId;
         } catch (Exception e) {
             // Never leave a half-written session behind - it occupies space and confuses a later retry.
@@ -97,6 +86,24 @@ final class Installer {
             return -1;
         } finally {
             if (session != null) try { session.close(); } catch (Exception ignored) { /* already closed */ }
+        }
+    }
+
+    /** Commit a written session; the outcome arrives at {@link InstallReceiver}. False (and abandoned) if it cannot. */
+    static boolean commit(Context ctx, int sessionId) {
+        try (PackageInstaller.Session session = ctx.getPackageManager().getPackageInstaller().openSession(sessionId)) {
+            Intent callback = new Intent(ctx, InstallReceiver.class)
+                    .setAction(InstallReceiver.ACTION_RESULT)
+                    .setPackage(ctx.getPackageName())
+                    .putExtra(InstallReceiver.EXTRA_SESSION, sessionId);
+            // FLAG_MUTABLE is required: the installer fills EXTRA_STATUS and friends into this intent.
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT
+                    | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0);
+            session.commit(PendingIntent.getBroadcast(ctx, sessionId, callback, flags).getIntentSender());
+            return true;
+        } catch (Exception e) {
+            abandon(ctx, sessionId);
+            return false;
         }
     }
 

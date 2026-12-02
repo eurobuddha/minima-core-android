@@ -94,6 +94,11 @@ public final class UpdateCheck {
         return sb.toString();
     }
 
+    /** "2.2.141-Pandamonium" -> "2.2.141" for the pill (the flavour's name is already the brand beside it). */
+    public static String displayVersion(String versionName) {
+        return versionName == null ? "" : versionName.replaceFirst("-[A-Za-z][A-Za-z0-9]*$", "");
+    }
+
     /** "137.6 MB" - for the dialog only. */
     public static String megabytes(long bytes) {
         return String.format(Locale.ROOT, "%.1f MB", bytes / 1_000_000.0);

@@ -594,22 +594,42 @@ public final class PandamoniumHooks {
     }
 
     /**
-     * 2.2.140: what an app update's restart would interrupt, one line each (empty = nothing found). Dexicon's open swaps,
-     * orders, pools and pool work (AtomiX + PandaPools, the same scan the wipe guard uses), Mail messages still posting,
-     * and NFT Wallet / Atelier mints. State that cannot be read is said, never taken as "nothing".
+     * 2.2.140: what an app update's restart would interrupt, one line each (empty = nothing found). 2.2.141: the apps come
+     * from {@link #hasMoneyInFlight} over every destination - the same test that refuses a freeze - so Future Cash's
+     * Guardian, Dexicon's published market / OTC offers, NFT Wallet and Atelier mints and airdrops are all covered without
+     * a second list; Dexicon's open swaps, orders, pools and pool work are named in the user's language (Dexicon's own
+     * dictionary); Mail's outgoing messages still posting are added. Unreadable state is said, never taken as "nothing".
      */
     public static java.util.List<CharSequence> updateInFlight(android.content.Context ctx) {
         java.util.List<CharSequence> lines = new java.util.ArrayList<>();
-        String dexicon = tradingInFlight(ctx);
-        if (dexicon != null) lines.add(Language.msg(l10n_update_inflight_dexicon, dexicon));
+        for (int id = 1; id < PandamoniumDestinations.CLASSES.length; id++) {
+            if (!hasMoneyInFlight(ctx, id)) continue;   // unreadable state answers true
+            if (PandamoniumDestinations.DEXICON.equals(PandamoniumDestinations.CLASSES[id])) {
+                String open = tradingInFlight(ctx);
+                lines.add(open == null ? Language.msg(l10n_update_inflight_dexicon_offers)
+                        : Language.msg(l10n_update_inflight_dexicon, localiseDexicon(open, new DexiconTranslations(ctx)::translate)));
+            } else lines.add(Language.msg(l10n_update_inflight_app, PandamoniumDestinations.NAMES[id]));
+        }
         int mail = mailPosting(ctx);
         if (mail != 0) lines.add(mail < 0 ? Language.msg(l10n_update_inflight_mail_unknown)
                 : Language.msg(l10n_update_inflight_mail, String.valueOf(mail)));
-        try { if (com.eurobuddha.nftwallet.MintDriver.hasWork(ctx)) lines.add(Language.msg(l10n_update_inflight_mint, "NFT Wallet")); }
-        catch (RuntimeException unreadable) { lines.add(Language.msg(l10n_update_inflight_mint, "NFT Wallet")); }
-        try { if (com.eurobuddha.statenft.MintService.hasWork(ctx)) lines.add(Language.msg(l10n_update_inflight_mint, "Atelier")); }
-        catch (RuntimeException unreadable) { lines.add(Language.msg(l10n_update_inflight_mint, "Atelier")); }
         return lines;
+    }
+
+    /** Dexicon's English summary ("2 swaps in flight, 1 pool you own") through Dexicon's own dictionary, piece by piece
+     *  (its dictionary holds the pieces: " swaps in flight", "orders unreadable", ...). A piece it does not know stays
+     *  English. {@code translate} answers null for English or an unknown text. */
+    static String localiseDexicon(String english, java.util.function.Function<String, String> translate) {
+        StringBuilder out = new StringBuilder();
+        for (String piece : english.split(", ")) {
+            java.util.regex.Matcher counted = java.util.regex.Pattern.compile("^(\\d+)(\\D.*)$").matcher(piece);
+            String t;
+            if (counted.matches()) { String rest = translate.apply(counted.group(2)); t = rest == null ? piece : counted.group(1) + rest; }
+            else { String whole = translate.apply(piece); t = whole == null ? piece : whole; }
+            if (out.length() > 0) out.append(", ");
+            out.append(t);
+        }
+        return out.toString();
     }
 
     /** Mail's outgoing rows still 'posting' (integrated/mail CommsDb, table messages), read-only; 0 when Mail was never

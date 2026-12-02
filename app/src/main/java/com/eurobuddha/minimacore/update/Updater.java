@@ -3,6 +3,7 @@ package com.eurobuddha.minimacore.update;
 import static com.eurobuddha.minimacore.i18n.R.string.*;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -11,6 +12,8 @@ import android.os.Handler;
 import android.os.Looper;
 
 import com.eurobuddha.minimacore.i18n.Language;
+import com.eurobuddha.minimacore.main.MainActivity;
+import com.eurobuddha.minimacore.service.MinimaService;
 import com.eurobuddha.minimacore.utils.logger;
 
 import java.io.ByteArrayOutputStream;
@@ -22,7 +25,12 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 
 /**
  * The bear's own update (2.2.140): reads the store catalogue at most every 6 hours while the app is open (and on the
@@ -30,6 +38,11 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * archive itself (this package, this versionCode, the Minima Family key), then hands it to {@link Installer}.
  * The behaviour follows minimaCore Desktop's main/updater.js: an automatic check that fails is never shown to the user,
  * every hop is https to a known host ({@link UpdateCheck#urlAllowed}), and a row without a sha256 is no update at all.
+ *
+ * 2.2.141: the node is stopped CLEANLY (MainActivity.shutdownMinima's path: the service's onDestroy stops keets and
+ * ChatDrainer and runs `quit compact:true`) after the session is written and before it is committed, instead of being
+ * killed by the package replace; any outcome but success (Android's prompt declined, a failure, the timeout, a commit that
+ * could not be made) starts it again. The lifecycle itself is {@link UpdateState}.
  *
  * State is application-wide (like PandaApps' Downloads): a download outlives the dialog that started it. Listeners are
  * called on the main thread.
@@ -42,24 +55,26 @@ public final class Updater {
     /** Every app we publish is signed with this certificate (same constant as apks/pandaapps PackageUtil). */
     static final String FAMILY_CERT_SHA256 = "eca1383c9d27683a281fbe6355356267877dc2dd14d963d7cc289ca0700e517f";
     private static final String PREFS = "app_update";
+    /** A clean stop runs `quit compact:true`; a large store can take a while, but an install never waits for ever. */
+    private static final long NODE_STOP_MS = 120_000L;
+    /** With no size from the row or the server, a download larger than this is not a bear. */
+    private static final long UNKNOWN_SIZE_CAP = 512L * 1024 * 1024;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final CopyOnWriteArrayList<Listener> LISTENERS = new CopyOnWriteArrayList<>();
 
-    private static boolean checking, downloading, copying;   // copying: the APK is being written into the install session
+    private static final UpdateState state = new UpdateState();
+    private static boolean checking, restartPending;
+    private static final List<Consumer<Boolean>> checkWaiters = new ArrayList<>();
     private static volatile boolean cancelled;
     private static int percent = -1;
-    private static File ready;                 // verified APK, waiting for the restart confirmation
-    private static UpdateCheck.Row readyFor;   // the row that APK was verified against
     private static CharSequence error;         // last download/install failure, shown once
-    private static int sessionId = -1;
-    private static int earlyId = -1;             // a session that ended before install() had recorded its id
-    private static CharSequence earlyError;
 
     public static void addListener(Listener l) { LISTENERS.addIfAbsent(l); }
     public static void removeListener(Listener l) { LISTENERS.remove(l); }
     private static void changed() { MAIN.post(() -> { for (Listener l : LISTENERS) l.onUpdateChanged(); }); }
 
     private static SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
+    private static File dir(Context c) { return new File(c.getCacheDir(), "update"); }
 
     public static long installedCode(Context c) {
         try {
@@ -83,26 +98,44 @@ public final class Updater {
         return row != null && row.versionCode == code ? row : null;
     }
 
-    public static synchronized boolean downloading() { return downloading; }
+    public static synchronized boolean downloading() { return state.downloading; }
     public static synchronized int percent() { return percent; }
-    public static synchronized boolean installing() { return copying || sessionId >= 0; }
-    /** The verified APK's row, when one is waiting for the user's restart confirmation. */
-    public static synchronized UpdateCheck.Row readyRow() { return ready != null && ready.isFile() ? readyFor : null; }
+    /** Writing the session and stopping the node: the UI shows that it is happening. */
+    public static synchronized boolean preparing() { return state.preparing; }
+    public static synchronized boolean installing() { return state.preparing || state.sessionId >= 0; }
+    /** The verified APK's row, when its restart confirm is due (never while an install is being prepared or is with Android). */
+    public static synchronized UpdateCheck.Row readyRow() {
+        if (state.ready != null && !state.ready.isFile()) state.discard();
+        return state.readyRow();
+    }
+    /** A verified APK is kept (after a failure): the failure dialog can offer "Try again". */
+    public static synchronized boolean canRetry() { return state.hasReady() && state.ready.isFile(); }
+    public static synchronized void confirmShown() { state.confirmShown(); }
+    public static void retry() {
+        synchronized (Updater.class) { if (!state.retry(state.readyFor)) return; }
+        changed();
+    }
     /** The last failure, once (the UI shows it and it is gone). */
     public static synchronized CharSequence takeError() { CharSequence e = error; error = null; return e; }
 
-    /** The automatic check: at most every 6 hours (a clock moved backwards counts as due), silent on failure. */
+    /** The automatic check: at most every 6 hours (a clock moved backwards counts as due), silent on failure. Also drops
+     *  update files nothing refers to any more (a download from before the process ended). */
     public static void checkIfDue(Context c) {
+        synchronized (Updater.class) {
+            File[] files = dir(c).listFiles();
+            if (files != null) for (File f : files) if (!state.inUse(f)) f.delete();
+        }
         long last = prefs(c).getLong("checkedAt", 0), now = System.currentTimeMillis();
         if (now - last >= UpdateCheck.CHECK_EVERY_MS || last > now) check(c, null);
     }
 
-    /** Read the catalogue in the background. {@code done} (main thread, may be null) gets true when the catalogue was read -
-     *  the automatic check passes null, so its failure goes only to the log. */
-    public static void check(Context any, java.util.function.Consumer<Boolean> done) {
+    /** Read the catalogue in the background. {@code done} (main thread, may be null) gets true when the catalogue was read.
+     *  A check already running is joined, not refused: a manual check during the automatic one gets its real answer. */
+    public static void check(Context any, Consumer<Boolean> done) {
         Context c = any.getApplicationContext();
         synchronized (Updater.class) {
-            if (checking) { if (done != null) MAIN.post(() -> done.accept(false)); return; }
+            if (done != null) checkWaiters.add(done);
+            if (checking) return;
             checking = true;
         }
         new Thread(() -> {
@@ -117,11 +150,15 @@ public final class Updater {
                 ok = true;
             } catch (Exception e) {
                 logger.log("Update check failed: " + e);
-            } finally {
-                synchronized (Updater.class) { checking = false; }
+            }
+            List<Consumer<Boolean>> waiting;
+            synchronized (Updater.class) {
+                checking = false;
+                waiting = new ArrayList<>(checkWaiters);
+                checkWaiters.clear();
             }
             final boolean result = ok;
-            if (done != null) MAIN.post(() -> done.accept(result));
+            MAIN.post(() -> { for (Consumer<Boolean> w : waiting) w.accept(result); });
             changed();
         }, "update-check").start();
     }
@@ -136,17 +173,38 @@ public final class Updater {
         throw new org.json.JSONException("chosen row vanished");
     }
 
-    /** Download and verify the offered update. Only ever started by the user's tap. */
+    // ---- "install unknown apps": the user's "download" survives the trip to Settings, and a process death ----
+
+    public static void awaitPermission(Context c, UpdateCheck.Row row) {
+        prefs(c).edit().putLong("awaitPermission", row.versionCode).apply();
+    }
+
+    /** Back on screen: if the user went to grant the install permission for an offer, start that download now. */
+    public static void resumeAfterPermission(Context c) {
+        long code = prefs(c).getLong("awaitPermission", 0);
+        if (code == 0) return;
+        prefs(c).edit().remove("awaitPermission").apply();   // once: granted or not, the next tap decides again
+        UpdateCheck.Row row = offer(c);
+        if (row != null && row.versionCode == code && Installer.canInstall(c)) download(c, row);
+    }
+
+    // ---- download ----
+
+    /** Download and verify the offered update. Only ever started by the user's tap; a file already verified for this row
+     *  is used again (no second download after a declined prompt). */
     public static void download(Context any, UpdateCheck.Row row) {
         Context c = any.getApplicationContext();
+        File stale;
         synchronized (Updater.class) {
-            if (downloading || copying || sessionId >= 0) return;
-            downloading = true; cancelled = false; percent = 0; error = null;
-            discardReady();
+            if (state.retry(row)) { changed(); return; }
+            if (state.downloading || state.preparing || state.sessionId >= 0) return;
+            stale = state.discard();
+            state.downloading = true; cancelled = false; percent = 0; error = null;
         }
+        if (stale != null) stale.delete();
         changed();
         new Thread(() -> {
-            File dir = new File(c.getCacheDir(), "update");
+            File dir = dir(c);
             File part = new File(dir, c.getPackageName() + "-" + row.versionCode + ".apk.part");
             File done = new File(dir, c.getPackageName() + "-" + row.versionCode + ".apk");
             CharSequence failure = null;
@@ -155,19 +213,23 @@ public final class Updater {
                 if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("cache unavailable");
                 HttpURLConnection con = open(row.file, "GET", 30_000);
                 long total = con.getContentLengthLong(), got = 0;
+                long expected = row.size > 0 ? row.size : total;
+                long cap = expected > 0 ? expected : UNKNOWN_SIZE_CAP;
                 MessageDigest md = MessageDigest.getInstance("SHA-256");
                 try (InputStream in = con.getInputStream(); FileOutputStream out = new FileOutputStream(part)) {
                     byte[] buf = new byte[65536];
                     int lastPct = -2;
                     for (int n; (n = in.read(buf)) != -1; ) {
                         if (cancelled) throw new InterruptedException();
-                        out.write(buf, 0, n); md.update(buf, 0, n); got += n;
+                        got += n;
+                        if (got > cap) break;   // larger than the row / server said: stop now, refused as "size" below
+                        out.write(buf, 0, n); md.update(buf, 0, n);
                         int pct = total > 0 ? (int) (got * 100 / total) : -1;
                         if (pct != lastPct) { lastPct = pct; synchronized (Updater.class) { percent = pct; } changed(); }
                     }
                     out.getFD().sync();
                 } finally { con.disconnect(); }
-                String why = UpdateCheck.verify(row, UpdateCheck.hex(md.digest()), got, total);
+                String why = got > cap ? "size" : UpdateCheck.verify(row, UpdateCheck.hex(md.digest()), got, total);
                 if (why != null) failure = Language.msg("sha256".equals(why) ? l10n_update_error_hash : l10n_update_error_size);
                 else if ((failure = archiveProblem(c, part, row)) == null && !part.renameTo(done))
                     failure = Language.msg(l10n_update_error_download, "rename");
@@ -178,8 +240,8 @@ public final class Updater {
             }
             if (failure != null) { deleteAll(dir); logger.log("Update download failed: " + failure); }
             synchronized (Updater.class) {
-                downloading = false; percent = -1;
-                if (failure == null) { ready = done; readyFor = row; } else error = failure;
+                state.downloading = false; percent = -1;
+                if (failure == null) state.verified(done, row); else error = failure;
             }
             changed();
         }, "update-download").start();
@@ -187,58 +249,141 @@ public final class Updater {
 
     public static void cancelDownload() { cancelled = true; }
 
-    /** The user declined the restart: the verified file is dropped (it is ~140 MB of cache). */
-    public static synchronized void discardReady() {
-        if (ready != null) { ready.delete(); ready = null; readyFor = null; }
+    /** "Not now": the verified file is dropped (it is ~140 MB of cache). */
+    public static void discardReady() {
+        File f;
+        synchronized (Updater.class) { f = state.discard(); }
+        if (f != null) f.delete();
+        changed();
     }
 
-    /** The user confirmed the restart: open the install session (Android then shows its own confirmation). */
+    // ---- install: write the session, stop the node cleanly, commit ----
+
+    /** "Install and restart" (the user confirmed the node restart). */
     public static void install(Context any) {
         Context c = any.getApplicationContext();
         File apk;
         synchronized (Updater.class) {
-            apk = ready;
-            if (apk == null || !apk.isFile() || sessionId >= 0 || copying) return;
-            copying = true;   // ~140 MB goes into the session off the main thread
+            if (state.ready != null && !state.ready.isFile()) {   // the cache was cleared under us
+                state.discard();
+                error = Language.msg(l10n_update_error_file_gone);
+                apk = null;
+            } else apk = state.beginInstall();
         }
         changed();
+        if (apk == null) return;
         new Thread(() -> {
-            int id = Installer.install(c, apk);
-            boolean waiting;
-            synchronized (Updater.class) {
-                copying = false;
-                discardReady();   // the session holds its own copy once written
-                if (id < 0) error = Language.msg(l10n_update_install_failed);
-                else if (id == earlyId) error = earlyError;   // the result beat us here
-                else sessionId = id;
-                earlyId = -1; earlyError = null;
-                waiting = sessionId >= 0;
+            CharSequence failure = null;
+            boolean stopFailed = false;   // the node never stopped: it keeps running, nothing to say about a restart
+            int id = Installer.write(c, apk);   // ~140 MB, while the node still runs
+            if (id < 0) failure = Language.msg(l10n_update_install_failed);
+            else {
+                synchronized (Updater.class) { state.sessionOpened(id); state.nodeStopped = true; }
+                if (!stopNode(c)) {
+                    stopFailed = true;
+                    Installer.abandon(c, id);
+                    failure = Language.msg(l10n_update_error_node_stop);
+                } else if (!Installer.commit(c, id)) failure = Language.msg(l10n_update_install_failed);
+            }
+            if (failure != null) {
+                boolean restart;
+                synchronized (Updater.class) {
+                    restart = state.failed();
+                    error = restart && !stopFailed ? withRestart(failure) : failure;
+                }
+                logger.log("Update install failed: " + failure);
+                if (restart) restartNode(c);
+            } else {
+                synchronized (Updater.class) { state.preparing = false; }
+                armTimeout(c, id);
             }
             changed();
-            if (waiting) armTimeout(c, id);
         }, "update-install").start();
     }
 
     private static void armTimeout(Context c, int id) {
         MAIN.postDelayed(() -> {
             boolean stillWaiting;
-            synchronized (Updater.class) { stillWaiting = sessionId == id; }
+            synchronized (Updater.class) { stillWaiting = state.sessionId == id; }
             if (!stillWaiting) return;
             Installer.abandon(c, id);
-            installFinished(id, Language.msg(l10n_update_install_timeout));
+            installFinished(c, id, Language.msg(l10n_update_install_timeout));
         }, Installer.TIMEOUT_MS);
     }
 
-    /** Every outcome of the install session ends here (success is rarely seen: Android ends this process). */
-    static void installFinished(int id, CharSequence failure) {
+    /** Every outcome of the install session ends here. Success is rarely seen (Android ends this process; BootReceiver
+     *  starts the node of the new version); anything else starts the node again and keeps the verified file. */
+    static void installFinished(Context any, int id, CharSequence failure) {
+        Context c = any.getApplicationContext();
+        Boolean restart;
         synchronized (Updater.class) {
-            if (copying && sessionId < 0) { earlyId = id; earlyError = failure; return; }
-            if (id != sessionId) return;
-            sessionId = -1;
-            error = failure;
+            restart = state.finished(id, failure == null);
+            if (restart != null && failure != null) error = restart ? withRestart(failure) : failure;
         }
+        if (restart == null) return;   // not our session (stale)
         if (failure != null) logger.log("Update install failed: " + failure);
+        if (restart) restartNode(c);
         changed();
+    }
+
+    private static CharSequence withRestart(CharSequence failure) {
+        return Language.join(failure, "\n\n", Language.msg(l10n_update_node_restarted));
+    }
+
+    /** True while this update holds the node stopped: MainActivity must not start it behind the install. */
+    public static synchronized boolean holdsNode() { return state.nodeStopped; }
+
+    /** MainActivity is visible again: a restart Android refused from the background is made now. */
+    public static void onHostVisible(Context c) {
+        boolean again;
+        synchronized (Updater.class) { again = restartPending; restartPending = false; }
+        if (again) restartNode(c.getApplicationContext());
+    }
+
+    /** Background thread. MainActivity.shutdownMinima's path without its dialog or finish(): alarm cancelled, unbound,
+     *  service stopped; its onDestroy stops keets/ChatDrainer and runs `quit compact:true`. True once it has finished. */
+    private static boolean stopNode(Context c) {
+        CountDownLatch issued = new CountDownLatch(1);
+        MAIN.post(() -> {
+            try {
+                MainActivity a = MainActivity.MAIN_ACTIVITY;
+                if (a != null) a.stopNodeForUpdate();
+                else { MinimaService.cancelAlarm(); c.stopService(new Intent(c, MinimaService.class)); }
+            } finally { issued.countDown(); }
+        });
+        try {
+            if (!issued.await(10, TimeUnit.SECONDS)) return false;
+            long end = System.currentTimeMillis() + NODE_STOP_MS;
+            while (!MinimaService.isShutdownComplete()) {
+                if (System.currentTimeMillis() > end) return false;
+                Thread.sleep(250);
+            }
+            return true;
+        } catch (InterruptedException e) { return false; }
+    }
+
+    /** Start the node again once the stop has finished (never over one still shutting down; never a second one). */
+    private static void restartNode(Context c) {
+        new Thread(() -> {
+            long end = System.currentTimeMillis() + 3 * NODE_STOP_MS;
+            while (!MinimaService.isShutdownComplete()) {
+                if (!MinimaService.haveStartedShutdown()) return;   // it is running (never stopped, or started already)
+                if (System.currentTimeMillis() > end) { logger.log("Update: node still stopping, not restarted"); return; }
+                try { Thread.sleep(250); } catch (InterruptedException e) { return; }
+            }
+            MAIN.post(() -> {
+                try {
+                    MainActivity a = MainActivity.MAIN_ACTIVITY;
+                    if (a != null && !a.isFinishing() && !a.isDestroyed()) a.startMinimaService();   // starts AND binds
+                    else c.startForegroundService(new Intent(c, MinimaService.class));
+                    logger.log("Update did not install: node started again");
+                } catch (RuntimeException notFromBackground) {
+                    // Android 12+ refuses a foreground service started from the background: MainActivity retries on show.
+                    synchronized (Updater.class) { restartPending = true; }
+                    logger.log("Update: node restart deferred until the app is visible: " + notFromBackground);
+                }
+            });
+        }, "update-node-restart").start();
     }
 
     // ---- network: https only, known hosts only, on every hop ----

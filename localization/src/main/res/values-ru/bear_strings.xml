@@ -8990,12 +8990,12 @@
     <string name="l10n_update_error_signer">"Загруженный файл не подписан ключом Minima Family (сертификат %1$s). Он удалён, ничего не установлено."</string>
     <string name="l10n_update_restart_title" formatted="false">"Установить и перезапустить узел?"</string>
     <!-- Arguments: version -->
-    <string name="l10n_update_restart_body">"Версия %1$s загружена и проверена.\n\nПри установке этот узел останавливается, пока Android заменяет приложение: до его возвращения нет ни блоков, ни транзакций, ни связанных приложений. После установки узел запустится сам.\n\nAndroid попросит подтвердить установку."</string>
+    <string name="l10n_update_restart_body">"Версия %1$s загружена и проверена.\n\nКогда вы нажмёте «Установить и перезапустить», этот узел сначала будет корректно остановлен, затем Android попросит подтвердить установку. Пока узел остановлен, нет ни блоков, ни транзакций, ни связанных приложений. После установки узел запустится сам, а если установку отклонят или она не удастся — сразу же."</string>
     <string name="l10n_update_inflight_reading" formatted="false">"Проверяем, что ещё выполняется…"</string>
     <string name="l10n_update_inflight_header" formatted="false">"Ещё выполняется:"</string>
     <string name="l10n_update_inflight_advice" formatted="false">"Они продолжатся, когда узел вернётся. Таймлок обмена идёт и при остановленном узле, поэтому сначала завершите всё, что близко к сроку."</string>
     <!-- Arguments: number -->
-    <string name="l10n_update_inflight_mempool">"Транзакции, ожидающие майнинга: %1$s"</string>
+    <string name="l10n_update_inflight_mempool">"Транзакции в мемпуле этого узла, ещё не попавшие в блок (любые, не только ваши): %1$s"</string>
     <string name="l10n_update_inflight_node_unknown" formatted="false">"Не удалось прочитать состояние узла."</string>
     <string name="l10n_update_inflight_apps_unknown" formatted="false">"Не удалось прочитать состояние встроенных приложений."</string>
     <!-- Arguments: items -->
@@ -9003,8 +9003,6 @@
     <!-- Arguments: number -->
     <string name="l10n_update_inflight_mail">"Письма, которые ещё отправляются: %1$s"</string>
     <string name="l10n_update_inflight_mail_unknown" formatted="false">"Не удалось прочитать исходящие Mail."</string>
-    <!-- Arguments: app -->
-    <string name="l10n_update_inflight_mint">"%1$s выполняет минтинг"</string>
     <string name="l10n_update_install_now" formatted="false">"Установить и перезапустить"</string>
     <string name="l10n_update_not_now" formatted="false">"Не сейчас"</string>
     <string name="l10n_update_install_cancelled" formatted="false">"Установка отменена."</string>
@@ -9017,5 +9015,13 @@
     <!-- Arguments: reason -->
     <string name="l10n_update_install_failed_because">"Установка не удалась: %1$s"</string>
     <string name="l10n_update_install_no_confirm" formatted="false">"Не удалось открыть подтверждение установки Android."</string>
-    <string name="l10n_update_install_timeout" formatted="false">"Установщик не ответил. Обычно это Play Защита задерживает установку: повторите или отключите проверку Play Защитой сторонних приложений и повторите."</string>
+    <string name="l10n_update_install_timeout" formatted="false">"Установка не завершилась вовремя: окно установки Android, возможно, было открыто слишком долго."</string>
+    <string name="l10n_update_try_again" formatted="false">"Повторить"</string>
+    <string name="l10n_update_preparing" formatted="false">"Корректно останавливаем узел перед установкой…"</string>
+    <string name="l10n_update_node_restarted" formatted="false">"Ничего не установлено. Узел запускается снова."</string>
+    <string name="l10n_update_error_file_gone" formatted="false">"Проверенной загрузки больше нет на этом телефоне (кэш приложения очищен). Загрузите её снова."</string>
+    <string name="l10n_update_error_node_stop" formatted="false">"Узел не остановился вовремя, поэтому ничего не установлено."</string>
+    <string name="l10n_update_inflight_dexicon_offers" formatted="false">"Dexicon: опубликовано рыночное или OTC-предложение"</string>
+    <!-- Arguments: app -->
+    <string name="l10n_update_inflight_app">"%1$s: выполняется работа, которая приостановится, пока узел остановлен"</string>
 </resources>

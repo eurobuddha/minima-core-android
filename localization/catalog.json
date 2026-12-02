@@ -44655,10 +44655,10 @@
     "uk": "Встановити й перезапустити вузол?"
   },
   "update.restartBody": {
-    "en": "Version {version} is downloaded and verified.\n\nInstalling stops this node while Android replaces the app: no blocks, no transactions and no companion apps until it is back. The node starts again by itself once the install has finished.\n\nAndroid will ask you to confirm the install.",
-    "zh-Hans": "版本 {version} 已下载并通过验证。\n\n安装期间，Android 替换应用时此节点会停止：在节点恢复之前，没有区块、没有交易，配套应用也无法使用。安装完成后节点会自动重新启动。\n\nAndroid 会请您确认安装。",
-    "ru": "Версия {version} загружена и проверена.\n\nПри установке этот узел останавливается, пока Android заменяет приложение: до его возвращения нет ни блоков, ни транзакций, ни связанных приложений. После установки узел запустится сам.\n\nAndroid попросит подтвердить установку.",
-    "uk": "Версію {version} завантажено й перевірено.\n\nПід час встановлення цей вузол зупиняється, поки Android замінює застосунок: доки він не повернеться, немає ні блоків, ні транзакцій, ні супутніх застосунків. Після встановлення вузол запуститься сам.\n\nAndroid попросить підтвердити встановлення."
+    "en": "Version {version} is downloaded and verified.\n\nWhen you tap Install and restart, this node is first stopped cleanly, then Android asks you to confirm the install. While the node is stopped there are no blocks, no transactions and no companion apps. It starts again by itself when the install has finished, or straight away if the install is declined or fails.",
+    "zh-Hans": "版本 {version} 已下载并通过验证。\n\n点击“安装并重启”后，此节点会先被正常停止，然后 Android 会请您确认安装。节点停止期间，没有区块、没有交易，配套应用也无法使用。安装完成后节点会自动重新启动；如果安装被拒绝或失败，节点会立即重新启动。",
+    "ru": "Версия {version} загружена и проверена.\n\nКогда вы нажмёте «Установить и перезапустить», этот узел сначала будет корректно остановлен, затем Android попросит подтвердить установку. Пока узел остановлен, нет ни блоков, ни транзакций, ни связанных приложений. После установки узел запустится сам, а если установку отклонят или она не удастся — сразу же.",
+    "uk": "Версію {version} завантажено й перевірено.\n\nКоли ви натиснете «Встановити й перезапустити», цей вузол спершу буде коректно зупинено, потім Android попросить підтвердити встановлення. Поки вузол зупинено, немає ні блоків, ні транзакцій, ні супутніх застосунків. Після встановлення вузол запуститься сам, а якщо встановлення відхилять або воно не вдасться — одразу ж."
   },
   "update.inflightReading": {
     "en": "Checking what is still in progress…",
@@ -44679,10 +44679,10 @@
     "uk": "Вони продовжаться, коли вузол повернеться. Таймлок обміну триває й при зупиненому вузлі, тож спершу завершіть усе, що близько до терміну."
   },
   "update.inflightMempool": {
-    "en": "Transactions waiting to be mined: {number}",
-    "zh-Hans": "等待打包的交易：{number}",
-    "ru": "Транзакции, ожидающие майнинга: {number}",
-    "uk": "Транзакції, що очікують майнінгу: {number}"
+    "en": "Transactions in this node's mempool, not yet in a block (anyone's, not only yours): {number}",
+    "zh-Hans": "此节点内存池中尚未打包进区块的交易（任何人的，不只是您的）：{number}",
+    "ru": "Транзакции в мемпуле этого узла, ещё не попавшие в блок (любые, не только ваши): {number}",
+    "uk": "Транзакції в мемпулі цього вузла, що ще не потрапили в блок (будь-чиї, не лише ваші): {number}"
   },
   "update.inflightNodeUnknown": {
     "en": "The node's status could not be read.",
@@ -44713,12 +44713,6 @@
     "zh-Hans": "无法读取邮件发件箱。",
     "ru": "Не удалось прочитать исходящие Mail.",
     "uk": "Не вдалося прочитати вихідні Mail."
-  },
-  "update.inflightMint": {
-    "en": "{app} is minting",
-    "zh-Hans": "{app} 正在铸造",
-    "ru": "{app} выполняет минтинг",
-    "uk": "{app} виконує мінтинг"
   },
   "update.installNow": {
     "en": "Install and restart",
@@ -44787,9 +44781,51 @@
     "uk": "Не вдалося відкрити підтвердження встановлення Android."
   },
   "update.installTimeout": {
-    "en": "The installer did not respond. This is usually Play Protect holding the install: try again, or turn off Play Protect scanning for sideloaded apps and try again.",
-    "zh-Hans": "安装程序没有响应。这通常是 Play 保护机制拦住了安装：请重试，或关闭 Play 保护机制对旁加载应用的扫描后再试。",
-    "ru": "Установщик не ответил. Обычно это Play Защита задерживает установку: повторите или отключите проверку Play Защитой сторонних приложений и повторите.",
-    "uk": "Інсталятор не відповів. Зазвичай це Play Захист затримує встановлення: повторіть або вимкніть перевірку Play Захистом сторонніх застосунків і повторіть."
+    "en": "The install did not finish in time: Android's install prompt may have been left open too long.",
+    "zh-Hans": "安装未能按时完成：Android 的安装提示可能打开太久了。",
+    "ru": "Установка не завершилась вовремя: окно установки Android, возможно, было открыто слишком долго.",
+    "uk": "Встановлення не завершилося вчасно: вікно встановлення Android, можливо, було відкрите надто довго."
+  },
+  "update.tryAgain": {
+    "en": "Try again",
+    "zh-Hans": "重试",
+    "ru": "Повторить",
+    "uk": "Повторити"
+  },
+  "update.preparing": {
+    "en": "Stopping the node cleanly before the install…",
+    "zh-Hans": "正在安装前正常停止节点…",
+    "ru": "Корректно останавливаем узел перед установкой…",
+    "uk": "Коректно зупиняємо вузол перед встановленням…"
+  },
+  "update.nodeRestarted": {
+    "en": "Nothing was installed. The node is starting again.",
+    "zh-Hans": "未安装任何内容。节点正在重新启动。",
+    "ru": "Ничего не установлено. Узел запускается снова.",
+    "uk": "Нічого не встановлено. Вузол запускається знову."
+  },
+  "update.errorFileGone": {
+    "en": "The verified download is no longer on this phone (the app's cache was cleared). Download it again.",
+    "zh-Hans": "已验证的下载文件已不在此手机上（应用缓存已被清除）。请重新下载。",
+    "ru": "Проверенной загрузки больше нет на этом телефоне (кэш приложения очищен). Загрузите её снова.",
+    "uk": "Перевіреного завантаження більше немає на цьому телефоні (кеш застосунку очищено). Завантажте його знову."
+  },
+  "update.errorNodeStop": {
+    "en": "The node did not stop in time, so nothing was installed.",
+    "zh-Hans": "节点未能按时停止，因此未安装任何内容。",
+    "ru": "Узел не остановился вовремя, поэтому ничего не установлено.",
+    "uk": "Вузол не зупинився вчасно, тому нічого не встановлено."
+  },
+  "update.inflightDexiconOffers": {
+    "en": "Dexicon: a market or OTC offer is published",
+    "zh-Hans": "Dexicon：已发布市场报价或场外报价",
+    "ru": "Dexicon: опубликовано рыночное или OTC-предложение",
+    "uk": "Dexicon: опубліковано ринкову або OTC-пропозицію"
+  },
+  "update.inflightApp": {
+    "en": "{app}: work in progress that pauses while the node is stopped",
+    "zh-Hans": "{app}：有正在进行的工作，节点停止期间会暂停",
+    "ru": "{app}: выполняется работа, которая приостановится, пока узел остановлен",
+    "uk": "{app}: триває робота, яка призупиниться, поки вузол зупинено"
   }
 }

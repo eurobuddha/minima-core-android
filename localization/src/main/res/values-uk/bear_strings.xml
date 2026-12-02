@@ -8990,12 +8990,12 @@
     <string name="l10n_update_error_signer">"Завантажений файл не підписано ключем Minima Family (сертифікат %1$s). Його видалено, нічого не встановлено."</string>
     <string name="l10n_update_restart_title" formatted="false">"Встановити й перезапустити вузол?"</string>
     <!-- Arguments: version -->
-    <string name="l10n_update_restart_body">"Версію %1$s завантажено й перевірено.\n\nПід час встановлення цей вузол зупиняється, поки Android замінює застосунок: доки він не повернеться, немає ні блоків, ні транзакцій, ні супутніх застосунків. Після встановлення вузол запуститься сам.\n\nAndroid попросить підтвердити встановлення."</string>
+    <string name="l10n_update_restart_body">"Версію %1$s завантажено й перевірено.\n\nКоли ви натиснете «Встановити й перезапустити», цей вузол спершу буде коректно зупинено, потім Android попросить підтвердити встановлення. Поки вузол зупинено, немає ні блоків, ні транзакцій, ні супутніх застосунків. Після встановлення вузол запуститься сам, а якщо встановлення відхилять або воно не вдасться — одразу ж."</string>
     <string name="l10n_update_inflight_reading" formatted="false">"Перевіряємо, що ще виконується…"</string>
     <string name="l10n_update_inflight_header" formatted="false">"Ще виконується:"</string>
     <string name="l10n_update_inflight_advice" formatted="false">"Вони продовжаться, коли вузол повернеться. Таймлок обміну триває й при зупиненому вузлі, тож спершу завершіть усе, що близько до терміну."</string>
     <!-- Arguments: number -->
-    <string name="l10n_update_inflight_mempool">"Транзакції, що очікують майнінгу: %1$s"</string>
+    <string name="l10n_update_inflight_mempool">"Транзакції в мемпулі цього вузла, що ще не потрапили в блок (будь-чиї, не лише ваші): %1$s"</string>
     <string name="l10n_update_inflight_node_unknown" formatted="false">"Не вдалося прочитати стан вузла."</string>
     <string name="l10n_update_inflight_apps_unknown" formatted="false">"Не вдалося прочитати стан вбудованих застосунків."</string>
     <!-- Arguments: items -->
@@ -9003,8 +9003,6 @@
     <!-- Arguments: number -->
     <string name="l10n_update_inflight_mail">"Листи, що ще надсилаються: %1$s"</string>
     <string name="l10n_update_inflight_mail_unknown" formatted="false">"Не вдалося прочитати вихідні Mail."</string>
-    <!-- Arguments: app -->
-    <string name="l10n_update_inflight_mint">"%1$s виконує мінтинг"</string>
     <string name="l10n_update_install_now" formatted="false">"Встановити й перезапустити"</string>
     <string name="l10n_update_not_now" formatted="false">"Не зараз"</string>
     <string name="l10n_update_install_cancelled" formatted="false">"Встановлення скасовано."</string>
@@ -9017,5 +9015,13 @@
     <!-- Arguments: reason -->
     <string name="l10n_update_install_failed_because">"Встановлення не вдалося: %1$s"</string>
     <string name="l10n_update_install_no_confirm" formatted="false">"Не вдалося відкрити підтвердження встановлення Android."</string>
-    <string name="l10n_update_install_timeout" formatted="false">"Інсталятор не відповів. Зазвичай це Play Захист затримує встановлення: повторіть або вимкніть перевірку Play Захистом сторонніх застосунків і повторіть."</string>
+    <string name="l10n_update_install_timeout" formatted="false">"Встановлення не завершилося вчасно: вікно встановлення Android, можливо, було відкрите надто довго."</string>
+    <string name="l10n_update_try_again" formatted="false">"Повторити"</string>
+    <string name="l10n_update_preparing" formatted="false">"Коректно зупиняємо вузол перед встановленням…"</string>
+    <string name="l10n_update_node_restarted" formatted="false">"Нічого не встановлено. Вузол запускається знову."</string>
+    <string name="l10n_update_error_file_gone" formatted="false">"Перевіреного завантаження більше немає на цьому телефоні (кеш застосунку очищено). Завантажте його знову."</string>
+    <string name="l10n_update_error_node_stop" formatted="false">"Вузол не зупинився вчасно, тому нічого не встановлено."</string>
+    <string name="l10n_update_inflight_dexicon_offers" formatted="false">"Dexicon: опубліковано ринкову або OTC-пропозицію"</string>
+    <!-- Arguments: app -->
+    <string name="l10n_update_inflight_app">"%1$s: триває робота, яка призупиниться, поки вузол зупинено"</string>
 </resources>

@@ -23,22 +23,22 @@ import java.util.List;
 
 /**
  * The version pill at the top of the main screen (all three bears) and the update dialogs - the Android side of minimaCore
- * Desktop's hdrVer / hdrUpdate pill and Settings update card. The pill reads "v&lt;versionName&gt;"; when the catalogue has
- * a newer build of THIS app it reads "Update to &lt;version&gt;" and opens the offer: version, the row's description,
- * size, the full sha256, [Download &amp; install]. After the download is verified the user is told the node will restart -
- * and what is still in flight - before Android's own install confirmation. Nothing downloads or installs without a tap.
+ * Desktop's hdrVer / hdrUpdate pill and Settings update card. The pill reads "v&lt;version&gt;" (2.2.141: without the
+ * flavour suffix - the brand is already beside it); when the catalogue has a newer build of THIS app it reads "Update to
+ * &lt;version&gt;" and opens the offer: version, the row's description, size, the full sha256, [Download &amp; install].
+ * After the download is verified the user is told the node will be stopped and started again - and what is in flight -
+ * before Android's own install confirmation. Nothing downloads or installs without a tap.
  */
 public final class UpdateUi implements Updater.Listener {
 
     private final Activity act;
     private final TextView pill;
     private AlertDialog offer, restart, failure;
-    private ProgressDialog progress;
-    private UpdateCheck.Row awaitingPermission;   // the user said "download", then went to grant "install unknown apps"
+    private ProgressDialog progress, preparing;
 
     private UpdateUi(Activity act, TextView pill) { this.act = act; this.pill = pill; }
 
-    /** Puts the pill at the end of the main screen's toolbar (before the overflow menu). */
+    /** Puts the pill at the end of the main screen's toolbar (before the overflow menu), never touching a centred title. */
     public static UpdateUi attach(Activity act, Toolbar toolbar) {
         TextView pill = new TextView(act);
         int dp = Math.round(act.getResources().getDisplayMetrics().density);
@@ -47,7 +47,10 @@ public final class UpdateUi implements Updater.Listener {
         pill.setSingleLine(true);
         Toolbar.LayoutParams lp = new Toolbar.LayoutParams(Toolbar.LayoutParams.WRAP_CONTENT,
                 Toolbar.LayoutParams.WRAP_CONTENT, Gravity.END | Gravity.CENTER_VERTICAL);
-        lp.setMarginEnd(4 * dp);
+        // Toolbar keeps a centred view (Pandamonium's "Minima Core / Pandamonium") clear of end views INCLUDING their
+        // margins: 12dp on the start side is the gap (2.2.140 met the title edge to edge on the Fold cover screen).
+        lp.leftMargin = 12 * dp; lp.rightMargin = 4 * dp;
+        lp.setMarginStart(12 * dp); lp.setMarginEnd(4 * dp);
         toolbar.addView(pill, lp);
         UpdateUi ui = new UpdateUi(act, pill);
         pill.setOnClickListener(v -> ui.pillTapped());
@@ -57,11 +60,8 @@ public final class UpdateUi implements Updater.Listener {
 
     public void onStart() {
         Updater.addListener(this);
-        if (awaitingPermission != null) {   // back from Settings
-            UpdateCheck.Row row = awaitingPermission;
-            awaitingPermission = null;
-            if (Installer.canInstall(act)) Updater.download(act, row);
-        }
+        Updater.onHostVisible(act);           // a node restart Android refused from the background
+        Updater.resumeAfterPermission(act);   // back from "install unknown apps" (survives a process death)
         Updater.checkIfDue(act);
         onUpdateChanged();
     }
@@ -70,8 +70,8 @@ public final class UpdateUi implements Updater.Listener {
 
     public void onDestroy() {
         Updater.removeListener(this);
-        for (android.app.Dialog d : new android.app.Dialog[]{offer, restart, failure, progress}) if (d != null) d.dismiss();
-        restart = null;   // a verified file still waiting is offered again by the next screen
+        for (android.app.Dialog d : new android.app.Dialog[]{offer, restart, failure, progress, preparing}) if (d != null) d.dismiss();
+        restart = null;
     }
 
     /** The overflow menu's "Check for updates": always reports the outcome (the automatic check never does). */
@@ -81,14 +81,14 @@ public final class UpdateUi implements Updater.Listener {
             if (act.isFinishing() || act.isDestroyed()) return;
             UpdateCheck.Row row = Updater.offer(act);
             if (row != null) showOffer(row);
-            else Toast.makeText(act, ok ? Language.msg(l10n_update_up_to_date, Updater.installedName(act))
+            else Toast.makeText(act, ok ? Language.msg(l10n_update_up_to_date, UpdateCheck.displayVersion(Updater.installedName(act)))
                     : Language.msg(l10n_update_check_failed), Toast.LENGTH_LONG).show();
         });
     }
 
     private void pillTapped() {
+        if (Updater.downloading() || Updater.installing()) return;   // its own dialog is showing / Android has it
         UpdateCheck.Row row = Updater.offer(act);
-        if (Updater.downloading() || Updater.installing()) return;   // a download shows its own dialog; an install is under way
         if (row != null) showOffer(row);
         else checkNow();
     }
@@ -104,8 +104,8 @@ public final class UpdateUi implements Updater.Listener {
         pill.setBackground(bg);
         pill.setTextColor(ContextCompat.getColor(act, on ? R.color.on_primary : R.color.core_text_mid));
         if (Updater.downloading()) Language.setText(pill, Language.msg(l10n_update_pill_downloading, Math.max(0, Updater.percent())));
-        else if (on) Language.setText(pill, Language.msg(l10n_update_pill, row.version));
-        else Language.setText(pill, "v" + Updater.installedName(act));
+        else if (on) Language.setText(pill, Language.msg(l10n_update_pill, UpdateCheck.displayVersion(row.version)));
+        else Language.setText(pill, "v" + UpdateCheck.displayVersion(Updater.installedName(act)));
     }
 
     @Override public void onUpdateChanged() {
@@ -113,17 +113,24 @@ public final class UpdateUi implements Updater.Listener {
         render();
         if (Updater.downloading()) showProgress();
         else if (progress != null) { progress.dismiss(); progress = null; }
+        showPreparing(Updater.preparing());
         CharSequence error = Updater.takeError();
-        if (error != null) {
-            if (failure != null) failure.dismiss();
-            failure = new AlertDialog.Builder(act)
-                    .setTitle(Language.msg(l10n_update_failed_title))
-                    .setMessage(error)
-                    .setPositiveButton(android.R.string.ok, null)
-                    .show();
-        }
+        if (error != null) showFailure(error);
         UpdateCheck.Row ready = Updater.readyRow();
         if (ready != null && restart == null) confirmRestart(ready);
+    }
+
+    /** A failure. With the verified file still kept, "Try again" goes straight back to the restart confirm. */
+    private void showFailure(CharSequence error) {
+        if (failure != null) failure.dismiss();
+        AlertDialog.Builder b = new AlertDialog.Builder(act)
+                .setTitle(Language.msg(l10n_update_failed_title))
+                .setMessage(error);
+        if (Updater.canRetry()) {
+            b.setPositiveButton(Language.msg(l10n_update_try_again), (d, w) -> Updater.retry())
+             .setNegativeButton(Language.msg(l10n_update_not_now), (d, w) -> { Updater.discardReady(); render(); });
+        } else b.setPositiveButton(android.R.string.ok, null);
+        failure = b.show();
     }
 
     private void showOffer(UpdateCheck.Row row) {
@@ -158,7 +165,7 @@ public final class UpdateUi implements Updater.Listener {
                     .setTitle(Language.msg(l10n_update_permission_title))
                     .setMessage(Language.msg(l10n_update_permission_body))
                     .setPositiveButton(Language.msg(l10n_update_open_settings), (d, w) -> {
-                        awaitingPermission = row;
+                        Updater.awaitPermission(act, row);
                         Installer.requestPermission(act);
                     })
                     .setNegativeButton(Language.msg(l10n_common_cancel), null)
@@ -185,8 +192,23 @@ public final class UpdateUi implements Updater.Listener {
         if (pct >= 0) progress.setProgress(pct);
     }
 
-    /** The verified file is ready. Say that the node restarts, and what is in flight, BEFORE Android's install prompt. */
+    /** "Install and restart" was tapped: the session is written and the node stopped cleanly (can take a while). */
+    @SuppressWarnings("deprecation")
+    private void showPreparing(boolean on) {
+        if (on && preparing == null) {
+            preparing = new ProgressDialog(act);
+            preparing.setProgressStyle(ProgressDialog.STYLE_SPINNER);
+            preparing.setIndeterminate(true);
+            preparing.setMessage(Language.msg(l10n_update_preparing));
+            preparing.setCancelable(false);
+            preparing.show();
+        } else if (!on && preparing != null) { preparing.dismiss(); preparing = null; }
+    }
+
+    /** The verified file is ready. Say that the node is stopped and restarted, and what is in flight, BEFORE Android's
+     *  install prompt. */
     private void confirmRestart(UpdateCheck.Row row) {
+        Updater.confirmShown();   // asked once; a later state change must not raise it again
         // Placeholder while the in-flight state is read off the main thread (a busy node can be slow to answer `status`);
         // "Not now" works throughout.
         restart = new AlertDialog.Builder(act)
@@ -219,7 +241,8 @@ public final class UpdateUi implements Updater.Listener {
         }, "update-inflight").start();
     }
 
-    /** Background thread: the node's unmined transactions, then whatever this build's integrated apps report. */
+    /** Background thread: the node's mempool (the node cannot say which entries are this wallet's, so it is labelled as
+     *  the node's), then whatever this build's integrated apps report. */
     private List<CharSequence> inFlight() {
         List<CharSequence> lines = new ArrayList<>();
         if (MinimaCMD.checkMinimaStarted()) {

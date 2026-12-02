@@ -8879,12 +8879,12 @@
     <string name="l10n_update_error_signer">"下载的文件不是用 Minima Family 密钥签名的（证书 %1$s）。文件已删除，未安装任何内容。"</string>
     <string name="l10n_update_restart_title" formatted="false">"安装并重启节点？"</string>
     <!-- Arguments: version -->
-    <string name="l10n_update_restart_body">"版本 %1$s 已下载并通过验证。\n\n安装期间，Android 替换应用时此节点会停止：在节点恢复之前，没有区块、没有交易，配套应用也无法使用。安装完成后节点会自动重新启动。\n\nAndroid 会请您确认安装。"</string>
+    <string name="l10n_update_restart_body">"版本 %1$s 已下载并通过验证。\n\n点击“安装并重启”后，此节点会先被正常停止，然后 Android 会请您确认安装。节点停止期间，没有区块、没有交易，配套应用也无法使用。安装完成后节点会自动重新启动；如果安装被拒绝或失败，节点会立即重新启动。"</string>
     <string name="l10n_update_inflight_reading" formatted="false">"正在检查仍在进行中的操作…"</string>
     <string name="l10n_update_inflight_header" formatted="false">"仍在进行中："</string>
     <string name="l10n_update_inflight_advice" formatted="false">"节点恢复后它们会继续进行。节点停止期间，兑换的时间锁仍在计时，因此请先完成临近截止时间的操作。"</string>
     <!-- Arguments: number -->
-    <string name="l10n_update_inflight_mempool">"等待打包的交易：%1$s"</string>
+    <string name="l10n_update_inflight_mempool">"此节点内存池中尚未打包进区块的交易（任何人的，不只是您的）：%1$s"</string>
     <string name="l10n_update_inflight_node_unknown" formatted="false">"无法读取节点状态。"</string>
     <string name="l10n_update_inflight_apps_unknown" formatted="false">"无法读取内置应用的状态。"</string>
     <!-- Arguments: items -->
@@ -8892,8 +8892,6 @@
     <!-- Arguments: number -->
     <string name="l10n_update_inflight_mail">"仍在发送的邮件：%1$s"</string>
     <string name="l10n_update_inflight_mail_unknown" formatted="false">"无法读取邮件发件箱。"</string>
-    <!-- Arguments: app -->
-    <string name="l10n_update_inflight_mint">"%1$s 正在铸造"</string>
     <string name="l10n_update_install_now" formatted="false">"安装并重启"</string>
     <string name="l10n_update_not_now" formatted="false">"暂不"</string>
     <string name="l10n_update_install_cancelled" formatted="false">"安装已取消。"</string>
@@ -8906,5 +8904,13 @@
     <!-- Arguments: reason -->
     <string name="l10n_update_install_failed_because">"安装失败：%1$s"</string>
     <string name="l10n_update_install_no_confirm" formatted="false">"无法打开 Android 的安装确认。"</string>
-    <string name="l10n_update_install_timeout" formatted="false">"安装程序没有响应。这通常是 Play 保护机制拦住了安装：请重试，或关闭 Play 保护机制对旁加载应用的扫描后再试。"</string>
+    <string name="l10n_update_install_timeout" formatted="false">"安装未能按时完成：Android 的安装提示可能打开太久了。"</string>
+    <string name="l10n_update_try_again" formatted="false">"重试"</string>
+    <string name="l10n_update_preparing" formatted="false">"正在安装前正常停止节点…"</string>
+    <string name="l10n_update_node_restarted" formatted="false">"未安装任何内容。节点正在重新启动。"</string>
+    <string name="l10n_update_error_file_gone" formatted="false">"已验证的下载文件已不在此手机上（应用缓存已被清除）。请重新下载。"</string>
+    <string name="l10n_update_error_node_stop" formatted="false">"节点未能按时停止，因此未安装任何内容。"</string>
+    <string name="l10n_update_inflight_dexicon_offers" formatted="false">"Dexicon：已发布市场报价或场外报价"</string>
+    <!-- Arguments: app -->
+    <string name="l10n_update_inflight_app">"%1$s：有正在进行的工作，节点停止期间会暂停"</string>
 </resources>

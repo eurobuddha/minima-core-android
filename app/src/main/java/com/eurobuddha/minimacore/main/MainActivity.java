@@ -118,8 +118,9 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
 
         MAIN_ACTIVITY = this;
 
-        //Start the Service..
-        startMinimaService();
+        //Start the Service.. unless an update stopped it and is with Android's installer (2.2.141): the update
+        //starts it again itself on any outcome but success.
+        if (!com.eurobuddha.minimacore.update.Updater.holdsNode()) startMinimaService();
 
         //AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
 
@@ -704,6 +705,21 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
         });
 
         builder.show();
+    }
+
+    /**
+     * 2.2.141 in-app update: stop the node cleanly before Android replaces the app - shutdownMinima's steps (alarm
+     * cancelled, unbound, service stopped: its onDestroy stops keets/ChatDrainer and runs `quit compact:true`) without its
+     * dialog, and without this Activity finishing when the service reports the shutdown. Main thread.
+     */
+    public void stopNodeForUpdate() {
+        MinimaService.cancelAlarm();
+        if (mMinimaService != null) {
+            if (mMinimaService.mServiceListener == this) mMinimaService.mServiceListener = null;
+            mMinimaService = null;
+            try { unbindService(this); } catch (Exception notBound) { /* already unbound */ }
+        }
+        stopService(new Intent(this, MinimaService.class));
     }
 
     /** Save & Restart from ParamsActivity - clean shutdown then start again. */
