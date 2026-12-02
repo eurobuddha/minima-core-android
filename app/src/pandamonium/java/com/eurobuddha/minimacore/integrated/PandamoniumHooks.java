@@ -593,6 +593,38 @@ public final class PandamoniumHooks {
         catch (RuntimeException unreadable) { return "Dexicon's trading records could not be read"; }
     }
 
+    /**
+     * 2.2.140: what an app update's restart would interrupt, one line each (empty = nothing found). Dexicon's open swaps,
+     * orders, pools and pool work (AtomiX + PandaPools, the same scan the wipe guard uses), Mail messages still posting,
+     * and NFT Wallet / Atelier mints. State that cannot be read is said, never taken as "nothing".
+     */
+    public static java.util.List<CharSequence> updateInFlight(android.content.Context ctx) {
+        java.util.List<CharSequence> lines = new java.util.ArrayList<>();
+        String dexicon = tradingInFlight(ctx);
+        if (dexicon != null) lines.add(Language.msg(l10n_update_inflight_dexicon, dexicon));
+        int mail = mailPosting(ctx);
+        if (mail != 0) lines.add(mail < 0 ? Language.msg(l10n_update_inflight_mail_unknown)
+                : Language.msg(l10n_update_inflight_mail, String.valueOf(mail)));
+        try { if (com.eurobuddha.nftwallet.MintDriver.hasWork(ctx)) lines.add(Language.msg(l10n_update_inflight_mint, "NFT Wallet")); }
+        catch (RuntimeException unreadable) { lines.add(Language.msg(l10n_update_inflight_mint, "NFT Wallet")); }
+        try { if (com.eurobuddha.statenft.MintService.hasWork(ctx)) lines.add(Language.msg(l10n_update_inflight_mint, "Atelier")); }
+        catch (RuntimeException unreadable) { lines.add(Language.msg(l10n_update_inflight_mint, "Atelier")); }
+        return lines;
+    }
+
+    /** Mail's outgoing rows still 'posting' (integrated/mail CommsDb, table messages), read-only; 0 when Mail was never
+     *  opened (no database is created here), -1 when it cannot be read. */
+    static int mailPosting(android.content.Context ctx) {
+        java.io.File db = ctx.getDatabasePath("minima_mail.db");
+        if (!db.isFile()) return 0;
+        try (android.database.sqlite.SQLiteDatabase d = android.database.sqlite.SQLiteDatabase.openDatabase(
+                     db.getPath(), null, android.database.sqlite.SQLiteDatabase.OPEN_READONLY);
+             android.database.Cursor c = d.rawQuery(
+                     "SELECT COUNT(*) FROM messages WHERE incoming=0 AND status='posting'", null)) {
+            return c.moveToFirst() ? c.getInt(0) : 0;
+        } catch (RuntimeException unreadable) { return -1; }
+    }
+
     /** 2.2.34: the Dexicon tab - trading on the embedded node's own wallet (replaces AtomiX, PandaPools and PandaDEX). */
     public static com.eurobuddha.minimacore.main.BaseView createTradingTab(
             com.eurobuddha.minimacore.main.MainActivity activity) {

@@ -91,6 +91,9 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
     //the graceful shutdown completes instead of finishing the activity
     boolean RESTART_ON_SHUTDOWN = false;
 
+    /** 2.2.140: the version / update pill in the toolbar and the in-app update dialogs (all three bears). */
+    com.eurobuddha.minimacore.update.UpdateUi mUpdateUi;
+
     TextView mFooterLeft;
     TextView mFooterRight;
     private boolean hostVisible;
@@ -130,6 +133,7 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
         // SKU brand line (e.g. "BlackBear") persists under the title, like Pandamonium's brand.
         if (!BuildConfig.PANDAMONIUM && !BuildConfig.SHELL_BRAND.isEmpty() && getSupportActionBar() != null)
             getSupportActionBar().setSubtitle(BuildConfig.SHELL_BRAND);
+        mUpdateUi = com.eurobuddha.minimacore.update.UpdateUi.attach(this, tb);
         KeyboardInsets.install(this, findViewById(R.id.main), tb,
                 findViewById(R.id.tabs), findViewById(R.id.main_footer));
 
@@ -393,6 +397,7 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
     @Override protected void onStart() {
         super.onStart();
         hostVisible = true;
+        if (mUpdateUi != null) mUpdateUi.onStart();
         if (mMainAdapter != null) mMainAdapter.setHostVisible(true, mMainPager.getCurrentItem());
         if (BuildConfig.PANDAMONIUM && mFooterLeft != null) setFooterText();
     }
@@ -410,6 +415,7 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
 
     @Override protected void onStop() {
         hostVisible = false;
+        if (mUpdateUi != null) mUpdateUi.onStop();
         if (mMainAdapter != null) mMainAdapter.setHostVisible(false, mMainPager.getCurrentItem());
         if (BuildConfig.PANDAMONIUM) footerRefresh.invalidate();
         super.onStop();
@@ -419,6 +425,7 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
     protected void onDestroy() {
         for (AlertDialog dialog : new java.util.ArrayList<>(languageDialogs)) dialog.dismiss();
         languageDialogs.clear();
+        if (mUpdateUi != null) mUpdateUi.onDestroy();
         if (mShutdownDialog != null) { mShutdownDialog.dismiss(); mShutdownDialog = null; }
         footerRefresh.close();
         displayHandler.removeCallbacksAndMessages(null);
@@ -465,6 +472,7 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
         menu.findItem(R.id.mainmenu_screenshots).setTitle(Language.text(this, l10n_menu_screenshots));
         menu.findItem(R.id.mainmenu_language).setTitle(Language.text(this, l10n_language_title));
         menu.findItem(R.id.mainmenu_battery).setTitle(Language.text(this, l10n_menu_battery));
+        menu.findItem(R.id.mainmenu_update).setTitle(Language.text(this, l10n_update_menu));
         //Reflect the persisted screenshot preference in the checkbox
         MenuItem ss = menu.findItem(R.id.mainmenu_screenshots);
         if(ss != null){
@@ -594,6 +602,10 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
 
             case R.id.mainmenu_battery :
                 showBatteryDialog();
+                return true;
+
+            case R.id.mainmenu_update :
+                if (mUpdateUi != null) mUpdateUi.checkNow();
                 return true;
 
             case R.id.mainmenu_screenshots :

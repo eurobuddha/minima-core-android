@@ -44491,5 +44491,305 @@
     "zh-Hans": "图片发送可能失败：{error}，已保留在发件箱中。",
     "ru": "Отправка изображения могла не удаться: {error} — сохранено в исходящих.",
     "uk": "Надсилання зображення могло не вдатися: {error} — збережено у вихідних."
+  },
+  "update.menu": {
+    "en": "Check for updates",
+    "zh-Hans": "检查更新",
+    "ru": "Проверить обновления",
+    "uk": "Перевірити оновлення"
+  },
+  "update.pill": {
+    "en": "Update to {version}",
+    "zh-Hans": "更新到 {version}",
+    "ru": "Обновить до {version}",
+    "uk": "Оновити до {version}"
+  },
+  "update.pillDownloading": {
+    "en": "Downloading {percent}%",
+    "zh-Hans": "正在下载 {percent}%",
+    "ru": "Загрузка {percent}%",
+    "uk": "Завантаження {percent}%"
+  },
+  "update.checking": {
+    "en": "Checking for updates…",
+    "zh-Hans": "正在检查更新…",
+    "ru": "Проверка обновлений…",
+    "uk": "Перевірка оновлень…"
+  },
+  "update.upToDate": {
+    "en": "You have the newest version, {version}.",
+    "zh-Hans": "您已是最新版本 {version}。",
+    "ru": "У вас самая новая версия, {version}.",
+    "uk": "У вас найновіша версія, {version}."
+  },
+  "update.checkFailed": {
+    "en": "Could not check for updates. Try again later.",
+    "zh-Hans": "无法检查更新。请稍后再试。",
+    "ru": "Не удалось проверить обновления. Попробуйте позже.",
+    "uk": "Не вдалося перевірити оновлення. Спробуйте пізніше."
+  },
+  "update.title": {
+    "en": "Update available",
+    "zh-Hans": "有可用更新",
+    "ru": "Доступно обновление",
+    "uk": "Доступне оновлення"
+  },
+  "update.offerBody": {
+    "en": "Version {version} is available. You have {current}.\n\nSize: {size}\nSHA-256:\n{sha256}\n\n{description}",
+    "zh-Hans": "版本 {version} 可用。您当前的版本是 {current}。\n\n大小：{size}\nSHA-256：\n{sha256}\n\n{description}",
+    "ru": "Доступна версия {version}. У вас {current}.\n\nРазмер: {size}\nSHA-256:\n{sha256}\n\n{description}",
+    "uk": "Доступна версія {version}. У вас {current}.\n\nРозмір: {size}\nSHA-256:\n{sha256}\n\n{description}"
+  },
+  "update.sizeChecking": {
+    "en": "checking…",
+    "zh-Hans": "正在查询…",
+    "ru": "уточняется…",
+    "uk": "уточнюється…"
+  },
+  "update.sizeUnknown": {
+    "en": "unknown",
+    "zh-Hans": "未知",
+    "ru": "неизвестен",
+    "uk": "невідомий"
+  },
+  "update.download": {
+    "en": "Download & install",
+    "zh-Hans": "下载并安装",
+    "ru": "Загрузить и установить",
+    "uk": "Завантажити й встановити"
+  },
+  "update.later": {
+    "en": "Later",
+    "zh-Hans": "稍后",
+    "ru": "Позже",
+    "uk": "Пізніше"
+  },
+  "update.permissionTitle": {
+    "en": "Allow this app to install its update",
+    "zh-Hans": "允许此应用安装其更新",
+    "ru": "Разрешите приложению установить обновление",
+    "uk": "Дозвольте застосунку встановити оновлення"
+  },
+  "update.permissionBody": {
+    "en": "Android asks you once to let this app install its own update. Turn on \"Allow from this source\", then come back: the download starts by itself.",
+    "zh-Hans": "Android 需要您授权一次，允许此应用安装它自己的更新。请打开“允许来自此来源的应用”，然后返回：下载会自动开始。",
+    "ru": "Android один раз просит разрешить этому приложению устанавливать собственное обновление. Включите «Разрешить установку из этого источника» и вернитесь: загрузка начнётся сама.",
+    "uk": "Android один раз просить дозволити цьому застосунку встановлювати власне оновлення. Увімкніть «Дозволити з цього джерела» й поверніться: завантаження почнеться саме."
+  },
+  "update.openSettings": {
+    "en": "Open settings",
+    "zh-Hans": "打开设置",
+    "ru": "Открыть настройки",
+    "uk": "Відкрити налаштування"
+  },
+  "update.downloadingTitle": {
+    "en": "Downloading update",
+    "zh-Hans": "正在下载更新",
+    "ru": "Загрузка обновления",
+    "uk": "Завантаження оновлення"
+  },
+  "update.downloadingBody": {
+    "en": "Nothing is installed until the file matches the store's SHA-256 and size.",
+    "zh-Hans": "在文件与商店的 SHA-256 和大小一致之前，不会安装任何内容。",
+    "ru": "Ничего не устанавливается, пока файл не совпадёт с SHA-256 и размером из магазина.",
+    "uk": "Нічого не встановлюється, доки файл не збігатиметься з SHA-256 і розміром із магазину."
+  },
+  "update.downloadCancelled": {
+    "en": "Download cancelled. Nothing was installed.",
+    "zh-Hans": "下载已取消。未安装任何内容。",
+    "ru": "Загрузка отменена. Ничего не установлено.",
+    "uk": "Завантаження скасовано. Нічого не встановлено."
+  },
+  "update.failedTitle": {
+    "en": "Update not installed",
+    "zh-Hans": "更新未安装",
+    "ru": "Обновление не установлено",
+    "uk": "Оновлення не встановлено"
+  },
+  "update.errorHash": {
+    "en": "The downloaded file does not match the store's SHA-256. It was deleted and nothing was installed.",
+    "zh-Hans": "下载的文件与商店的 SHA-256 不一致。文件已删除，未安装任何内容。",
+    "ru": "Загруженный файл не совпадает с SHA-256 из магазина. Он удалён, ничего не установлено.",
+    "uk": "Завантажений файл не збігається з SHA-256 із магазину. Його видалено, нічого не встановлено."
+  },
+  "update.errorSize": {
+    "en": "The downloaded file is not the size the store gives. It was deleted and nothing was installed.",
+    "zh-Hans": "下载的文件大小与商店给出的不一致。文件已删除，未安装任何内容。",
+    "ru": "Размер загруженного файла не совпадает с указанным в магазине. Он удалён, ничего не установлено.",
+    "uk": "Розмір завантаженого файлу не збігається з указаним у магазині. Його видалено, нічого не встановлено."
+  },
+  "update.errorDownload": {
+    "en": "The download failed ({reason}). Nothing was installed.",
+    "zh-Hans": "下载失败（{reason}）。未安装任何内容。",
+    "ru": "Загрузка не удалась ({reason}). Ничего не установлено.",
+    "uk": "Завантаження не вдалося ({reason}). Нічого не встановлено."
+  },
+  "update.errorNotApp": {
+    "en": "The downloaded file is not a readable app. It was deleted and nothing was installed.",
+    "zh-Hans": "下载的文件不是可读取的应用。文件已删除，未安装任何内容。",
+    "ru": "Загруженный файл не является читаемым приложением. Он удалён, ничего не установлено.",
+    "uk": "Завантажений файл не є придатним до читання застосунком. Його видалено, нічого не встановлено."
+  },
+  "update.errorPackage": {
+    "en": "The downloaded file is {package}, not this app. It was deleted and nothing was installed.",
+    "zh-Hans": "下载的文件是 {package}，不是此应用。文件已删除，未安装任何内容。",
+    "ru": "Загруженный файл — это {package}, а не это приложение. Он удалён, ничего не установлено.",
+    "uk": "Завантажений файл — це {package}, а не цей застосунок. Його видалено, нічого не встановлено."
+  },
+  "update.errorVersion": {
+    "en": "The downloaded file is version code {found}, but the store offered {expected}. It was deleted and nothing was installed.",
+    "zh-Hans": "下载的文件版本代码为 {found}，但商店提供的是 {expected}。文件已删除，未安装任何内容。",
+    "ru": "У загруженного файла код версии {found}, а магазин предлагал {expected}. Он удалён, ничего не установлено.",
+    "uk": "Завантажений файл має код версії {found}, а магазин пропонував {expected}. Його видалено, нічого не встановлено."
+  },
+  "update.errorSigner": {
+    "en": "The downloaded file is not signed with the Minima Family key (certificate {cert}). It was deleted and nothing was installed.",
+    "zh-Hans": "下载的文件不是用 Minima Family 密钥签名的（证书 {cert}）。文件已删除，未安装任何内容。",
+    "ru": "Загруженный файл не подписан ключом Minima Family (сертификат {cert}). Он удалён, ничего не установлено.",
+    "uk": "Завантажений файл не підписано ключем Minima Family (сертифікат {cert}). Його видалено, нічого не встановлено."
+  },
+  "update.restartTitle": {
+    "en": "Install and restart the node?",
+    "zh-Hans": "安装并重启节点？",
+    "ru": "Установить и перезапустить узел?",
+    "uk": "Встановити й перезапустити вузол?"
+  },
+  "update.restartBody": {
+    "en": "Version {version} is downloaded and verified.\n\nInstalling stops this node while Android replaces the app: no blocks, no transactions and no companion apps until it is back. The node starts again by itself once the install has finished.\n\nAndroid will ask you to confirm the install.",
+    "zh-Hans": "版本 {version} 已下载并通过验证。\n\n安装期间，Android 替换应用时此节点会停止：在节点恢复之前，没有区块、没有交易，配套应用也无法使用。安装完成后节点会自动重新启动。\n\nAndroid 会请您确认安装。",
+    "ru": "Версия {version} загружена и проверена.\n\nПри установке этот узел останавливается, пока Android заменяет приложение: до его возвращения нет ни блоков, ни транзакций, ни связанных приложений. После установки узел запустится сам.\n\nAndroid попросит подтвердить установку.",
+    "uk": "Версію {version} завантажено й перевірено.\n\nПід час встановлення цей вузол зупиняється, поки Android замінює застосунок: доки він не повернеться, немає ні блоків, ні транзакцій, ні супутніх застосунків. Після встановлення вузол запуститься сам.\n\nAndroid попросить підтвердити встановлення."
+  },
+  "update.inflightReading": {
+    "en": "Checking what is still in progress…",
+    "zh-Hans": "正在检查仍在进行中的操作…",
+    "ru": "Проверяем, что ещё выполняется…",
+    "uk": "Перевіряємо, що ще виконується…"
+  },
+  "update.inflightHeader": {
+    "en": "Still in progress:",
+    "zh-Hans": "仍在进行中：",
+    "ru": "Ещё выполняется:",
+    "uk": "Ще виконується:"
+  },
+  "update.inflightAdvice": {
+    "en": "They pick up again when the node is back. A swap's timelock keeps running while the node is stopped, so finish anything close to its deadline first.",
+    "zh-Hans": "节点恢复后它们会继续进行。节点停止期间，兑换的时间锁仍在计时，因此请先完成临近截止时间的操作。",
+    "ru": "Они продолжатся, когда узел вернётся. Таймлок обмена идёт и при остановленном узле, поэтому сначала завершите всё, что близко к сроку.",
+    "uk": "Вони продовжаться, коли вузол повернеться. Таймлок обміну триває й при зупиненому вузлі, тож спершу завершіть усе, що близько до терміну."
+  },
+  "update.inflightMempool": {
+    "en": "Transactions waiting to be mined: {number}",
+    "zh-Hans": "等待打包的交易：{number}",
+    "ru": "Транзакции, ожидающие майнинга: {number}",
+    "uk": "Транзакції, що очікують майнінгу: {number}"
+  },
+  "update.inflightNodeUnknown": {
+    "en": "The node's status could not be read.",
+    "zh-Hans": "无法读取节点状态。",
+    "ru": "Не удалось прочитать состояние узла.",
+    "uk": "Не вдалося прочитати стан вузла."
+  },
+  "update.inflightAppsUnknown": {
+    "en": "The built-in apps' state could not be read.",
+    "zh-Hans": "无法读取内置应用的状态。",
+    "ru": "Не удалось прочитать состояние встроенных приложений.",
+    "uk": "Не вдалося прочитати стан вбудованих застосунків."
+  },
+  "update.inflightDexicon": {
+    "en": "Dexicon: {items}",
+    "zh-Hans": "Dexicon：{items}",
+    "ru": "Dexicon: {items}",
+    "uk": "Dexicon: {items}"
+  },
+  "update.inflightMail": {
+    "en": "Mail messages still sending: {number}",
+    "zh-Hans": "仍在发送的邮件：{number}",
+    "ru": "Письма, которые ещё отправляются: {number}",
+    "uk": "Листи, що ще надсилаються: {number}"
+  },
+  "update.inflightMailUnknown": {
+    "en": "Mail's outbox could not be read.",
+    "zh-Hans": "无法读取邮件发件箱。",
+    "ru": "Не удалось прочитать исходящие Mail.",
+    "uk": "Не вдалося прочитати вихідні Mail."
+  },
+  "update.inflightMint": {
+    "en": "{app} is minting",
+    "zh-Hans": "{app} 正在铸造",
+    "ru": "{app} выполняет минтинг",
+    "uk": "{app} виконує мінтинг"
+  },
+  "update.installNow": {
+    "en": "Install and restart",
+    "zh-Hans": "安装并重启",
+    "ru": "Установить и перезапустить",
+    "uk": "Встановити й перезапустити"
+  },
+  "update.notNow": {
+    "en": "Not now",
+    "zh-Hans": "暂不",
+    "ru": "Не сейчас",
+    "uk": "Не зараз"
+  },
+  "update.installCancelled": {
+    "en": "Install cancelled.",
+    "zh-Hans": "安装已取消。",
+    "ru": "Установка отменена.",
+    "uk": "Встановлення скасовано."
+  },
+  "update.installBlocked": {
+    "en": "Blocked by the device: Play Protect or another policy refused it.",
+    "zh-Hans": "被设备阻止：Play 保护机制或其他策略拒绝了安装。",
+    "ru": "Заблокировано устройством: Play Защита или другая политика отклонила установку.",
+    "uk": "Заблоковано пристроєм: Play Захист або інша політика відхилила встановлення."
+  },
+  "update.installConflict": {
+    "en": "Conflicts with the installed copy (a different signing key). Nothing was changed.",
+    "zh-Hans": "与已安装的版本冲突（签名密钥不同）。未做任何更改。",
+    "ru": "Конфликт с установленной копией (другой ключ подписи). Ничего не изменено.",
+    "uk": "Конфлікт зі встановленою копією (інший ключ підпису). Нічого не змінено."
+  },
+  "update.installIncompatible": {
+    "en": "Not compatible with this device.",
+    "zh-Hans": "与此设备不兼容。",
+    "ru": "Несовместимо с этим устройством.",
+    "uk": "Несумісно з цим пристроєм."
+  },
+  "update.installInvalid": {
+    "en": "Android could not read the downloaded file as an app. Try the update again.",
+    "zh-Hans": "Android 无法将下载的文件识别为应用。请重新尝试更新。",
+    "ru": "Android не смог прочитать загруженный файл как приложение. Повторите обновление.",
+    "uk": "Android не зміг прочитати завантажений файл як застосунок. Повторіть оновлення."
+  },
+  "update.installStorage": {
+    "en": "Not enough storage to install.",
+    "zh-Hans": "存储空间不足，无法安装。",
+    "ru": "Недостаточно места для установки.",
+    "uk": "Недостатньо місця для встановлення."
+  },
+  "update.installFailed": {
+    "en": "Install failed.",
+    "zh-Hans": "安装失败。",
+    "ru": "Установка не удалась.",
+    "uk": "Встановлення не вдалося."
+  },
+  "update.installFailedBecause": {
+    "en": "Install failed: {reason}",
+    "zh-Hans": "安装失败：{reason}",
+    "ru": "Установка не удалась: {reason}",
+    "uk": "Встановлення не вдалося: {reason}"
+  },
+  "update.installNoConfirm": {
+    "en": "Android's install confirmation could not be opened.",
+    "zh-Hans": "无法打开 Android 的安装确认。",
+    "ru": "Не удалось открыть подтверждение установки Android.",
+    "uk": "Не вдалося відкрити підтвердження встановлення Android."
+  },
+  "update.installTimeout": {
+    "en": "The installer did not respond. This is usually Play Protect holding the install: try again, or turn off Play Protect scanning for sideloaded apps and try again.",
+    "zh-Hans": "安装程序没有响应。这通常是 Play 保护机制拦住了安装：请重试，或关闭 Play 保护机制对旁加载应用的扫描后再试。",
+    "ru": "Установщик не ответил. Обычно это Play Защита задерживает установку: повторите или отключите проверку Play Защитой сторонних приложений и повторите.",
+    "uk": "Інсталятор не відповів. Зазвичай це Play Захист затримує встановлення: повторіть або вимкніть перевірку Play Захистом сторонніх застосунків і повторіть."
   }
 }

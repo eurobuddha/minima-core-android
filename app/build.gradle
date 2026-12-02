@@ -406,8 +406,14 @@ android {
         // Dexicon tab names the Minima dollar token MxUSD on its price lines ("Market ≈ … MxUSD/MINIMA (MEXC)", "Fetching
         // MINIMA/MxUSD market price…", "Price: … MxUSD/MINIMA (…)", "Opens at … MxUSD/MINIMA") and a stored pool name of
         // "USDT" shows as MxUSD. The same texts are MxUSD in the Dexicon dictionaries and the catalog, in four languages.
-        versionCode 409
-        versionName "2.2.139"
+        // 2.2.140: in-app update, all three bears. A version pill in the main toolbar ("v<versionName>", or "Update to
+        // <version>" when the store catalogue has a newer build of THIS package from this repo's releases); the offer shows
+        // version, description, size and the full sha256; download only on a tap, https to known hosts on every hop,
+        // sha256 + size + archive (package, versionCode, Minima Family key) verified, then a confirm that the node
+        // restarts - naming what is in flight - before Android's own install prompt (PackageInstaller session vendored
+        // from PandaApps). "Check for updates" in the overflow menu. The node restarts itself after the update.
+        versionCode 410
+        versionName "2.2.140"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // PANDA_SHELL: Pandamonium-style tabs (Wallet/History/Apps/Chat/Node) + the embedded

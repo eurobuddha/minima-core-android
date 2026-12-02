@@ -38,6 +38,10 @@
 <!--    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING"/>-->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
 
+    <!-- 2.2.140: the bear installs its OWN update (update/Installer, a PackageInstaller session it owns). Android still
+         asks the user to allow "install unknown apps" for this app, and confirms every install itself. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission" />
 
@@ -143,8 +147,14 @@
         <receiver android:name=".service.BootReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <!-- 2.2.140: an update ends the process; the node starts again once the new version is in place. -->
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
             </intent-filter>
         </receiver>
+
+        <!-- 2.2.140: where the update's PackageInstaller session reports its outcome. Not exported: only our own
+             PendingIntent reaches it, so no other app can spoof an install result. -->
+        <receiver android:name=".update.InstallReceiver" android:exported="false"/>
 
         <!-- Only our immutable explicit PendingIntents trigger hourly health checks/resync restarts. -->
         <receiver android:name=".service.Alarm" android:exported="false"/>

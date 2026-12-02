@@ -13,7 +13,10 @@ public class BootReceiver extends BroadcastReceiver {
     public void onReceive(Context zContext, Intent intent) {
         logger.log("MINIMA RECEIVER "+intent.getAction());
 
-        if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) {
+        //2.2.140: MY_PACKAGE_REPLACED too - an update (in-app or from PandaApps) ends the process, and the node
+        //must come back without the user reopening the app. Same guard: only a node that has a wallet.
+        if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())
+                || Intent.ACTION_MY_PACKAGE_REPLACED.equals(intent.getAction())) {
 
             //Have we already setup..
             SharedPreferences prefs = zContext.getSharedPreferences("main_prefs", Context.MODE_PRIVATE);

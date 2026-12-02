@@ -8880,4 +8880,68 @@
     <string name="l10n_mail_send_error_uncertain">"Send may have failed: %1$s — kept in Outbox."</string>
     <!-- Arguments: error -->
     <string name="l10n_mail_image_error_uncertain">"Image send may have failed: %1$s — kept in Outbox."</string>
+    <string name="l10n_update_menu" formatted="false">"Check for updates"</string>
+    <!-- Arguments: version -->
+    <string name="l10n_update_pill">"Update to %1$s"</string>
+    <!-- Arguments: percent -->
+    <string name="l10n_update_pill_downloading">"Downloading %1$s%%"</string>
+    <string name="l10n_update_checking" formatted="false">"Checking for updates…"</string>
+    <!-- Arguments: version -->
+    <string name="l10n_update_up_to_date">"You have the newest version, %1$s."</string>
+    <string name="l10n_update_check_failed" formatted="false">"Could not check for updates. Try again later."</string>
+    <string name="l10n_update_title" formatted="false">"Update available"</string>
+    <!-- Arguments: version, current, size, sha256, description -->
+    <string name="l10n_update_offer_body">"Version %1$s is available. You have %2$s.\n\nSize: %3$s\nSHA-256:\n%4$s\n\n%5$s"</string>
+    <string name="l10n_update_size_checking" formatted="false">"checking…"</string>
+    <string name="l10n_update_size_unknown" formatted="false">"unknown"</string>
+    <string name="l10n_update_download" formatted="false">"Download &amp; install"</string>
+    <string name="l10n_update_later" formatted="false">"Later"</string>
+    <string name="l10n_update_permission_title" formatted="false">"Allow this app to install its update"</string>
+    <string name="l10n_update_permission_body" formatted="false">"Android asks you once to let this app install its own update. Turn on \"Allow from this source\", then come back: the download starts by itself."</string>
+    <string name="l10n_update_open_settings" formatted="false">"Open settings"</string>
+    <string name="l10n_update_downloading_title" formatted="false">"Downloading update"</string>
+    <string name="l10n_update_downloading_body" formatted="false">"Nothing is installed until the file matches the store\'s SHA-256 and size."</string>
+    <string name="l10n_update_download_cancelled" formatted="false">"Download cancelled. Nothing was installed."</string>
+    <string name="l10n_update_failed_title" formatted="false">"Update not installed"</string>
+    <string name="l10n_update_error_hash" formatted="false">"The downloaded file does not match the store\'s SHA-256. It was deleted and nothing was installed."</string>
+    <string name="l10n_update_error_size" formatted="false">"The downloaded file is not the size the store gives. It was deleted and nothing was installed."</string>
+    <!-- Arguments: reason -->
+    <string name="l10n_update_error_download">"The download failed (%1$s). Nothing was installed."</string>
+    <string name="l10n_update_error_not_app" formatted="false">"The downloaded file is not a readable app. It was deleted and nothing was installed."</string>
+    <!-- Arguments: package -->
+    <string name="l10n_update_error_package">"The downloaded file is %1$s, not this app. It was deleted and nothing was installed."</string>
+    <!-- Arguments: found, expected -->
+    <string name="l10n_update_error_version">"The downloaded file is version code %1$s, but the store offered %2$s. It was deleted and nothing was installed."</string>
+    <!-- Arguments: cert -->
+    <string name="l10n_update_error_signer">"The downloaded file is not signed with the Minima Family key (certificate %1$s). It was deleted and nothing was installed."</string>
+    <string name="l10n_update_restart_title" formatted="false">"Install and restart the node?"</string>
+    <!-- Arguments: version -->
+    <string name="l10n_update_restart_body">"Version %1$s is downloaded and verified.\n\nInstalling stops this node while Android replaces the app: no blocks, no transactions and no companion apps until it is back. The node starts again by itself once the install has finished.\n\nAndroid will ask you to confirm the install."</string>
+    <string name="l10n_update_inflight_reading" formatted="false">"Checking what is still in progress…"</string>
+    <string name="l10n_update_inflight_header" formatted="false">"Still in progress:"</string>
+    <string name="l10n_update_inflight_advice" formatted="false">"They pick up again when the node is back. A swap\'s timelock keeps running while the node is stopped, so finish anything close to its deadline first."</string>
+    <!-- Arguments: number -->
+    <string name="l10n_update_inflight_mempool">"Transactions waiting to be mined: %1$s"</string>
+    <string name="l10n_update_inflight_node_unknown" formatted="false">"The node\'s status could not be read."</string>
+    <string name="l10n_update_inflight_apps_unknown" formatted="false">"The built-in apps\' state could not be read."</string>
+    <!-- Arguments: items -->
+    <string name="l10n_update_inflight_dexicon">"Dexicon: %1$s"</string>
+    <!-- Arguments: number -->
+    <string name="l10n_update_inflight_mail">"Mail messages still sending: %1$s"</string>
+    <string name="l10n_update_inflight_mail_unknown" formatted="false">"Mail\'s outbox could not be read."</string>
+    <!-- Arguments: app -->
+    <string name="l10n_update_inflight_mint">"%1$s is minting"</string>
+    <string name="l10n_update_install_now" formatted="false">"Install and restart"</string>
+    <string name="l10n_update_not_now" formatted="false">"Not now"</string>
+    <string name="l10n_update_install_cancelled" formatted="false">"Install cancelled."</string>
+    <string name="l10n_update_install_blocked" formatted="false">"Blocked by the device: Play Protect or another policy refused it."</string>
+    <string name="l10n_update_install_conflict" formatted="false">"Conflicts with the installed copy (a different signing key). Nothing was changed."</string>
+    <string name="l10n_update_install_incompatible" formatted="false">"Not compatible with this device."</string>
+    <string name="l10n_update_install_invalid" formatted="false">"Android could not read the downloaded file as an app. Try the update again."</string>
+    <string name="l10n_update_install_storage" formatted="false">"Not enough storage to install."</string>
+    <string name="l10n_update_install_failed" formatted="false">"Install failed."</string>
+    <!-- Arguments: reason -->
+    <string name="l10n_update_install_failed_because">"Install failed: %1$s"</string>
+    <string name="l10n_update_install_no_confirm" formatted="false">"Android\'s install confirmation could not be opened."</string>
+    <string name="l10n_update_install_timeout" formatted="false">"The installer did not respond. This is usually Play Protect holding the install: try again, or turn off Play Protect scanning for sideloaded apps and try again."</string>
 </resources>
