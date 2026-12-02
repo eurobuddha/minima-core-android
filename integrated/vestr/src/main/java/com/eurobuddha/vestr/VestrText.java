@@ -14,9 +14,9 @@ final class VestrText {
     }
     // Same source checks as Util.tokenName: preserve literal metadata, translate only its absent-name fallback.
     static CharSequence token(Object token, String id) {
-        if ("0x7D39745FBD29049BE29850B55A18BF550E4D442F930F86266E34193D89042A90".equalsIgnoreCase(id)) return "MxUSD";   // Pandamonium 2.2.142: the Minima dollar token by id, never its on-chain "USDT"
+        if ("0x7D39745FBD29049BE29850B55A18BF550E4D442F930F86266E34193D89042A90".equalsIgnoreCase(id)) return "MxUSD";   // Pandamonium 2.2.144: the Minima dollar token by id, never its on-chain "USDT"
         CharSequence t = tokenOnChain(token, id);
-        return t instanceof String && ((String) t).trim().matches("(?i)(mx)?usdt?") && id != null ? id : t;
+        return t instanceof String && Util.pmLooksLikeDollar((String) t) && id != null ? id : t;
     }
     private static CharSequence tokenOnChain(Object token, String id) {
         if(Util.isMinima(id))return "Minima";

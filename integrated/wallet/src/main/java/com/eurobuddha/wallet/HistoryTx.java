@@ -54,9 +54,9 @@ class HistoryTx {
 
     String tokenName(String zTokenId) {
         if (Util.isMinima(zTokenId)) return "Minima";
-        if ("0x7D39745FBD29049BE29850B55A18BF550E4D442F930F86266E34193D89042A90".equalsIgnoreCase(zTokenId)) return "MxUSD";   // Pandamonium 2.2.142: the Minima dollar token by id, never its on-chain "USDT"
+        if ("0x7D39745FBD29049BE29850B55A18BF550E4D442F930F86266E34193D89042A90".equalsIgnoreCase(zTokenId)) return "MxUSD";   // Pandamonium 2.2.144: the Minima dollar token by id, never its on-chain "USDT"
         String name = tokenNames.get(zTokenId);
-        return (name == null || name.isEmpty()) ? zTokenId : (name != null && name.trim().matches("(?i)(mx)?usdt?") && zTokenId != null ? zTokenId : name);
+        return (name == null || name.isEmpty()) ? zTokenId : (Util.pmLooksLikeDollar(name) && zTokenId != null ? zTokenId : name);
     }
 
     /** Parse one history txpow; returns a row with {@link #touchesOurs} false if none of our

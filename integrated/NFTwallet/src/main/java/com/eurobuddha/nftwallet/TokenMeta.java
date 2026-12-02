@@ -27,10 +27,10 @@ public class TokenMeta {
 
     public static TokenMeta parse(Object token, String tokenid) {
         TokenMeta m = parseOnChain(token, tokenid);
-        if (MXUSD_TOKENID.equalsIgnoreCase(tokenid)) { m.name = "MxUSD"; m.ticker = "MxUSD"; m.nameProvided = true; }   // Pandamonium 2.2.142: the Minima dollar token by id, never its on-chain "USDT"
+        if (MXUSD_TOKENID.equalsIgnoreCase(tokenid)) { m.name = "MxUSD"; m.ticker = "MxUSD"; m.nameProvided = true; }   // Pandamonium 2.2.144: the Minima dollar token by id, never its on-chain "USDT"
         else {   // another token that calls itself the dollar token: its whole id, never a look-alike name or ticker
-            m.name = (m.name != null && m.name.trim().matches("(?i)(mx)?usdt?") && tokenid != null ? tokenid : m.name);
-            if (m.ticker != null && m.ticker.trim().matches("(?i)(mx)?usdt?")) m.ticker = "";
+            m.name = (Util.pmLooksLikeDollar(m.name) && tokenid != null ? tokenid : m.name);
+            if (Util.pmLooksLikeDollar(m.ticker)) m.ticker = "";
         }
         return m;
     }

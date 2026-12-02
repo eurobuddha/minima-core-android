@@ -133,7 +133,7 @@ public class HistoryDb extends SQLiteOpenHelper {
                 r.recipient  = c.getString(4);
                 r.amount     = c.getString(5);
                 r.tokenid    = c.getString(6);
-                r.tokenName  = "0x7D39745FBD29049BE29850B55A18BF550E4D442F930F86266E34193D89042A90".equalsIgnoreCase(r.tokenid) ? "MxUSD" : (c.getString(7) != null && c.getString(7).trim().matches("(?i)(mx)?usdt?") && r.tokenid != null ? r.tokenid : c.getString(7));   // Pandamonium 2.2.142: the Minima dollar token by id, never its on-chain "USDT"
+                r.tokenName  = "0x7D39745FBD29049BE29850B55A18BF550E4D442F930F86266E34193D89042A90".equalsIgnoreCase(r.tokenid) ? "MxUSD" : (Util.pmLooksLikeDollar(c.getString(7)) && r.tokenid != null ? r.tokenid : c.getString(7));   // Pandamonium 2.2.144: the Minima dollar token by id, never its on-chain "USDT"
                 r.ts         = c.getLong(8);
                 r.note       = c.getString(9);
                 r.inputs     = c.getString(10);
@@ -173,7 +173,7 @@ public class HistoryDb extends SQLiteOpenHelper {
                 NodeTx n = new NodeTx();
                 n.txpowid = c.getString(0); n.block = c.getLong(1); n.timemilli = c.getLong(2);
                 n.direction = c.getString(3); n.incoming = c.getInt(4) == 1;
-                n.tokenid = c.getString(5); n.tokenName = "0x7D39745FBD29049BE29850B55A18BF550E4D442F930F86266E34193D89042A90".equalsIgnoreCase(n.tokenid) ? "MxUSD" : (c.getString(6) != null && c.getString(6).trim().matches("(?i)(mx)?usdt?") && n.tokenid != null ? n.tokenid : c.getString(6)); n.amount = c.getString(7);
+                n.tokenid = c.getString(5); n.tokenName = "0x7D39745FBD29049BE29850B55A18BF550E4D442F930F86266E34193D89042A90".equalsIgnoreCase(n.tokenid) ? "MxUSD" : (Util.pmLooksLikeDollar(c.getString(6)) && n.tokenid != null ? n.tokenid : c.getString(6)); n.amount = c.getString(7);
                 n.deltas = c.getString(8); n.counterparty = c.getString(9);
                 n.inputs = c.getString(10); n.outputs = c.getString(11);
                 out.add(n);

@@ -428,8 +428,11 @@ android {
         // "unverified"); a token that is NOT the dollar token but calls itself USD/USDT/MxUSD shows its whole id on every
         // host and bundled-app screen (Dexicon's Pool.notTheDollar); alarms never start the node while an update in this
         // process holds it stopped.
-        versionCode 413
-        versionName "2.2.143"
+        // 2.2.144: the look-alike dollar check is the final review's LooksLikeDollar, verbatim (NFKC, then NFD with marks,
+        // format characters, separators and blank-rendering letters stripped, 57 look-alike letters folded to Latin) in the
+        // host wallet, every bundled app (adapt-pandamonium-mxusd-names.py) and Dexicon 0.3.87.
+        versionCode 414
+        versionName "2.2.144"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // PANDA_SHELL: Pandamonium-style tabs (Wallet/History/Apps/Chat/Node) + the embedded
