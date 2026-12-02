@@ -424,8 +424,12 @@ android {
         // and History, minimaWallet, UTXO Wallet, Vestr, NFT Wallet and Explorer in Pandamonium
         // (scripts/adapt-pandamonium-mxusd-names.py) show MxUSD for 0x7D39745FBD29049BE29850B55A18BF550E4D442F930F86266E34193D89042A90
         // instead of the node's on-chain "USDT".
-        versionCode 412
-        versionName "2.2.142"
+        // 2.2.143: Dexicon 0.3.85 (a stored market-feed "USDT" is named by the pool's real token; an unseen pool says
+        // "unverified"); a token that is NOT the dollar token but calls itself USD/USDT/MxUSD shows its whole id on every
+        // host and bundled-app screen (Dexicon's Pool.notTheDollar); alarms never start the node while an update in this
+        // process holds it stopped.
+        versionCode 413
+        versionName "2.2.143"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // PANDA_SHELL: Pandamonium-style tabs (Wallet/History/Apps/Chat/Node) + the embedded

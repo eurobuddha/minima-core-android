@@ -37,7 +37,18 @@ public class TokenMeta {
     public static TokenMeta parse(Object token, String tokenid) {
         TokenMeta m = parseOnChain(token, tokenid);
         if (MXUSD_TOKENID.equalsIgnoreCase(tokenid)) { m.name = "MxUSD"; m.ticker = "MxUSD"; m.nameProvided = true; }
+        else if (tokenid != null) {
+            // 2.2.143 (Dexicon's Pool.notTheDollar): ANY OTHER token whose name reads as the dollar token (USD, USDT, MxUSD,
+            // mxUSDT, any case) is shown by its whole token id, and such a ticker is dropped, so a look-alike never shows
+            // a bare "MxUSD" or "USDT".
+            if (looksLikeTheDollar(m.name)) m.name = tokenid;
+            if (looksLikeTheDollar(m.ticker)) m.ticker = "";
+        }
         return m;
+    }
+
+    static boolean looksLikeTheDollar(String name) {
+        return name != null && name.trim().matches("(?i)(mx)?usdt?");
     }
 
     private static TokenMeta parseOnChain(Object token, String tokenid) {

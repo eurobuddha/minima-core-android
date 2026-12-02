@@ -38,8 +38,8 @@
   },
   "dexicon": {
     "source": "../dexicon",
-    "revision": "50c8c92966c41c9c495614c682c1b86090ac167d",
-    "version": "0.3.84",
+    "revision": "c3a24031714804c6531222dbf7872b79e12a7ed1",
+    "version": "0.3.85",
     "namespace": "com.eurobuddha.dexicon",
     "files": {
       "src/main/AndroidManifest.xml": "6792f7c6b9f985f3e48558c211d751c81b8db9e12ba9e3847a93e8625d00d424",
@@ -147,7 +147,7 @@
       "src/main/java/com/eurobuddha/pandapools/OwnPoolStore.java": "bb84ef91bdfaac421d8252204924b07582876ea4cd4a2c2e454b4f282374cf9e",
       "src/main/java/com/eurobuddha/pandapools/PoolBackupBundle.java": "97fc0cdfb3f2b237a83f395656d9ac86060850960ce432588c2d306cded4d234",
       "src/main/java/com/eurobuddha/pandapools/FundingCoins.java": "31d88d212ee0bda8c16f5e7098dec7e724dca0f3898e922ec9f8aecdc57901d0",
-      "src/main/java/com/eurobuddha/pandapools/ActivityView.java": "5072bea6846d3ed1e536daa008c9c0f5886c28a5fd1232f51e5038ac28ef1506",
+      "src/main/java/com/eurobuddha/pandapools/ActivityView.java": "7b61228b7ad0180514133995cce8c20cd7647d4edfaf32363289b7486e0d1fc5",
       "src/main/java/com/eurobuddha/pandapools/PoolKeepAliveService.java": "84f0ac0d4a573a1fa0b080195ab4cf9c3aec2bd38652314bb56f8e9f61bb8ca5",
       "src/main/java/com/eurobuddha/pandapools/HistorySync.java": "116326c9f65a14148f792b15f92f3183c1cacb3c1b469fa6008c11de17d144ef",
       "src/main/java/com/eurobuddha/pandapools/ReAnnouncer.java": "d3897475ba3c7a4d945839d57516822b4653087d7f9fb059efe0a6ae6d934490",
@@ -421,7 +421,7 @@
       "src/test/java/com/eurobuddha/pandapools/DexiconPoolsKeepAliveTest.java": "f08fecb3ec393c70c81f1860a150803dd18eb3e1ae4ea08837ee65f931f8cc98",
       "src/test/java/com/eurobuddha/pandapools/ExitAuthorityTest.java": "168881b83cac472a958ff361881434d896aa1a9096d54ef2e9493b4c2b23f03b",
       "src/test/java/com/eurobuddha/pandapools/OwnerKeyReasonTest.java": "2f57fbfbbbf204c7397a4bece154d316dd7b5b38de67280d79563376589db2ad",
-      "src/test/java/com/eurobuddha/pandapools/MxUsdLabelTest.java": "5c287f9d3453e788638a2ca1d8708bfdd8e8a7a7456fbb950aa6123e3c1da2ff",
+      "src/test/java/com/eurobuddha/pandapools/MxUsdLabelTest.java": "098bad12ef6add2b06eafe325394c15c30a3781f3a61ae795be527377fa696c7",
       "src/test/java/com/eurobuddha/pandapools/CmdTest.java": "2430312d43a01332ace82494ae2068b22142d65b6baeaafde31d2c97f6346a5d",
       "src/test/java/com/eurobuddha/pandapools/BackupCheckTest.java": "4dae720766f8bcaf49218ae10f855d93a71b496cc6ab4aac0d43d4a902a76d0c",
       "src/test/java/com/eurobuddha/pandapools/OwnPoolRecordTest.java": "b8ad5533ebf401c93e72f76bc52e40d1a711fdecd870afba8ef10329f96392e6",

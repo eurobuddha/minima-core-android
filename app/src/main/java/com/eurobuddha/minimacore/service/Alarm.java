@@ -18,8 +18,12 @@ public class Alarm extends BroadcastReceiver
 
         //2.2.142: the hourly and the one-shot alarm start the node only under the one test every unattended start uses
         //(boot, update, an update that did not install): a wallet exists and no resync/restore was interrupted.
+        //2.2.143: and never while an in-app update in THIS process holds the node stopped - its own timer owns the restart.
+        //After a process death holdsNode() is false, so the update's one-shot safety alarm still starts the node.
         if (!BootReceiver.nodeMayStart(context.getSharedPreferences("main_prefs", Context.MODE_PRIVATE))) {
             MinimaLogger.log("MINIMA ALARM : node not started (no wallet, or a resync/restore is pending)");
+        } else if (com.eurobuddha.minimacore.update.Updater.holdsNode()) {
+            MinimaLogger.log("MINIMA ALARM : node not started (an update is being installed)");
         } else try{
             Intent serviceintent = new Intent(context, MinimaService.class);
             context.startForegroundService(serviceintent);

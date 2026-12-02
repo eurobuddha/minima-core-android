@@ -328,6 +328,7 @@ public final class Updater {
             if (restart != null && failure != null) error = restart ? withRestart(failure) : failure;
         }
         if (restart == null) {
+            if (holdsNode()) return;   // this process holds the node for a CURRENT install: that install owns the restart
             // Not a session this process knows: the process that stopped the node for it died while Android's prompt
             // was open (its timer and state went with it). A decline or failure still means the node must run again.
             if (failure != null) { logger.log("Update install ended in a later process: " + failure); restartNode(c); }

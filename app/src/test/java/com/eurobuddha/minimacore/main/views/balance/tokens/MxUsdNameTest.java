@@ -41,8 +41,27 @@ public class MxUsdNameTest {
         assertEquals("MxUSD", com.eurobuddha.minimacore.utils.TokenUtils.getTokenDisplayName(row).toString());
     }
 
-    @Test public void anotherTokenCalledUsdtKeepsItsName() {
-        assertEquals("USDT", TokenMeta.parse(onChainUsdt(), OTHER).name);
+    /** 2.2.143: a look-alike is shown by its whole id, never as a bare dollar name (Dexicon's Pool.notTheDollar). */
+    @Test public void anotherTokenCallingItselfTheDollarShowsItsWholeId() {
+        TokenMeta m = TokenMeta.parse(onChainUsdt(), OTHER);
+        assertEquals(OTHER, m.name);
+        assertEquals("", m.ticker);
+        for (String lookAlike : new String[]{"MxUSD", "mxusdt", "USD", " usdt "})
+            assertEquals(lookAlike, OTHER, TokenMeta.parse(lookAlike, OTHER).name);
+        JSONObject row = new JSONObject();
+        row.put("tokenid", OTHER); row.put("token", "MxUSD");
+        assertEquals(OTHER, com.eurobuddha.minimacore.utils.TokenUtils.getTokenName(row));
+    }
+
+    @Test public void otherNamesAreUntouched() {
+        JSONObject name = new JSONObject();
+        name.put("name", "Tether Gold"); name.put("ticker", "USDT");
+        JSONObject token = new JSONObject();
+        token.put("name", name);
+        TokenMeta m = TokenMeta.parse(token, OTHER);
+        assertEquals("Tether Gold", m.name);
+        assertEquals("a dollar-looking ticker is dropped, the honest name stays", "", m.ticker);
+        assertEquals("USDT Bridge", TokenMeta.parse("USDT Bridge", OTHER).name);
         assertEquals("Minima", TokenMeta.parse(null, "0x00").name);
     }
 }

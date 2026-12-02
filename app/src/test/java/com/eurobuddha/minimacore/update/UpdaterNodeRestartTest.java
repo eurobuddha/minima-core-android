@@ -71,6 +71,19 @@ public class UpdaterNodeRestartTest {
         assertEquals(MinimaService.class.getName(), started.getComponent().getClassName());
     }
 
+    /** 2.2.143: a stale result while this process holds the node for a CURRENT install leaves the restart to that install. */
+    @Test public void aStaleResultNeverRestartsBehindACurrentInstall() throws Exception {
+        prefs(true, false);
+        java.lang.reflect.Field f = Updater.class.getDeclaredField("state");
+        f.setAccessible(true);
+        UpdateState state = (UpdateState) f.get(null);
+        state.nodeStopped = true;
+        try {
+            Updater.installFinished(app, 4245, "Install cancelled.");
+            assertNull(startedWithin(500));
+        } finally { state.nodeStopped = false; }
+    }
+
     @Test public void aStaleSuccessStartsNothing() throws Exception {
         prefs(true, false);
         Updater.installFinished(app, 4243, null);

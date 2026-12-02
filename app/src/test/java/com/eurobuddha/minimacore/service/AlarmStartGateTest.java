@@ -43,4 +43,17 @@ public class AlarmStartGateTest {
     @Test public void neverOverAnInterruptedResyncOrRestore() { assertNull(fire(true, true)); }
 
     @Test public void neverWithoutAWallet() { assertNull(fire(false, false)); }
+
+    /** 2.2.143: an update in this process holding the node stopped owns the restart; the alarm keeps out of it. */
+    @Test public void neverWhileAnUpdateInThisProcessHoldsTheNode() throws Exception {
+        java.lang.reflect.Field f = com.eurobuddha.minimacore.update.Updater.class.getDeclaredField("state");
+        f.setAccessible(true);
+        Object state = f.get(null);
+        java.lang.reflect.Field stopped = state.getClass().getDeclaredField("nodeStopped");
+        stopped.setAccessible(true);
+        stopped.setBoolean(state, true);
+        try { assertNull(fire(true, false)); }
+        finally { stopped.setBoolean(state, false); }
+        assertNotNull("released: the alarm starts it again", fire(true, false));
+    }
 }

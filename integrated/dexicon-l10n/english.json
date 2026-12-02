@@ -1197,6 +1197,7 @@
 "Move to Dexicon. Each remove button unlocks only when nothing you own could be lost.",
 "Move your Trading Account",
 "MxUSD\nnot paired",
+"MxUSD (unverified: the pool's token was not identified)",
 "MxUSD too fragmented to lock {0} in one tx — consolidate your coins",
 "Mx… Minima address",
 "My LP",

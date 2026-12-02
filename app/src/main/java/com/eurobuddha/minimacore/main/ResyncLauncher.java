@@ -61,9 +61,11 @@ public final class ResyncLauncher {
             return fail("Could not save progress state. Check available storage and try again.");
         }
 
-        // Leave restart under the user's control, including after process death - unless the
-        // health monitor started this with nobody watching, in which case the alarm stays armed
-        // as the fallback and afterShutdown() brings the node back itself.
+        // Leave restart under the user's control, including after process death. An automatic
+        // job (the health monitor, nobody watching) keeps the hourly alarm armed, but since 2.2.142
+        // no alarm starts the node while PREF_PENDING is set: afterShutdown() brings the node back
+        // itself (it clears PREF_PENDING and arms its own one-shot restart), and a job cut short by
+        // a process death waits for the user in SeedSyncActivity, never under a half-done resync.
         if (!job.automatic()) {
             new Alarm().cancelAlarm(context);
             MinimaService.cancelAlarm();
