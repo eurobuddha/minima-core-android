@@ -431,8 +431,9 @@ android {
         // 2.2.144: the look-alike dollar check is the final review's LooksLikeDollar, verbatim (NFKC, then NFD with marks,
         // format characters, separators and blank-rendering letters stripped, 57 look-alike letters folded to Latin) in the
         // host wallet, every bundled app (adapt-pandamonium-mxusd-names.py) and Dexicon 0.3.87.
-        versionCode 414
-        versionName "2.2.144"
+        // 2.2.145: embedded Dexicon 0.3.92 with Basic and Advanced views.
+        versionCode 415
+        versionName "2.2.145"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // PANDA_SHELL: Pandamonium-style tabs (Wallet/History/Apps/Chat/Node) + the embedded

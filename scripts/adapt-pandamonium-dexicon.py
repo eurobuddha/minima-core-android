@@ -227,6 +227,22 @@ final class DirectLink implements NodeLink {
                        'RegisterGateTest']
     for name in STANDALONE_ONLY:
         (test / 'com/eurobuddha/dexicon' / (name + '.java')).unlink()
+    # Basic's standalone smoke test drives the very same screen through a host slot here.
+    basic_smoke = test / 'com/eurobuddha/dexicon/BasicViewSmokeTest.java'
+    if basic_smoke.exists():
+        body = basic_smoke.read_text()
+        start = body.index('    @Before public void up()')
+        end = body.index('    static void tap(', start)
+        body = body[:start] + body[end:]
+        body = body.replace('import org.junit.Before;', 'import org.junit.After;')
+        body = body.replace('    static void tap(', '    @After public void closeScreen() { BasicTabHost.close(); }\n\n    static void tap(')
+        body = body.replace('@Config(sdk = 34)', '@Config(sdk = 34, application = HostTestApp.class)')
+        body = body.replace('DoorsTabSmokeTest.find(', 'BasicTabHost.find(')
+        body = body.replace('DoorsTabSmokeTest.launch(true)', 'BasicTabHost.launch()')
+        basic_smoke.write_text(body)
+        fixtures = Path(__file__).with_name('pandamonium-sources') / 'dexicon'
+        for name in ('BasicTabHost.java', 'BasicHostModeTest.java'):
+            shutil.copyfile(fixtures / name, basic_smoke.with_name(name))
     # Dexicon 0.3.64-0.3.68: Trading Account setup / archive DIALOG tests open an AppCompatActivity, which needs the
     # standalone app's AppCompat theme (a library module has none) - and host-node mode never offers a Trading Account.
     # The archive search's logic tests stay.
