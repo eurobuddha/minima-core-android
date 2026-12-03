@@ -432,8 +432,9 @@ android {
         // format characters, separators and blank-rendering letters stripped, 57 look-alike letters folded to Latin) in the
         // host wallet, every bundled app (adapt-pandamonium-mxusd-names.py) and Dexicon 0.3.87.
         // 2.2.145: embedded Dexicon 0.3.92 with Basic and Advanced views.
-        versionCode 415
-        versionName "2.2.145"
+        // 2.2.146: show the routed pool price in Basic swaps.
+        versionCode 416
+        versionName "2.2.146"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // PANDA_SHELL: Pandamonium-style tabs (Wallet/History/Apps/Chat/Node) + the embedded
