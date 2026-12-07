@@ -1,0 +1,5 @@
+{
+"The pool kept moving for 5 minutes. Nothing was spent.": "资金池价格在 5 分钟内持续变动。未花费任何资金。",
+"The pools could not take this swap. Nothing was sent.": "资金池无法承接这笔兑换。未发送任何内容。",
+"The swap stopped before it was sent; nothing was spent.": "兑换在发送前已停止；未花费任何资金。"
+}

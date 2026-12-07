@@ -1,0 +1,5 @@
+{
+"The pool kept moving for 5 minutes. Nothing was spent.": "Цена пула менялась 5 минут подряд. Ничего не потрачено.",
+"The pools could not take this swap. Nothing was sent.": "Пулы не смогли принять этот обмен. Ничего не отправлено.",
+"The swap stopped before it was sent; nothing was spent.": "Обмен остановлен до отправки; ничего не потрачено."
+}

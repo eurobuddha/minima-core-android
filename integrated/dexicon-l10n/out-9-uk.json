@@ -1,0 +1,5 @@
+{
+"The pool kept moving for 5 minutes. Nothing was spent.": "Ціна пулу змінювалася 5 хвилин поспіль. Нічого не витрачено.",
+"The pools could not take this swap. Nothing was sent.": "Пули не змогли прийняти цей обмін. Нічого не надіслано.",
+"The swap stopped before it was sent; nothing was spent.": "Обмін зупинено до надсилання; нічого не витрачено."
+}

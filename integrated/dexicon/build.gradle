@@ -5,8 +5,8 @@ android {
     compileSdk 36
     defaultConfig {
         minSdk 28
-        buildConfigField 'String', 'VERSION_NAME', '"0.3.94"'
-        buildConfigField 'int', 'VERSION_CODE', '394'
+        buildConfigField 'String', 'VERSION_NAME', '"0.3.96"'
+        buildConfigField 'int', 'VERSION_CODE', '396'
     }
     buildFeatures { buildConfig true }
     testOptions {
