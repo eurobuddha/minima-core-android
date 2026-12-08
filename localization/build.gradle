@@ -3,7 +3,7 @@ android {
     namespace 'com.eurobuddha.minimacore.i18n'
     compileSdk 36
     defaultConfig { minSdk 28 }
-    testOptions { unitTests.returnDefaultValues = true }
+    testOptions { unitTests { returnDefaultValues = true; includeAndroidResources = true } }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
@@ -14,4 +14,5 @@ dependencies {
     implementation libs.material
     testImplementation libs.junit
     testImplementation 'org.mockito:mockito-core:5.12.0'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
 }

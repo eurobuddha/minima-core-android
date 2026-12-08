@@ -14,6 +14,7 @@ import java.util.Map;
 /** Reuses Parlons' native bindings while retaining the dialog, inputs and listeners. */
 public class LanguageDialog extends com.google.android.material.dialog.MaterialAlertDialogBuilder {
     private CharSequence title, message;
+    private View content;
     private final Map<Integer, CharSequence> buttons = new HashMap<>();
 
     public LanguageDialog(Context context) { super(context); }
@@ -23,6 +24,9 @@ public class LanguageDialog extends com.google.android.material.dialog.MaterialA
     }
     @Override public LanguageDialog setMessage(CharSequence value) {
         message = value; super.setMessage(value); return this;
+    }
+    @Override public LanguageDialog setView(View value) {
+        content = value; super.setView(value); return this;
     }
     @Override public LanguageDialog setPositiveButton(CharSequence text, DialogInterface.OnClickListener action) {
         buttons.put(AlertDialog.BUTTON_POSITIVE, text); super.setPositiveButton(text, action); return this;
@@ -73,6 +77,28 @@ public class LanguageDialog extends com.google.android.material.dialog.MaterialA
             heading.setPadding(padding, padding, padding, padding / 2);
             Language.setText(heading, title);
             super.setCustomTitle(heading);
+        }
+        if (message != null && content != null) {
+            // AlertDialog lays a message panel AND a custom panel out as a weighted LinearLayout, which
+            // does not shrink either to protect the button bar: on a short or large-font screen the
+            // buttons are pushed off the window. A custom panel alone IS squeezed to fit, so the
+            // message and the view share one ScrollView there and the platform button bar stays put.
+            Context c = getContext();
+            android.util.TypedValue style = new android.util.TypedValue();
+            c.getTheme().resolveAttribute(com.google.android.material.R.attr.materialAlertDialogBodyTextStyle, style, true);
+            TextView text = style.resourceId != 0 ? new TextView(c, null, 0, style.resourceId) : new TextView(c);
+            if (style.resourceId == 0) text.setTextAppearance(android.R.style.TextAppearance_Material_Body1);
+            int side = Math.round(24 * c.getResources().getDisplayMetrics().density);
+            text.setPadding(side, 0, side, side / 2);
+            Language.setText(text, message);
+            android.widget.LinearLayout column = new android.widget.LinearLayout(c);
+            column.setOrientation(android.widget.LinearLayout.VERTICAL);
+            column.addView(text);
+            column.addView(content);
+            android.widget.ScrollView scroll = new android.widget.ScrollView(c);
+            scroll.addView(column);
+            super.setMessage((CharSequence) null);
+            super.setView(scroll);
         }
         AlertDialog dialog = super.create();
         CharSequence body = message;
