@@ -1,4 +1,4 @@
-// From apks/atomix 0.2.74 (via Dexicon 0.3.98), 2.2.148: AtomiX 0.2.72's (sendCapped for pool payments, the journal's phase() lookup) plus 0.2.73's one change, a send's authorization re-checked after its POSTING write; first 0.2.32 (via Dexicon 0.3.52), 2.2.34: AtomiX's ETH fee re-price, cancel and canonical operation keys.
+// From apks/atomix 0.2.75 (via Dexicon 0.3.99), 2.2.149: AtomiX 0.2.72's (sendCapped for pool payments, the journal's phase() lookup) plus 0.2.73's one change, a send's authorization re-checked after its POSTING write; first 0.2.32 (via Dexicon 0.3.52), 2.2.34: AtomiX's ETH fee re-price, cancel and canonical operation keys.
 // ETH Wallet and the Dexicon tab sign from the SAME node-derived ETH address, so they share this one nonce journal.
 package com.eurobuddha.minimaapi.ethereum;
 

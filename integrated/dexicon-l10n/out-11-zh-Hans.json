@@ -1,0 +1,6 @@
+{
+"Not sent: its gas would come from ETH promised to swaps still settling, or the Ethereum wallet could not be read. It is tried again later.": "未发送：其 Gas 将动用已承诺给仍在结算的兑换的 ETH，或无法读取以太坊钱包。稍后会再次尝试。",
+"Not started, nothing was locked: {0}": "未开始，未锁定任何资金：{0}",
+"not sent, nothing was locked: {0}": "未发送，未锁定任何资金：{0}",
+"the Ethereum wallet's ETH could not be read just now, so its gas could not be checked. Try again in a minute.": "暂时无法读取以太坊钱包的 ETH，因此无法检查其 Gas。请一分钟后再试。"
+}

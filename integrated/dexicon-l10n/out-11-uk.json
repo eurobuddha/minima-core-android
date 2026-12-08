@@ -1,0 +1,6 @@
+{
+"Not sent: its gas would come from ETH promised to swaps still settling, or the Ethereum wallet could not be read. It is tried again later.": "Не надіслано: газ довелося б узяти з ETH, обіцяного ще не завершеним обмінам, або гаманець Ethereum не вдалося прочитати. Спробу буде повторено пізніше.",
+"Not started, nothing was locked: {0}": "Не розпочато, нічого не заблоковано: {0}",
+"not sent, nothing was locked: {0}": "не надіслано, нічого не заблоковано: {0}",
+"the Ethereum wallet's ETH could not be read just now, so its gas could not be checked. Try again in a minute.": "ETH гаманця Ethereum зараз не вдалося прочитати, тому газ не вдалося перевірити. Спробуйте ще раз за хвилину."
+}

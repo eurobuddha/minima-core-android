@@ -438,8 +438,12 @@ android {
         // price first, staggered on their node post only; a buy part tells its maker before its USDT locks; one gas check per
         // sweep, and Ethereum gas admitted in one step for every new lock or withdraw liability.
         // minimaapi EthereumTransactions = AtomiX 0.2.74's: 0.2.72's plus the lock deadline re-checked after its POSTING write.
-        versionCode 418
-        versionName "2.2.148"
+        // 2.2.149: Dexicon 0.3.99 (AtomiX 0.2.75, the eighth review) - a buy's maker keeps its withdraw gas until the
+        // withdraw mines (unmined sends counted from the journal), each sell sweep owns its grant, no funding reading means no
+        // start, and the automatic USDT forward is admitted for gas (refused, it stays pending). minimaapi
+        // EthereumTransactions body unchanged.
+        versionCode 419
+        versionName "2.2.149"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // PANDA_SHELL: Pandamonium-style tabs (Wallet/History/Apps/Chat/Node) + the embedded
