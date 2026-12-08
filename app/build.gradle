@@ -434,8 +434,11 @@ android {
         // 2.2.145: embedded Dexicon 0.3.92 with Basic and Advanced views.
         // 2.2.146: show the routed pool price in Basic swaps.
         // 2.2.147: Dexicon 0.3.96 - a Basic pool swap retries only a real pool move; every other failure shows at once.
-        versionCode 417
-        versionName "2.2.147"
+        // 2.2.148: Dexicon 0.3.97 (AtomiX 0.2.73, the minimal diff on 0.2.72) - sweep parts are independent swaps, best price
+        // first, staggered on their node post only; a buy part tells its maker before its USDT locks; one gas check per sweep.
+        // minimaapi EthereumTransactions = AtomiX 0.2.72's (unchanged in 0.2.73).
+        versionCode 418
+        versionName "2.2.148"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // PANDA_SHELL: Pandamonium-style tabs (Wallet/History/Apps/Chat/Node) + the embedded

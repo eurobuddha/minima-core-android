@@ -34,9 +34,14 @@ public class EthereumTransactionsTest {
         }
         public JSONObject transaction(String hash)throws Exception {
             String raw=known.get(hash);if(raw==null)return null;SignedRawTransaction tx=(SignedRawTransaction)TransactionDecoder.decode(raw);
-            return new JSONObject().put("hash",hash).put("from",tx.getFrom()).put("to",tx.getTo()).put("nonce",hex(tx.getNonce()))
-                .put("value",hex(tx.getValue())).put("gas",hex(tx.getGasLimit())).put("gasPrice",hex(tx.getGasPrice()))
+            JSONObject fields=new JSONObject().put("hash",hash).put("from",tx.getFrom()).put("to",tx.getTo()).put("nonce",hex(tx.getNonce()))
+                .put("value",hex(tx.getValue())).put("gas",hex(tx.getGasLimit()))
                 .put("input",Numeric.prependHexPrefix(tx.getData())).put("chainId","0x1");
+            if(tx.getType().isEip1559()){
+                org.web3j.crypto.transaction.type.Transaction1559 fees=(org.web3j.crypto.transaction.type.Transaction1559)tx.getTransaction();
+                return fields.put("type","0x2").put("maxFeePerGas",hex(fees.getMaxFeePerGas())).put("maxPriorityFeePerGas",hex(fees.getMaxPriorityFeePerGas()));
+            }
+            return fields.put("gasPrice",hex(tx.getGasPrice()));
         }
         public JSONObject receipt(String hash){reads++;return receipts.get(hash);}
         void settle(String raw,boolean success)throws Exception {SignedRawTransaction tx=(SignedRawTransaction)TransactionDecoder.decode(raw);String hash=Hash.sha3(raw);
@@ -48,6 +53,28 @@ public class EthereumTransactionsTest {
     }
     static String send(EthereumTransactions e,Rpc rpc,String to,String op)throws Exception {return e.send(rpc,KEY,1,to,"0x",BigInteger.ONE,GAS,PRICE,op,()->{});}
     static BigInteger nonce(String raw){return TransactionDecoder.decode(raw).getNonce();}
+    @Test public void poolFeesReplayExactEthersVectorAndShareTheWalletNonce()throws Exception {
+        Memory db=new Memory(); EthereumTransactions journal=new EthereumTransactions(db);
+        Rpc rpc=new Rpc();String op="pool:0x"+"ab".repeat(32)+":open";
+        BigInteger cap=PRICE.multiply(BigInteger.valueOf(5));rpc.fail=true;
+        String hash=assertThrows(EthereumTransactions.Uncertain.class,()->journal.sendCapped(rpc,KEY,1,TO,"0x",BigInteger.ONE,GAS,cap,PRICE,op,()->{})).hash;
+        assertEquals("0x18fdcbe101ec129789e097b10d5d10417121038c0e162172a9b2028a54f9d9fc",hash);
+        EthereumTransactions reopened=new EthereumTransactions(db);rpc.fail=false;
+        assertThrows(IOException.class,()->reopened.sendCapped(rpc,KEY,1,TO,"0x",BigInteger.ONE,GAS,cap,PRICE.add(BigInteger.ONE),op,()->{}));
+        assertNull(reopened.reprice(rpc,KEY,1,op,cap.multiply(BigInteger.TWO),()->{}));
+        assertNull(reopened.cancel(rpc,KEY,1,op,cap.multiply(BigInteger.TWO),()->{}));
+        assertThrows(EthereumTransactions.Uncertain.class,()->send(reopened,rpc,OTHER,"wallet:other"));
+        assertEquals(1,rpc.sent.size());rpc.acceptThenFail=true;
+        assertEquals(hash,reopened.sendCapped(rpc,KEY,1,TO,"0x",BigInteger.ONE,GAS,cap,PRICE,op,()->{}));
+        assertEquals(rpc.sent.get(0),rpc.sent.get(1));
+        assertEquals(cap,reopened.fundingSnapshot(1,KEY.getAddress()).intents.get(0).price);
+        rpc.acceptThenFail=false;rpc.settle(rpc.sent.get(0),false);
+        assertThrows(IOException.class,()->reopened.sendCapped(rpc,KEY,1,TO,"0x",BigInteger.ONE,GAS,cap,PRICE,op,()->{}));
+        assertThrows(IOException.class,()->reopened.sendCapped(rpc,KEY,1,TO,"0x",BigInteger.ONE,GAS,cap,PRICE,op,()->{}));
+        assertEquals(2,rpc.sent.size());
+        send(reopened,rpc,OTHER,"wallet:other");
+        assertEquals(BigInteger.valueOf(5),nonce(rpc.sent.get(2)));
+    }
     @Test public void differentClientsShareAccountNonceAndRestartKeepsOwnership()throws Exception {
         Memory m=new Memory();EthereumTransactions e=new EthereumTransactions(m);Rpc a=new Rpc();
         send(e,a,TO,null);send(e,a,OTHER,null);assertEquals(BigInteger.valueOf(4),nonce(a.sent.get(0)));assertEquals(BigInteger.valueOf(5),nonce(a.sent.get(1)));
@@ -175,5 +202,68 @@ public class EthereumTransactionsTest {
         rpc.fail=false;rpc.settle(rpc.sent.get(0),true);
         assertEquals(first.hash,journal.send(rpc,KEY,1,TO,"0x",BigInteger.ONE,GAS.multiply(BigInteger.TWO),PRICE,null,()->{}));
         assertEquals(1,rpc.sent.size());
+    }
+
+    // 8 Nov: a maker's lock stuck at 0.6 gwei through a 50x base-fee spike. reprice() re-signs the saved bytes only.
+    @Test public void repriceResignsTheSavedLockAtTheNewPriceSameNonceSameBytes()throws Exception {
+        EthereumTransactions e=new EthereumTransactions(new Memory());Rpc rpc=new Rpc();
+        String old=e.send(rpc,KEY,1,TO,"0xabcdef",BigInteger.ZERO,GAS,PRICE,"lock:h",()->{});
+        assertNull("under +10% is not a valid replacement",e.reprice(rpc,KEY,1,"lock:h",PRICE.multiply(BigInteger.valueOf(109)).divide(BigInteger.valueOf(100)),()->{}));
+        assertEquals(1,rpc.sent.size());
+        String next=e.reprice(rpc,KEY,1,"lock:h",PRICE.multiply(BigInteger.TEN),()->{});
+        assertNotNull(next);assertNotEquals(old,next);assertEquals(2,rpc.sent.size());
+        RawTransaction a=TransactionDecoder.decode(rpc.sent.get(0)),b=TransactionDecoder.decode(rpc.sent.get(1));
+        assertEquals(a.getNonce(),b.getNonce());assertEquals(a.getTo(),b.getTo());assertEquals(a.getValue(),b.getValue());
+        assertEquals(a.getData(),b.getData());assertEquals(a.getGasLimit(),b.getGasLimit());assertEquals(PRICE.multiply(BigInteger.TEN),b.getGasPrice());
+        // the ORIGINAL mining still settles the row: nothing left to bump
+        rpc.settle(rpc.sent.get(0),true);
+        assertNull(e.reprice(rpc,KEY,1,"lock:h",PRICE.multiply(BigInteger.valueOf(100)),()->{}));assertEquals(2,rpc.sent.size());
+    }
+    @Test public void repriceIgnoresUnknownOperationsAndTheGenericPendingKey()throws Exception {
+        EthereumTransactions e=new EthereumTransactions(new Memory());Rpc rpc=new Rpc();
+        send(e,rpc,TO,"lock:h");
+        assertNull(e.reprice(rpc,KEY,1,"lock:other",PRICE.multiply(BigInteger.TEN),()->{}));
+        assertThrows(IOException.class,()->e.reprice(rpc,KEY,1,"pending",PRICE.multiply(BigInteger.TEN),()->{}));
+        assertEquals(1,rpc.sent.size());
+    }
+
+    // 8 Nov: a lock still unmined past its deadline is cancelled by a 0-value self-transfer at its nonce.
+    @Test public void cancelReplacesTheNonceWithASelfTransferAndAMinedCancelFreesTheAccount()throws Exception {
+        Memory m=new Memory();EthereumTransactions e=new EthereumTransactions(m);Rpc rpc=new Rpc();
+        e.send(rpc,KEY,1,TO,"0xabcdef",BigInteger.ZERO,GAS,PRICE,"lock:h",()->{});
+        String c=e.cancel(rpc,KEY,1,"lock:h",PRICE,()->{});   // asks for less than +10%: raised to the replacement floor
+        assertNotNull(c);assertEquals(2,rpc.sent.size());
+        SignedRawTransaction x=(SignedRawTransaction)TransactionDecoder.decode(rpc.sent.get(1));
+        assertEquals(BigInteger.valueOf(4),x.getNonce());assertTrue(KEY.getAddress().equalsIgnoreCase(x.getTo()));
+        assertEquals(BigInteger.ZERO,x.getValue());assertEquals(BigInteger.valueOf(21000),x.getGasLimit());
+        assertEquals(PRICE.multiply(BigInteger.valueOf(110)).divide(BigInteger.valueOf(100)),x.getGasPrice());
+        e=new EthereumTransactions(m);   // the journal with a cancel survives a reload
+        assertNull("no fee bump of a cancelled lock",e.reprice(rpc,KEY,1,"lock:h",PRICE.multiply(BigInteger.TEN),()->{}));
+        EthereumTransactions f=e;
+        assertThrows("never re-signs the cancelled lock",EthereumTransactions.Uncertain.class,()->f.send(rpc,KEY,1,TO,"0xabcdef",BigInteger.ZERO,GAS,PRICE.multiply(BigInteger.TEN),"lock:h",()->{}));
+        rpc.settle(rpc.sent.get(1),true);
+        assertNull("settled: nothing to cancel",e.cancel(rpc,KEY,1,"lock:h",PRICE,()->{}));
+        send(e,rpc,OTHER,null);   // the account is free: the next send takes the next nonce
+        assertEquals(BigInteger.valueOf(5),nonce(rpc.sent.get(rpc.sent.size()-1)));
+    }
+    @Test public void aLockThatWinsTheRaceWithItsCancelStillSettlesTheRow()throws Exception {
+        Memory m=new Memory();EthereumTransactions e=new EthereumTransactions(m);Rpc rpc=new Rpc();
+        e.send(rpc,KEY,1,TO,"0xabcdef",BigInteger.ZERO,GAS,PRICE,"lock:h",()->{});
+        e.cancel(rpc,KEY,1,"lock:h",PRICE.multiply(BigInteger.TWO),()->{});
+        rpc.settle(rpc.sent.get(0),true);
+        assertNull(new EthereumTransactions(m).cancel(rpc,KEY,1,"lock:h",PRICE.multiply(BigInteger.TEN),()->{}));
+        send(e,rpc,OTHER,null);assertEquals(BigInteger.valueOf(5),nonce(rpc.sent.get(rpc.sent.size()-1)));
+    }
+
+    // 9 Nov live test: saved under the raw 0x hashlock, looked up by SwapDb's normalised hash - must be the SAME lock.
+    @Test public void aLockSavedWith0xIsFoundByItsNormalisedHash()throws Exception {
+        String raw="0x499564857257DC5A0B888A93A4C84ACA95364F3B0E462837FD445E5B37C0FA9E",norm="499564857257dc5a0b888a93a4c84aca95364f3b0e462837fd445e5b37c0fa9e";
+        EthereumTransactions e=new EthereumTransactions(new Memory());Rpc rpc=new Rpc();
+        e.send(rpc,KEY,1,TO,"0xabcdef",BigInteger.ZERO,GAS,PRICE,"lock:"+raw.toLowerCase(java.util.Locale.ROOT),()->{});
+        assertNotNull(e.reprice(rpc,KEY,1,"lock:"+norm,PRICE.multiply(BigInteger.TEN),()->{}));
+        assertNotNull(e.cancel(rpc,KEY,1,"lock:"+norm,PRICE,()->{}));
+        assertEquals(3,rpc.sent.size());
+        assertEquals("lock:abc",EthereumTransactions.opKey("LOCK:0xABC"));
+        assertEquals("pending",EthereumTransactions.opKey("pending"));
     }
 }
