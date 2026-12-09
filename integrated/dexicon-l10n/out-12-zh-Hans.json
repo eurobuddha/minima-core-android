@@ -1,0 +1,6 @@
+{
+"\nIf it is too large to sign on this phone it goes through fewer pools, receiving at least {0}.": "\n如果交易太大，无法在这部手机上签名，它会经过更少的池，您至少会收到 {0}。",
+" (waiting: too large to sign on this phone)": " （等待中：太大，无法在这部手机上签名）",
+"This swap is too large to sign on this phone: the link to your node takes 40,000 characters. Swap a smaller amount, or combine your coins in Wallet so it pays from fewer. Nothing was signed.": "此兑换太大，无法在这部手机上签名：与您节点的连接最多接受 40,000 个字符。请兑换更小的金额，或在钱包中合并您的币，让付款来自更少的币。未签名任何内容。",
+"Transaction too large for the node link (~{0} chars). Nothing was signed.": "交易对于节点连接来说太大（约 {0} 个字符）。未签名任何内容。"
+}

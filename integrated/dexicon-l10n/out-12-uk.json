@@ -1,0 +1,6 @@
+{
+"\nIf it is too large to sign on this phone it goes through fewer pools, receiving at least {0}.": "\nЯкщо обмін завеликий для підпису на цьому телефоні, він пройде через меншу кількість пулів, і ви отримаєте щонайменше {0}.",
+" (waiting: too large to sign on this phone)": " (очікування: завелике для підпису на цьому телефоні)",
+"This swap is too large to sign on this phone: the link to your node takes 40,000 characters. Swap a smaller amount, or combine your coins in Wallet so it pays from fewer. Nothing was signed.": "Цей обмін завеликий для підпису на цьому телефоні: зв'язок із вашим вузлом приймає 40,000 символів. Обміняйте меншу суму або об'єднайте монети в Гаманці, щоб оплата йшла з меншої їх кількості. Нічого не підписано.",
+"Transaction too large for the node link (~{0} chars). Nothing was signed.": "Транзакція завелика для зв'язку з вузлом (~{0} символів). Нічого не підписано."
+}
