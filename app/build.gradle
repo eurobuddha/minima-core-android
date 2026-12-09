@@ -442,8 +442,10 @@ android {
         // withdraw mines (unmined sends counted from the journal), each sell sweep owns its grant, no funding reading means no
         // start, and the automatic USDT forward is admitted for gas (refused, it stays pending). minimaapi
         // EthereumTransactions body unchanged.
-        versionCode 419
-        versionName "2.2.149"
+        // 2.2.150: tapping the Update pill reads the catalogue again before offering, so a corrected row (a size or hash
+        // fixed after release) is used at once instead of the copy saved at the last 6-hourly check.
+        versionCode 420
+        versionName "2.2.150"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // PANDA_SHELL: Pandamonium-style tabs (Wallet/History/Apps/Chat/Node) + the embedded

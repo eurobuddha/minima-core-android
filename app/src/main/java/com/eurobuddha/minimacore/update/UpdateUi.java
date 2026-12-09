@@ -86,11 +86,12 @@ public final class UpdateUi implements Updater.Listener {
         });
     }
 
+    /** 2.2.150: every tap reads the catalogue again before offering. The saved row can be up to 6 hours old, and a row
+     *  fixed since (2.2.149's stale size) would otherwise keep failing until the next automatic check. If the catalogue
+     *  can't be read, the saved row is offered as before. */
     private void pillTapped() {
         if (Updater.downloading() || Updater.installing()) return;   // its own dialog is showing / Android has it
-        UpdateCheck.Row row = Updater.offer(act);
-        if (row != null) showOffer(row);
-        else checkNow();
+        checkNow();
     }
 
     private void render() {
