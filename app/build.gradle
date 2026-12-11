@@ -447,8 +447,8 @@ android {
         // 2.2.151: Dexicon 0.4.1 (PandaPools 0.10.30) - Private deals shows "No providers online right now" instead of staying
         // blank; the Trading Account size check measures real proofs before signing (unused here: the host node signs, so
         // pools stay at 6).
-        versionCode 421
-        versionName "2.2.151"
+        versionCode 422
+        versionName "2.2.152"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // PANDA_SHELL: Pandamonium-style tabs (Wallet/History/Apps/Chat/Node) + the embedded
