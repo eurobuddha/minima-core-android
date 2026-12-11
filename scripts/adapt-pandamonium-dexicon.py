@@ -252,6 +252,21 @@ final class DirectLink implements NodeLink {
     a1 = re.sub(r'\n    @Test public void aClosedDialogKeepsTheResult\(\) throws Exception \{.*?\n    \}\n', '\n', a0, count=1, flags=re.S)
     assert a1 != a0, 'ArchiveSearchTest drift'
     arch.write_text(a1)
+    # The library harness has a synthetic package. Exercise the standalone family rules under the
+    # same identity used in the Dexicon APK, using the Application fixture pattern from HostTestApp.
+    family = test / 'com/eurobuddha/account/FamilyInstalledTest.java'
+    replace_once(family, '@Config(sdk = 33)', '@Config(sdk = 33, application = FamilyInstalledTest.DexiconTestApp.class)')
+    replace_once(family, 'public class FamilyInstalledTest {', '''public class FamilyInstalledTest {
+    public static class DexiconTestApp extends android.app.Application {
+        @Override public String getPackageName() { return "com.eurobuddha.dexicon"; }
+    }
+'''.rstrip())
+    replace_once(family, 'import org.junit.Assume;\n', '')
+    assumption = 'Assume.assumeTrue("runs only where the test app carries a family package name", Family.slotOf(c.getPackageName()) >= 0);'
+    source = family.read_text()
+    assert source.count(assumption) == 2, 'FamilyInstalledTest identity checks changed'
+    family.write_text(source.replace(assumption, 'assertEquals(AccountKeys.SLOT_DEXICON, Family.slotOf(c.getPackageName()));'))
+
     # The money-path tests that build a real NodeApi (DoorHost withdrawal, market switch) run here as the host package,
     # which DirectNodeApi serves (2.2.35 review: they had been dropped).
     for name in ('doors/DoorHostWithdrawalTest', 'doors/DoorHostSwitchTest'):

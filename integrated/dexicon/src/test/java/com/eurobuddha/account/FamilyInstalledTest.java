@@ -7,7 +7,6 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.os.Bundle;
 
-import org.junit.Assume;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
@@ -17,8 +16,11 @@ import org.robolectric.annotation.Config;
 
 /** otherInstalled reads the sibling's declared leaf share from its manifest (review, 11 Nov 2026). Vendored into every
  *  app, so each expectation follows the app running it (Dexicon, AtomiX or PandaPools). */
-@RunWith(RobolectricTestRunner.class) @Config(sdk = 33)
+@RunWith(RobolectricTestRunner.class) @Config(sdk = 33, application = FamilyInstalledTest.DexiconTestApp.class)
 public class FamilyInstalledTest {
+    public static class DexiconTestApp extends android.app.Application {
+        @Override public String getPackageName() { return "com.eurobuddha.dexicon"; }
+    }
     static void install(Context c, String pkg, Integer slot) {
         PackageInfo pi = new PackageInfo();
         pi.packageName = pkg;
@@ -34,7 +36,7 @@ public class FamilyInstalledTest {
 
     @Test public void aSiblingFromBeforeLeafSharesAlwaysConflicts() {
         Context c = RuntimeEnvironment.getApplication();
-        Assume.assumeTrue("runs only where the test app carries a family package name", Family.slotOf(c.getPackageName()) >= 0);
+        assertEquals(AccountKeys.SLOT_DEXICON, Family.slotOf(c.getPackageName()));
         assertNull(Family.otherInstalled(c));
         String sib = sibling(c);
         install(c, sib, null);   // no declared share: it may sign any leaf
@@ -43,7 +45,7 @@ public class FamilyInstalledTest {
 
     @Test public void aShareAwareSiblingConflictsOnlyWhenTheRuleSaysSo() {
         Context c = RuntimeEnvironment.getApplication();
-        Assume.assumeTrue("runs only where the test app carries a family package name", Family.slotOf(c.getPackageName()) >= 0);
+        assertEquals(AccountKeys.SLOT_DEXICON, Family.slotOf(c.getPackageName()));
         String sib = sibling(c);
         install(c, sib, Family.slotOf(sib));
         boolean expected = Family.conflicts(c.getPackageName(), sib, Family.slotOf(sib));   // Dexicon: yes; AtomiX/PandaPools: no
