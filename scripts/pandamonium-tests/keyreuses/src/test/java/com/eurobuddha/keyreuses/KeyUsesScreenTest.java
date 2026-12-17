@@ -98,7 +98,7 @@ public class KeyUsesScreenTest {
                 List<com.eurobuddha.futurecashnext.KeyAudit.Usage> usage=new ArrayList<>();
                 List<com.eurobuddha.futurecashnext.KeyAudit.Reuse> reuse=new ArrayList<>();
                 for(int i=0;i<chosen.keys.size();i++) {
-                    long count=i==2?35:i==96?9:0;
+                    long count=i==2?35:i==3?1:i==96?9:0;
                     usage.add(new com.eurobuddha.futurecashnext.KeyAudit.Usage(chosen.publicKeys.get(i),chosen.hexAddresses.get(i),count,count));
                     reuse.add(new com.eurobuddha.futurecashnext.KeyAudit.Reuse(chosen.hexAddresses.get(i),i<2,i==0?4:i==1?1:0));
                 }
@@ -108,9 +108,10 @@ public class KeyUsesScreenTest {
                     Language.select(screen,language);
                     View root=screen.findViewById(android.R.id.content);
                     assertChip(root,1,Copy.reused()+" ×4",Design.RISK);
-                    assertChip(root,2,Copy.reused()+" ×1",Design.WARN);
-                    assertChip(root,3,Copy.used("35"),Design.OK);
-                    assertChip(root,4,Copy.unused(),Design.OK);
+                    assertChip(root,2,Copy.reused()+" ×1",Design.RISK);   // one re-use is red
+                    assertChip(root,3,Copy.usedMulti("35"),Design.WARN); // 2+ signatures: never green
+                    assertChip(root,4,Copy.used("1"),Design.OK);
+                    assertChip(root,5,Copy.unused(),Design.OK);
                     assertChip(root,65,Copy.unused(),Design.OK);
                     assertChip(root,97,Copy.atRisk(),Design.RISK);
                     noHorizontalScroll(root);

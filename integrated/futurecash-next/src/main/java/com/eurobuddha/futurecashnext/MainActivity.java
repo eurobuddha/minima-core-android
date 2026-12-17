@@ -470,9 +470,10 @@ public class MainActivity extends AppCompatActivity {
             // and an abbreviated one cannot be compared against a wallet or an explorer.
             msg = Language.msg(l10n_future_reused_destination, bad[1], bad[0]);
             colour = Design.RED();
-        } else if (lastAudit != null && lastAudit.worstReuse > 0) {
+        } else if (lastAudit != null && lastAudit.verdict == KeyAudit.Verdict.REUSE_RISK) {
+            // Any confirmed re-use is red: one is enough to forge (a stake was stolen that way 2026-12-16).
             msg = Language.msg(l10n_future_reuse_detected, lastAudit.worstReuse);
-            colour = lastAudit.worstReuse > 3 ? Design.RED() : Design.WARN();
+            colour = Design.RED();
         } else if ((lastAudit != null && lastAudit.verdict == KeyAudit.Verdict.RISK_HEURISTIC)
                 || cfg.atRisk().length() > 0) {
             msg = Language.msg(l10n_future_risk_recorded);
@@ -488,9 +489,16 @@ public class MainActivity extends AppCompatActivity {
         } else if (v == null || !v.ok || (lastAudit != null && !lastAudit.complete)) {
             msg = Language.msg(l10n_future_incomplete_audit);
             colour = Design.WARN();
+        } else if (lastAudit != null && lastAudit.verdict == KeyAudit.Verdict.MULTI_SIGNED) {
+            // An address signed in 2+ blocks is not proven safe: amber, never green.
+            msg = Language.join(Language.msg(l10n_keyuses_multi_title), "\n",
+                    Language.msg(l10n_keyuses_multi_body, String.valueOf(lastAudit.multiSigned)));
+            colour = Design.WARN();
         } else {
             msg = Language.msg(l10n_future_clear_audit);
-            colour = Design.SAFE();
+            // Green only from a full result in hand: a stored verdict alone cannot show whether an
+            // address signed in 2+ blocks, and that must never read as green.
+            colour = lastAudit != null ? Design.SAFE() : Design.TEXT();
         }
 
         c.addView(Ui.text(this, Language.msg(l10n_future_key_audit), Design.TEXT(), 16, true));
@@ -770,10 +778,13 @@ public class MainActivity extends AppCompatActivity {
         for (KeyAudit.Row r : lastAudit.rows) {
             final LinearLayout row = Ui.row(this);
             row.addView(Ui.text(this, "#" + r.index, Design.TEXT(), 12, true));
+            final boolean multi = r.sigs >= 2;   // signed in 2+ blocks: not proven safe
             CharSequence verdict = r.reused ? Language.msg(l10n_future_reused, r.reuseCount)
-                    : r.risk ? Language.msg(l10n_future_at_risk) : r.checked ? Language.msg(l10n_future_no_reuse) : Language.msg(l10n_future_not_checked);
+                    : r.risk ? Language.msg(l10n_future_at_risk) : !r.checked ? Language.msg(l10n_future_not_checked)
+                    : multi ? Language.join("  ", Language.msg(l10n_keyuses_used_multi, String.valueOf(r.sigs)))
+                    : Language.msg(l10n_future_no_reuse);
             row.addView(Ui.text(this, verdict,
-                    r.reused ? Design.RED() : r.risk || !r.checked ? Design.WARN() : Design.TEXT(), 12, true));
+                    r.reused ? Design.RED() : r.risk || !r.checked || multi ? Design.WARN() : Design.TEXT(), 12, true));
             c.addView(Ui.text(this, (r.family == KeyAudit.Family.CLASSIC ? Language.msg(l10n_future_classic_counter, r.local) : r.family == KeyAudit.Family.BLOCK ? Language.msg(l10n_future_block_position, r.local) : Language.msg(l10n_future_unknown_type, r.local)), Design.DIM(), 11, false));
             c.addView(row);
             // The full address under its verdict — this is the value the user takes to an explorer

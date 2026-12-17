@@ -1226,7 +1226,7 @@
     <!-- Arguments: value, address -->
     <string name="l10n_future_reused_destination">"⚠ 您的安全目标地址已重复使用（签名 ×%1$s）。将资金救援至此会转到另一个已暴露的密钥上；请在下方设置新地址。\n\n%2$s"</string>
     <!-- Arguments: value -->
-    <string name="l10n_future_reuse_detected">"⚠ 检测到密钥重复使用风险（重复 ×%1$s）。存在风险的锁定付款会被领取并转移至您的安全地址。"</string>
+    <string name="l10n_future_reuse_detected">"⛔ 检测到密钥重复使用（×%1$s）——请立即转移这些资金。重复使用一次就足以伪造签名：之前的签名在区块浏览器档案中是公开的，2026 年 12 月 16 日就有一笔已到期的 FutureCash 锁定付款以这种方式被盗。存在风险的锁定付款会被领取并转移至您的安全地址；受影响密钥上的其他资金请转移到全新的种子。"</string>
     <string name="l10n_future_risk_recorded" formatted="false">"此钱包存在已记录的密钥重复使用风险。请检查密钥详情和救援目标地址。"</string>
     <!-- Arguments: time -->
     <string name="l10n_future_last_good_audit">"使用上次有效审计（%1$s），领取继续进行。"</string>
@@ -8274,9 +8274,9 @@
     <string name="l10n_keyuses_reused" formatted="false">"已重复使用"</string>
     <string name="l10n_keyuses_risk_title" formatted="false">"经典计数器落后于已记录的使用量"</string>
     <string name="l10n_keyuses_risk_body" formatted="false">"档案显示的支出区块数超过已存储的经典计数器。再次签名前请复核这些密钥。区块密钥的叶位置不会与支出次数比较。"</string>
-    <string name="l10n_keyuses_reuse_title" formatted="false">"检测到一次性密钥重复使用"</string>
+    <string name="l10n_keyuses_reuse_title" formatted="false">"检测到密钥重复使用——请立即转移这些资金"</string>
     <!-- Arguments: value -->
-    <string name="l10n_keyuses_reuse_body">"见证索引报告了一次性密钥重复使用；报告的最大次数：%1$s。继续使用前请复核受影响的地址。"</string>
+    <string name="l10n_keyuses_reuse_body">"这些地址中有一个或多个在经见证确认的重复使用列表中（最严重：%1$s 次）。一次性叶只有在只签名一次时才安全。重复使用一次就足以伪造签名：之前的签名在区块浏览器档案中是公开的，2026 年 12 月 16 日，一笔已到期的 FutureCash 锁定付款就从一个叶只被重复使用过一次的地址被盗。请立即将受影响地址的全部资金转移到使用全新种子的钱包，并停用旧密钥。"</string>
     <string name="l10n_keyuses_causes" formatted="false">"常见原因"</string>
     <string name="l10n_keyuses_causes_body" formatted="false">"使用相同种子的独立签名器、恢复旧计数器或旧钱包快照都可能重复使用一次性密钥。本审计不会更改计数器或签署交易。"</string>
     <string name="l10n_keyuses_block_note" formatted="false">"区块密钥使用由区块确定的叶位置。经典 keyuses 恢复估值不适用于这些密钥。"</string>
@@ -8296,6 +8296,11 @@
     <!-- Arguments: value -->
     <string name="l10n_keyuses_used">"已使用 %1$s"</string>
     <string name="l10n_keyuses_unused" formatted="false">"未使用"</string>
+    <!-- Arguments: value -->
+    <string name="l10n_keyuses_used_multi">"已使用 ×%1$s"</string>
+    <string name="l10n_keyuses_multi_title" formatted="false">"地址已签名不止一次——未证明安全"</string>
+    <!-- Arguments: value -->
+    <string name="l10n_keyuses_multi_body">"此处有 %1$s 个地址在 2 个或更多区块中签过名。只有每次签名都使用了新的一次性叶时才是安全的。见证档案没有发现任何叶被签名两次，但它无法看到过去的每一次签名（2024 年 8 月之前的都看不到）。如果这个种子曾以过低的 keyuses 恢复、在两台设备上运行或被回滚，请将其视为已重复使用，并把资金转移到全新的种子。"</string>
     <string name="l10n_vestr_unsafe_contract" formatted="false">"合约数据不安全或无效。未发送任何命令。"</string>
     <string name="l10n_salon_restore_source_help" formatted="false">"从托管服务恢复页面内容。如果页面已迁移，可输入新的 HTTPS profile.json 地址。页面必须与您的 Salon 代币和用户名匹配。消息密钥、收款地址和托管登录信息将保留。"</string>
     <string name="l10n_salon_restore_source_https" formatted="false">"请输入有效的 HTTPS profile.json 地址，不含登录信息或片段标识。"</string>

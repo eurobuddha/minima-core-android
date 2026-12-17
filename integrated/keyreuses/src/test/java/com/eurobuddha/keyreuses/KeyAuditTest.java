@@ -34,8 +34,8 @@ public class KeyAuditTest {
         final KeyAudit.Result r = run(
                 Arrays.asList(new KeyAudit.LocalKey(PK1, 10, 262144),
                               new KeyAudit.LocalKey(PK2, 4, 262144)),
-                Arrays.asList(new KeyAudit.Usage(PK1, addr(PK1), 10, 25),
-                              new KeyAudit.Usage(PK2, addr(PK2), 3, 3)),
+                Arrays.asList(new KeyAudit.Usage(PK1, addr(PK1), 1, 25),
+                              new KeyAudit.Usage(PK2, addr(PK2), 0, 0)),
                 Collections.<KeyAudit.Reuse>emptyList());
 
         assertEquals(KeyAudit.Verdict.OK, r.verdict);
@@ -67,17 +67,18 @@ public class KeyAuditTest {
                 Collections.singletonList(new KeyAudit.LocalKey(PK1, 7, 262144)),
                 Collections.singletonList(new KeyAudit.Usage(PK1, addr(PK1), 7, 12)),
                 Collections.<KeyAudit.Reuse>emptyList());
-        assertEquals(KeyAudit.Verdict.OK, r.verdict);
+        assertEquals(KeyAudit.Verdict.MULTI_SIGNED, r.verdict);
+        assertFalse(r.rows.get(0).risk);
     }
 
     @Test
-    public void confirmedReuseAtThreeIsAmber() {
+    public void confirmedReuseAtThreeIsRed() {
         final KeyAudit.Result r = run(
                 Collections.singletonList(new KeyAudit.LocalKey(PK1, 50, 262144)),
                 Collections.singletonList(new KeyAudit.Usage(PK1, addr(PK1), 40, 90)),
                 Collections.singletonList(new KeyAudit.Reuse(addr(PK1), true, 3)));
 
-        assertEquals(KeyAudit.Verdict.REUSE_WARN, r.verdict);
+        assertEquals(KeyAudit.Verdict.REUSE_RISK, r.verdict);
         assertEquals(KeyAudit.Status.REUSED, r.rows.get(0).status());
         assertEquals(3, r.worstReuse);
     }
@@ -103,7 +104,7 @@ public class KeyAuditTest {
                               new KeyAudit.Usage(PK2, addr(PK2), 80, 200)),
                 Collections.singletonList(new KeyAudit.Reuse(addr(PK2), true, 2)));
 
-        assertEquals(KeyAudit.Verdict.REUSE_WARN, r.verdict);
+        assertEquals(KeyAudit.Verdict.REUSE_RISK, r.verdict);
         assertEquals(KeyAudit.Status.AT_RISK, r.rows.get(0).status());
         assertEquals(KeyAudit.Status.REUSED, r.rows.get(1).status());
     }
@@ -112,7 +113,7 @@ public class KeyAuditTest {
     public void reusedFalseIsNotAReuse() {
         final KeyAudit.Result r = run(
                 Collections.singletonList(new KeyAudit.LocalKey(PK1, 5, 262144)),
-                Collections.singletonList(new KeyAudit.Usage(PK1, addr(PK1), 5, 5)),
+                Collections.singletonList(new KeyAudit.Usage(PK1, addr(PK1), 1, 5)),
                 Collections.singletonList(new KeyAudit.Reuse(addr(PK1), false, 0)));
         assertEquals(KeyAudit.Verdict.OK, r.verdict);
     }
@@ -217,7 +218,8 @@ public class KeyAuditTest {
                 Collections.singletonList(new KeyAudit.Usage(PK1, addr(PK1), 9, 40)),
                 Collections.<KeyAudit.Reuse>emptyList());
 
-        assertEquals(KeyAudit.Verdict.OK, r.verdict);
+        assertEquals(KeyAudit.Verdict.MULTI_SIGNED, r.verdict);
+        assertFalse(r.rows.get(0).risk);
         assertTrue(r.rows.get(0).blockScheme);
         assertEquals(0, r.classicCount);
         assertEquals(1, r.blockCount);
@@ -247,7 +249,60 @@ public class KeyAuditTest {
                 Collections.singletonList(new KeyAudit.Usage(PK1, addr(PK1), 2, 2)),
                 Collections.singletonList(new KeyAudit.Reuse(addr(PK1), true, 2)));
 
-        assertEquals(KeyAudit.Verdict.REUSE_WARN, r.verdict);
+        assertEquals(KeyAudit.Verdict.REUSE_RISK, r.verdict);
         assertEquals(KeyAudit.Status.REUSED, r.rows.get(0).status());
+    }
+
+    @Test
+    public void singleReuseIsRed() {
+        // R1, 2026-12-16: a stake was stolen from a leaf re-used ONCE; no depth is "amber".
+        final KeyAudit.Result r = run(
+                Collections.singletonList(new KeyAudit.LocalKey(PK1, 50, 262144)),
+                Collections.singletonList(new KeyAudit.Usage(PK1, addr(PK1), 3, 3)),
+                Collections.singletonList(new KeyAudit.Reuse(addr(PK1), true, 1)));
+        assertEquals(KeyAudit.Verdict.REUSE_RISK, r.verdict);
+        assertEquals(KeyAudit.Status.REUSED, r.rows.get(0).status());
+    }
+
+    @Test
+    public void twoSignaturesAreNeverOk() {
+        // R2: an address signed in 2 blocks, not confirmed re-used, is amber "not proven safe".
+        final KeyAudit.Result r = run(
+                Arrays.asList(new KeyAudit.LocalKey(PK1, 10, 262144),
+                              new KeyAudit.LocalKey(PK2, 10, 262144)),
+                Arrays.asList(new KeyAudit.Usage(PK1, addr(PK1), 2, 2),
+                              new KeyAudit.Usage(PK2, addr(PK2), 1, 1)),
+                Arrays.asList(new KeyAudit.Reuse(addr(PK1), false, 0),
+                              new KeyAudit.Reuse(addr(PK2), false, 0)));
+        assertEquals(KeyAudit.Verdict.MULTI_SIGNED, r.verdict);
+    }
+
+    @Test
+    public void oneSignatureStaysOk() {
+        final KeyAudit.Result r = run(
+                Collections.singletonList(new KeyAudit.LocalKey(PK1, 10, 262144)),
+                Collections.singletonList(new KeyAudit.Usage(PK1, addr(PK1), 1, 1)),
+                Collections.singletonList(new KeyAudit.Reuse(addr(PK1), false, 0)));
+        assertEquals(KeyAudit.Verdict.OK, r.verdict);
+    }
+
+    @Test
+    public void precedenceIsReuseThenRiskThenMultiSigned() {
+        // R3: confirmed re-use (red) > at-risk (red) > 2+ signatures (amber) > ok.
+        final KeyAudit.Result risk = run(
+                Arrays.asList(new KeyAudit.LocalKey(PK1, 2, 262144),
+                              new KeyAudit.LocalKey(PK2, 80, 262144)),
+                Arrays.asList(new KeyAudit.Usage(PK1, addr(PK1), 9, 9),
+                              new KeyAudit.Usage(PK2, addr(PK2), 5, 5)),
+                Collections.<KeyAudit.Reuse>emptyList());
+        assertEquals(KeyAudit.Verdict.RISK_HEURISTIC, risk.verdict);
+
+        final KeyAudit.Result reuse = run(
+                Arrays.asList(new KeyAudit.LocalKey(PK1, 2, 262144),
+                              new KeyAudit.LocalKey(PK2, 80, 262144)),
+                Arrays.asList(new KeyAudit.Usage(PK1, addr(PK1), 9, 9),
+                              new KeyAudit.Usage(PK2, addr(PK2), 5, 5)),
+                Collections.singletonList(new KeyAudit.Reuse(addr(PK2), true, 1)));
+        assertEquals(KeyAudit.Verdict.REUSE_RISK, reuse.verdict);
     }
 }

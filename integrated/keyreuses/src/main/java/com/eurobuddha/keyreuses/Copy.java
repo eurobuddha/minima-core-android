@@ -48,7 +48,6 @@ final class Copy {
     static String WHY_LABEL() { return Language.msg(com.eurobuddha.minimacore.i18n.R.string.l10n_keyuses_causes).toString(); }
     static String WHY_LIST() { return Language.msg(com.eurobuddha.minimacore.i18n.R.string.l10n_keyuses_causes_body).toString(); }
     static String REUSE_RISK_TITLE() { return Language.msg(com.eurobuddha.minimacore.i18n.R.string.l10n_keyuses_reuse_title).toString(); }
-    static String REUSE_WARN_TITLE() { return Language.msg(com.eurobuddha.minimacore.i18n.R.string.l10n_keyuses_reuse_title).toString(); }
     static String RISK_TITLE() { return Language.msg(com.eurobuddha.minimacore.i18n.R.string.l10n_keyuses_risk_title).toString(); }
     static String RISK_BODY() { return Language.msg(com.eurobuddha.minimacore.i18n.R.string.l10n_keyuses_risk_body).toString(); }
     static String HOW_LABEL() { return Language.msg(com.eurobuddha.minimacore.i18n.R.string.l10n_keyuses_causes).toString(); }
@@ -65,7 +64,8 @@ final class Copy {
     static String scope(int classic, int block) { return Language.msg(com.eurobuddha.minimacore.i18n.R.string.l10n_keyuses_scope, classic, block).toString(); }
     static String coverage(long tip) { return Language.msg(com.eurobuddha.minimacore.i18n.R.string.l10n_keyuses_coverage, tip > 0 ? Long.toString(tip) : "—").toString(); }
     static String reuseRiskBody(String count) { return Language.msg(com.eurobuddha.minimacore.i18n.R.string.l10n_keyuses_reuse_body, count).toString(); }
-    static String reuseWarnBody(String count) { return Language.msg(com.eurobuddha.minimacore.i18n.R.string.l10n_keyuses_reuse_body, count).toString(); }
+    static String multiTitle() { return Language.msg(com.eurobuddha.minimacore.i18n.R.string.l10n_keyuses_multi_title).toString(); }
+    static String multiBody(String count) { return Language.msg(com.eurobuddha.minimacore.i18n.R.string.l10n_keyuses_multi_body, count).toString(); }
     static String TITLE() { return "KeyUses"; }
     static String RECO_LABEL_CLASSIC_SUFFIX() { return ""; }
     static String recoCommand(long count) { return "keyuses:" + count; }
@@ -78,5 +78,6 @@ final class Copy {
         return Language.msg(id,count).toString();
     }
     static String used(String value) { return Language.msg(com.eurobuddha.minimacore.i18n.R.string.l10n_keyuses_used,value).toString(); }
+    static String usedMulti(String value) { return Language.msg(com.eurobuddha.minimacore.i18n.R.string.l10n_keyuses_used_multi,value).toString(); }
     static String unused() { return Language.msg(com.eurobuddha.minimacore.i18n.R.string.l10n_keyuses_unused).toString(); }
 }
