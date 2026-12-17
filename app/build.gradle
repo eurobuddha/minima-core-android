@@ -447,8 +447,13 @@ android {
         // 2.2.151: Dexicon 0.4.1 (PandaPools 0.10.30) - Private deals shows "No providers online right now" instead of staying
         // blank; the Trading Account size check measures real proofs before signing (unused here: the host node signs, so
         // pools stay at 6).
-        versionCode 421
-        versionName "2.2.151"
+        // 2.2.154 (built on 2.2.151; 2.2.152 and 2.2.153 were GitHub-only and are not in this build): KeyUses audit
+        // severity. Any witness-confirmed key re-use is red at every depth (the "> 3 uses" amber tier is gone: on
+        // 2026-12-16 a matured FutureCash stake was stolen from a leaf re-used once); an address signed in 2+ blocks
+        // that is not confirmed re-used is amber "not proven safe" (chip USED ×N), never green. Precedence: re-use >
+        // counter at-risk > 2+ signatures > ok. KeyUses screen, Future Cash audit card and key rows; four languages.
+        versionCode 424
+        versionName "2.2.154"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // PANDA_SHELL: Pandamonium-style tabs (Wallet/History/Apps/Chat/Node) + the embedded

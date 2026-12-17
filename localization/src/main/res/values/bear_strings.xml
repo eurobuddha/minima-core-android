@@ -1238,7 +1238,7 @@
     <!-- Arguments: value, address -->
     <string name="l10n_future_reused_destination">"⚠ Your safe destination is a REUSED address (signed ×%1$s). Rescuing there would move your money onto another exposed key — set a fresh destination below.\n\n%2$s"</string>
     <!-- Arguments: value -->
-    <string name="l10n_future_reuse_detected">"⚠ Key-reuse risk detected (reused ×%1$s). At-risk stakes are collected and swept to your safe address."</string>
+    <string name="l10n_future_reuse_detected">"⛔ Key re-use detected (×%1$s) — move these funds now. One re-use is enough to forge: the earlier signatures are public in block-explorer archives, and on 16 Dec 2026 a matured FutureCash stake was stolen this way. At-risk stakes are collected and swept to your safe address; move everything else on the affected keys to a brand-new seed."</string>
     <string name="l10n_future_risk_recorded" formatted="false">"Key-reuse risk is recorded for this wallet. Review the key details and your rescue destination."</string>
     <!-- Arguments: time -->
     <string name="l10n_future_last_good_audit">"Using your last good audit (%1$s) — collecting continues."</string>
@@ -8311,9 +8311,9 @@
     <string name="l10n_keyuses_reused" formatted="false">"REUSED"</string>
     <string name="l10n_keyuses_risk_title" formatted="false">"Classic counter is behind recorded usage"</string>
     <string name="l10n_keyuses_risk_body" formatted="false">"The archive shows more spend blocks than the stored classic counter. Review these keys before signing again. Block-based leaf positions are not compared with spend counts."</string>
-    <string name="l10n_keyuses_reuse_title" formatted="false">"One-time key reuse detected"</string>
+    <string name="l10n_keyuses_reuse_title" formatted="false">"Key re-use detected — move these funds now"</string>
     <!-- Arguments: value -->
-    <string name="l10n_keyuses_reuse_body">"The witness index reports repeated use of a one-time key; maximum reported depth: %1$s. Review the affected addresses before further use."</string>
+    <string name="l10n_keyuses_reuse_body">"One or more of these addresses is on the witness-confirmed reuse list (worst case: %1$s uses). A one-time leaf is only secure if it signs once. One re-use is enough to forge: the earlier signatures are public in block-explorer archives, and on 16 Dec 2026 a matured FutureCash stake was stolen from an address whose leaf had been re-used just once. Move all funds from the affected addresses to a wallet from a brand-new seed now, and retire the old keys."</string>
     <string name="l10n_keyuses_causes" formatted="false">"Common causes"</string>
     <string name="l10n_keyuses_causes_body" formatted="false">"Independent signers using the same seed, restoring an old counter, or restoring an older wallet snapshot can reuse a one-time key. This audit never changes counters or signs transactions."</string>
     <string name="l10n_keyuses_block_note" formatted="false">"Block-based keys use a block-derived leaf position. A classic keyuses recovery estimate does not apply to these keys."</string>
@@ -8333,6 +8333,11 @@
     <!-- Arguments: value -->
     <string name="l10n_keyuses_used">"USED %1$s"</string>
     <string name="l10n_keyuses_unused" formatted="false">"UNUSED"</string>
+    <!-- Arguments: value -->
+    <string name="l10n_keyuses_used_multi">"USED ×%1$s"</string>
+    <string name="l10n_keyuses_multi_title" formatted="false">"Address signed more than once — not proven safe"</string>
+    <!-- Arguments: value -->
+    <string name="l10n_keyuses_multi_body">"%1$s address(es) here have signed in 2 or more blocks. That is safe only if every signature used a fresh one-time leaf. The witness archive found no leaf signed twice, but it cannot see every past signature (nothing before Aug 2024). If this seed was ever restored with too low a keyuses, run on two devices, or rolled back, treat it as re-used and move the funds to a brand-new seed."</string>
     <string name="l10n_vestr_unsafe_contract" formatted="false">"Unsafe or invalid contract data. No command was sent."</string>
     <string name="l10n_salon_restore_source_help" formatted="false">"Restore page content from your hosting. You can enter a new HTTPS profile.json URL if the page moved. It must match your Salon token and handle. Your messaging keys, payment address and hosting logins are kept."</string>
     <string name="l10n_salon_restore_source_https" formatted="false">"Enter a valid HTTPS profile.json URL without login details or a fragment."</string>

@@ -106,8 +106,13 @@ public class DualKeyAuditScreenTest {
 
                     cfg.set(Cfg.ATRISK_ADDRS, "[]");
                     field("lastAudit").set(a, result(true, 12));
-                    assertTrue(card(a, "auditCard").contains("No known key reuse was found in the checked keys"));
-                    assertFalse(card(a, "keyTableCard").contains("Not fully checked"));
+                    // Both fixture addresses signed in 2+ blocks: amber "not proven safe", never the green clear line.
+                    String multi = card(a, "auditCard");
+                    assertTrue(multi, multi.contains("Address signed more than once"));
+                    assertFalse(multi, multi.contains("No known key reuse was found"));
+                    String rows = card(a, "keyTableCard");
+                    assertTrue(rows, rows.contains("USED ×10") && rows.contains("USED ×2"));
+                    assertFalse(rows, rows.contains("Not fully checked"));
                 } catch (Exception e) { throw new AssertionError(e); }
             });
             assertNull("Audit display checks must not start a node", MinimaService.minima);

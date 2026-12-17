@@ -255,15 +255,15 @@ public class MainActivity extends AppCompatActivity {
                 title = Copy.REUSE_RISK_TITLE();
                 body = Copy.reuseRiskBody(num(r.worstReuse));
                 break;
-            case REUSE_WARN:
-                color = Design.WARN;
-                title = Copy.REUSE_WARN_TITLE();
-                body = Copy.reuseWarnBody(num(r.worstReuse));
-                break;
             case RISK_HEURISTIC:
                 color = Design.RISK;
                 title = Copy.RISK_TITLE();
                 body = Copy.RISK_BODY();
+                break;
+            case MULTI_SIGNED:   // 2+ signatures: never green (mds/keyuses phrase v0.1.9)
+                color = Design.WARN;
+                title = Copy.multiTitle();
+                body = Copy.multiBody(num(r.multiSigned));
                 break;
             default:
                 color = r.publicComplete ? Design.OK : Design.WARN;
@@ -294,7 +294,7 @@ public class MainActivity extends AppCompatActivity {
         // Confirmed re-use gets the "why this happened" list; the advice there is migrate, not
         // resync better, so it deliberately does NOT show the keyuses recommendation
         // (index.html:288, :297).
-        if (r.verdict == KeyAudit.Verdict.REUSE_RISK || r.verdict == KeyAudit.Verdict.REUSE_WARN) {
+        if (r.verdict == KeyAudit.Verdict.REUSE_RISK) {
             card.addView(insetBlock(Copy.WHY_LABEL(), Copy.WHY_LIST(), false));
         } else if (r.verdict == KeyAudit.Verdict.RISK_HEURISTIC) {
             card.addView(insetBlock(Copy.HOW_LABEL(), Copy.HOW_LIST(), false));
@@ -456,10 +456,9 @@ public class MainActivity extends AppCompatActivity {
         final String label;
         final int fg, bg;
         switch (r.reused ? KeyAudit.Status.REUSED : r.risk ? KeyAudit.Status.AT_RISK : r.publicChecked ? KeyAudit.Status.OK : KeyAudit.Status.UNKNOWN) {
-            case REUSED:
-                final boolean red = r.reuseCount > KeyAudit.REUSE_RED_ABOVE;
-                fg = red ? Design.RISK : Design.WARN;
-                bg = red ? Design.RISK_SOFT : Design.WARN_SOFT;
+            case REUSED:   // any re-use is red: one is enough to forge
+                fg = Design.RISK;
+                bg = Design.RISK_SOFT;
                 label = Copy.reused() + (r.reuseCount > 0 ? " ×" + r.reuseCount : "");
                 break;
             case AT_RISK:
@@ -470,9 +469,15 @@ public class MainActivity extends AppCompatActivity {
             case UNKNOWN:
                 fg=Design.WARN; bg=Design.WARN_SOFT; label=Copy.unknown(); break;
             default:
-                fg = Design.OK;
-                bg = Design.OK_SOFT;
-                label = r.sigs>0 ? Copy.used(num(r.sigs)) : Copy.unused();
+                if (r.sigs > 1) {   // signed in 2+ blocks: not proven safe, never green
+                    fg = Design.WARN;
+                    bg = Design.WARN_SOFT;
+                    label = Copy.usedMulti(num(r.sigs));
+                } else {
+                    fg = Design.OK;
+                    bg = Design.OK_SOFT;
+                    label = r.sigs>0 ? Copy.used(num(r.sigs)) : Copy.unused();
+                }
                 break;
         }
 

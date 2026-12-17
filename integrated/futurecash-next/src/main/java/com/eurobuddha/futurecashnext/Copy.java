@@ -49,29 +49,16 @@ final class Copy {
             + "•  A restore/re-sync set <tt>keyuses</tt> <b>below</b> the key's true prior usage.<br><br>"
             + "•  A wallet snapshot was <b>rolled back</b> past signatures already broadcast.";
 
-    static final String REUSE_RISK_TITLE = "⛔ Key re-use detected — migrate your funds";
+    static final String REUSE_RISK_TITLE = "⛔ Key re-use detected — move your funds now";
 
+    /** Any re-use is red: one is enough to forge (mds/keyuses minidapp v0.1.56). */
     static String reuseRiskBody(String worst) {
-        return "One or more of your keys has signed several transactions with the <b>same one-time "
-                + "leaf</b> (worst case: <b>" + worst + " uses</b>). Each reuse leaks more of that key, "
-                + "so forging a new signature gets <b>exponentially easier</b> — at this level it "
-                + "approaches practical for anyone who also obtains the raw signatures. Those "
-                + "signatures are pruned from the chain and not publicly available today, so this is "
-                + "a <b>latent</b> exposure, not a confirmed theft — but it should not be relied on. "
-                + "<b>Move all funds from the affected address(es) to a wallet from a brand-new seed, "
-                + "and retire the old key.</b>";
-    }
-
-    static final String REUSE_WARN_TITLE = "⚠ Key re-use detected — reduced security";
-
-    static String reuseWarnBody(String worst) {
         return "One or more of your keys has signed more than once with the <b>same one-time leaf</b> "
-                + "(worst case: <b>" + worst + " uses</b>). A one-time key is only fully secure if it "
-                + "signs once, so this reuse reduces its security margin. Forging still requires the "
-                + "raw signature values (pruned from the chain, not public) plus purpose-built "
-                + "tooling, so it is not an immediate loss — but the margin is gone and further reuse "
-                + "compounds it. <b>Migrate the affected funds to a fresh seed as a precaution</b> and "
-                + "don't sign from the old key again.";
+                + "(worst case: <b>" + worst + " uses</b>). <b>One re-use is enough to forge:</b> the "
+                + "earlier signatures are public in block-explorer archives, and on 16 Dec 2026 a "
+                + "matured FutureCash stake was stolen from an address whose leaf had been re-used just "
+                + "once. <b>Move all funds from the affected address(es) to a wallet from a brand-new "
+                + "seed now, and retire the old key.</b>";
     }
 
     static final String RISK_TITLE = "⚠ Re-use detected — this node's key is at risk";
@@ -143,16 +130,14 @@ final class Copy {
             + "<b>Re-using a leaf</b> — signing two different transactions with the same one-time key "
             + "— <b>weakens</b> that key. A one-time signature only stays secure if it signs once; "
             + "each reuse leaks more of the secret, so forging a fresh signature becomes "
-            + "progressively easier — roughly <b>exponentially</b> with the number of reuses. One "
-            + "reuse meaningfully reduces the security margin; many reuses can make forgery "
-            + "practical.<br><br>"
+            + "progressively easier — roughly <b>exponentially</b> with the number of reuses. In "
+            + "practice <b>one reuse is already enough</b> to forge.<br><br>"
 
-            + "This is <b>not</b> an instant \"anyone can drain it\" break. To actually forge, an "
-            + "attacker also needs the <b>raw signature values</b> (which are pruned from the chain "
-            + "and not publicly available) <i>and</i> a purpose-built forging harness. So a re-used "
-            + "key is best treated as a <b>latent vulnerability that grows with each reuse</b> — not "
-            + "a guaranteed loss. The safe response is to migrate the funds to a fresh seed, and the "
-            + "more times a key has been re-used, the more urgent that becomes.<br><br>"
+            + "The earlier signatures are <b>public</b>: block-explorer archives keep every witness, "
+            + "and forging tools are in active use. On 16 Dec 2026 a matured FutureCash stake was "
+            + "stolen one block after it paid out, from an address whose leaf had been re-used just "
+            + "once. Treat any re-used key as <b>compromised</b> and move its funds to a fresh seed "
+            + "straight away.<br><br>"
 
             + "It almost always comes from <b>human error</b>, not a Minima bug:<br><br>"
             + "•  Running <b>two nodes/signers on the same seed</b> (each issues leaves 0,1,2… on its own).<br><br>"

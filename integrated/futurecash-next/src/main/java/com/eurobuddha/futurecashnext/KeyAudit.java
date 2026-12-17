@@ -29,9 +29,6 @@ public final class KeyAudit {
     /** Safety margin added to the recommended keyuses (index.html:155). */
     public static final int KEYUSES_MARGIN = 256;
 
-    /** Reuse depth above which the verdict escalates from amber to red (index.html:270, :333). */
-    public static final int REUSE_RED_ABOVE = 3;
-
     /** How close to maxuses a key may get before we warn about exhaustion. See Result.exhaustion. */
     public static final int EXHAUSTION_SLACK = 1000;
 
@@ -125,10 +122,12 @@ public final class KeyAudit {
         OK,
         /** Chain shows more signatures than the node's counter on at least one key. */
         RISK_HEURISTIC,
-        /** Witness-confirmed reuse, worst depth <= REUSE_RED_ABOVE. */
-        REUSE_WARN,
-        /** Witness-confirmed reuse, worst depth > REUSE_RED_ABOVE. */
-        REUSE_RISK
+        /** Witness-confirmed reuse at any depth: one re-use is enough to forge (a FutureCash stake
+         *  was stolen that way on 2026-12-16), so there is no amber tier. */
+        REUSE_RISK,
+        /** No reuse and no counter risk, but an address signed in 2+ blocks: not proven safe, since
+         *  the witness archive cannot see every past signature. Amber, never OK. */
+        MULTI_SIGNED
     }
 
     public enum Status { OK, AT_RISK, REUSED, UNKNOWN }
@@ -184,10 +183,12 @@ public final class KeyAudit {
         public final boolean complete;
         public final boolean publicComplete;
         public final int classicKeys, blockKeys, unknownKeys;
+        /** Addresses not confirmed re-used and not at risk that signed in 2 or more blocks. */
+        public final int multiSigned;
 
         Result(List<Row> rows, Verdict verdict, long worstReuse, long recommendedKeyUses,
                boolean derivationMismatch, boolean exhaustion) {
-            int classic = 0, block = 0, unknown = 0;
+            int classic = 0, block = 0, unknown = 0, multi = 0;
             boolean all = !rows.isEmpty() && !derivationMismatch;
             boolean allPublic = all;
             for (Row row : rows) {
@@ -196,8 +197,10 @@ public final class KeyAudit {
                 else unknown++;
                 all &= row.checked;
                 allPublic &= row.publicChecked;
+                if (!row.reused && !row.risk && row.sigs >= 2) multi++;
             }
             classicKeys = classic; blockKeys = block; unknownKeys = unknown;
+            multiSigned = multi;
             complete = all;
             publicComplete = allPublic;
             this.rows = rows;
@@ -239,7 +242,7 @@ public final class KeyAudit {
         }
 
         final List<Row> rows = new ArrayList<>(localKeys.size());
-        boolean anyRisk = false, anyReuse = false, mismatch = false, exhaustion = false;
+        boolean anyRisk = false, anyReuse = false, anyMulti = false, mismatch = false, exhaustion = false;
         long recommended = 0, worstReuse = 0;
 
         for (int i = 0; i < localKeys.size(); i++) {
@@ -259,6 +262,7 @@ public final class KeyAudit {
 
             final long sigs = u == null ? 0 : u.spendBlocks;
             final long coins = u == null ? 0 : u.spentCoins;
+            if (sigs >= 2) anyMulti = true;
 
             // The /reuse lookup keys on the address we actually sent — our own derivation, falling
             // back to the server's echo if the key was malformed and we could not derive one.
@@ -287,12 +291,14 @@ public final class KeyAudit {
                             && d.hex.equalsIgnoreCase(u.address)));
         }
 
-        // Precedence: confirmed reuse beats the heuristic (index.html:269-326).
+        // Precedence: confirmed reuse > counter heuristic > signed in 2+ blocks > OK.
         final Verdict verdict;
         if (anyReuse) {
-            verdict = worstReuse > REUSE_RED_ABOVE ? Verdict.REUSE_RISK : Verdict.REUSE_WARN;
+            verdict = Verdict.REUSE_RISK;
         } else if (anyRisk) {
             verdict = Verdict.RISK_HEURISTIC;
+        } else if (anyMulti) {
+            verdict = Verdict.MULTI_SIGNED;
         } else {
             verdict = Verdict.OK;
         }

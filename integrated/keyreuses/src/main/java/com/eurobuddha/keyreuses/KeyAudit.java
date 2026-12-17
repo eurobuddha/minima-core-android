@@ -29,9 +29,6 @@ public final class KeyAudit {
     /** Safety margin added to the recommended keyuses (index.html:155). */
     public static final int KEYUSES_MARGIN = 256;
 
-    /** Reuse depth above which the verdict escalates from amber to red (index.html:270, :333). */
-    public static final int REUSE_RED_ABOVE = 3;
-
     /** How close to maxuses a key may get before we warn about exhaustion. See Result.exhaustion. */
     public static final int EXHAUSTION_SLACK = 1000;
 
@@ -93,10 +90,11 @@ public final class KeyAudit {
         OK,
         /** Chain shows more signatures than the node's counter on at least one key. */
         RISK_HEURISTIC,
-        /** Witness-confirmed reuse, worst depth <= REUSE_RED_ABOVE. */
-        REUSE_WARN,
-        /** Witness-confirmed reuse, worst depth > REUSE_RED_ABOVE. */
-        REUSE_RISK
+        /** Witness-confirmed reuse at any depth: one re-use is enough to forge (a FutureCash stake
+         *  was stolen that way on 2026-12-16), so there is no amber tier. */
+        REUSE_RISK,
+        /** No reuse and no counter risk, but an address signed in 2+ blocks: not proven safe. */
+        MULTI_SIGNED
     }
 
     public enum Status { OK, AT_RISK, REUSED }
@@ -190,7 +188,7 @@ public final class KeyAudit {
         }
 
         final List<Row> rows = new ArrayList<>(localKeys.size());
-        boolean anyRisk = false, anyReuse = false, mismatch = false, exhaustion = false;
+        boolean anyRisk = false, anyReuse = false, anyMulti = false, mismatch = false, exhaustion = false;
         long recommended = 0, worstReuse = 0;
         int classicCount = 0, blockCount = 0;
 
@@ -215,6 +213,7 @@ public final class KeyAudit {
 
             final long sigs = u == null ? 0 : u.spendBlocks;
             final long coins = u == null ? 0 : u.spentCoins;
+            if (sigs >= 2) anyMulti = true;
 
             // The /reuse lookup keys on the address we actually sent — our own derivation, falling
             // back to the server's echo if the key was malformed and we could not derive one.
@@ -236,12 +235,14 @@ public final class KeyAudit {
                     risk, confirmedReuse, r == null ? 0 : r.reuseCount, blk));
         }
 
-        // Precedence: confirmed reuse beats the heuristic (index.html:269-326).
+        // Precedence: confirmed reuse > counter heuristic > signed in 2+ blocks > OK.
         final Verdict verdict;
         if (anyReuse) {
-            verdict = worstReuse > REUSE_RED_ABOVE ? Verdict.REUSE_RISK : Verdict.REUSE_WARN;
+            verdict = Verdict.REUSE_RISK;
         } else if (anyRisk) {
             verdict = Verdict.RISK_HEURISTIC;
+        } else if (anyMulti) {
+            verdict = Verdict.MULTI_SIGNED;
         } else {
             verdict = Verdict.OK;
         }
