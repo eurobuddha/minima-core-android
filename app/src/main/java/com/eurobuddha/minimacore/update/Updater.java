@@ -54,8 +54,9 @@ public final class Updater {
 
     public interface Listener { void onUpdateChanged(); }
 
-    /** Every app we publish is signed with this certificate (same constant as apks/pandaapps PackageUtil). */
-    static final String FAMILY_CERT_SHA256 = "eca1383c9d27683a281fbe6355356267877dc2dd14d963d7cc289ca0700e517f";
+    /** The certificate an update must carry: the Minima family key for the three bears (same constant as apks/pandaapps
+     *  PackageUtil); PandaMinima pins its own key, and an empty pin accepts no update (2.2.158, app/build.gradle). */
+    static final String FAMILY_CERT_SHA256 = com.eurobuddha.minimacore.BuildConfig.UPDATE_CERT_SHA256;
     private static final String PREFS = "app_update";
     /** A clean stop runs `quit compact:true`; a large store can take a while, but an install never waits for ever. */
     private static final long NODE_STOP_MS = 120_000L;
@@ -493,7 +494,7 @@ public final class Updater {
         if (sigs == null || sigs.length != 1) return Language.msg(l10n_update_error_signer, "-");
         try {
             String cert = UpdateCheck.hex(MessageDigest.getInstance("SHA-256").digest(sigs[0].toByteArray()));
-            return FAMILY_CERT_SHA256.equals(cert) ? null : Language.msg(l10n_update_error_signer, cert);
+            return !FAMILY_CERT_SHA256.isEmpty() && FAMILY_CERT_SHA256.equals(cert) ? null : Language.msg(l10n_update_error_signer, cert);
         } catch (Exception e) { return Language.msg(l10n_update_error_signer, "-"); }
     }
 

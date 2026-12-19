@@ -57,7 +57,7 @@ final class KeetsLink {
         String relative=tokenPath(stat);
         JSONObject file=await(cb -> api.file("get",relative,null,null,cb));
         Uri uri=Uri.parse(file.getString("uri"));
-        boolean internal="com.eurobuddha.pandamonium".equals(ctx.getPackageName());
+        boolean internal="com.eurobuddha.pandamonium".equals(ctx.getPackageName())||"ltd.pickledigital.pandaminima".equals(ctx.getPackageName());
         if(!"content".equals(uri.getScheme()) && !(internal && "file".equals(uri.getScheme())))
             throw new IOException("Invalid node file response");
         byte[] raw;

@@ -463,8 +463,11 @@ android {
         // 2.2.157 (review of 2.2.156, M1): Dexicon is told its host's name (HostMode.install with IntegratedApps.BRAND), so in
         // BlackBear its texts - including "Never clear BlackBear's storage or uninstall it" - name BlackBear, not Pandamonium.
         // Pandamonium passes "Pandamonium": unchanged. The ru/uk/zh templates already carry the name as {0}.
-        versionCode 427
-        versionName "2.2.157"
+        // 2.2.158: PandaMinima (owner, 19 Dec 2026): one app for the three bears, new id ltd.pickledigital.pandaminima and a
+        // NEW signing key (the family key is lost). This version adds the flavour, its own signing slot (never the family
+        // key), a per-flavour update-certificate pin and the in-process host id; onboarding comes next.
+        versionCode 428
+        versionName "2.2.158"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.
@@ -478,6 +481,11 @@ android {
         buildConfigField "boolean", "PANDA_SHELL", "false"
         // Brand line under the Node-screen "Minima Core" title ("" = none).
         buildConfigField "String", "SHELL_BRAND", "\"\""
+        // PANDAMINIMA (2.2.158): the one-app build. INVARIANT: PANDAMINIMA ⇒ PANDAMONIUM (it is Pandamonium plus onboarding).
+        buildConfigField "boolean", "PANDAMINIMA", "false"
+        // The certificate every in-app update must be signed with: the Minima family key for the three bears. PandaMinima
+        // pins its own (new) key; empty = no in-app update is accepted.
+        buildConfigField "String", "UPDATE_CERT_SHA256", "\"eca1383c9d27683a281fbe6355356267877dc2dd14d963d7cc289ca0700e517f\""
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -521,6 +529,23 @@ android {
             buildConfigField "boolean", "PANDA_SHELL", "true"
             buildConfigField "int", "NODE_PORT", "25001"
         }
+        pandaminima {
+            dimension "keymode"
+            // 2.2.158: PandaMinima - Pandamonium's build (every integrated app, Classic switch, managed args) under a new id
+            // and a new key. Fresh installs only: nothing here updates a bear.
+            applicationId "ltd.pickledigital.pandaminima"
+            versionNameSuffix "-PandaMinima"
+            buildConfigField "boolean", "BLOCK_KEYUSES", "true"
+            buildConfigField "boolean", "PANDAMONIUM", "true"
+            buildConfigField "boolean", "PANDAMINIMA", "true"
+            buildConfigField "boolean", "INTEGRATED", "true"
+            buildConfigField "boolean", "PANDA_SHELL", "true"
+            buildConfigField "String", "SHELL_BRAND", "\"PandaMinima\""
+            buildConfigField "int", "NODE_PORT", "29001"
+            // The PandaMinima release certificate's SHA-256 goes here once the owner has made the key. Until then no
+            // in-app update is accepted (Updater compares against this value).
+            buildConfigField "String", "UPDATE_CERT_SHA256", "\"\""
+        }
     }
 
     // BlackBear (block) and Pandamonium share the Pandamonium-style shell code (e.g. the History
@@ -537,6 +562,11 @@ android {
         // Their unit tests (the Dexicon tab's translations and in-flight line, the tab refresh on resume) run for both.
         testBlock.java.srcDirs += 'src/testIntegrated/java'
         testPandamonium.java.srcDirs += 'src/testIntegrated/java'
+        // 2.2.158: PandaMinima is Pandamonium's build: the same shared sets plus Pandamonium's own sources and tests. Its
+        // resources (name, launcher colour, restore text) and manifest are its own (src/pandaminima).
+        pandaminima.java.srcDirs += ['src/pandaShell/java', 'src/integrated/java', 'src/pandamonium/java']
+        pandaminima.assets.srcDirs += 'src/integrated/assets'
+        testPandaminima.java.srcDirs += ['src/testIntegrated/java', 'src/testPandamonium/java']
     }
 
     signingConfigs {
@@ -550,6 +580,17 @@ android {
                 storePassword project.findProperty('MINIMA_FAMILY_RELEASE_STORE_PASSWORD')
                 keyAlias project.findProperty('MINIMA_FAMILY_RELEASE_KEY_ALIAS')
                 keyPassword project.findProperty('MINIMA_FAMILY_RELEASE_KEY_PASSWORD')
+            }
+        }
+        // 2.2.158: PandaMinima's own key (ltd.pickledigital). Same rule: credentials only in ~/.gradle/gradle.properties.
+        // PandaMinima is NEVER signed with the family key: without these props its release packaging fails (below).
+        pandaminimaRelease {
+            def pmFile = project.findProperty('PANDAMINIMA_RELEASE_STORE_FILE')
+            if (pmFile != null) {
+                storeFile file(pmFile)
+                storePassword project.findProperty('PANDAMINIMA_RELEASE_STORE_PASSWORD')
+                keyAlias project.findProperty('PANDAMINIMA_RELEASE_KEY_ALIAS')
+                keyPassword project.findProperty('PANDAMINIMA_RELEASE_KEY_PASSWORD')
             }
         }
     }
@@ -602,6 +643,27 @@ android.productFlavors.all { f ->
     }
     if (ig == 'true' && ps != 'true') {
         throw new GradleException("Flavor '${f.name}': INTEGRATED=true requires PANDA_SHELL=true")
+    }
+    // 2.2.158: PandaMinima is Pandamonium plus onboarding.
+    if (f.buildConfigFields['PANDAMINIMA']?.value == 'true' && pm != 'true') {
+        throw new GradleException("Flavor '${f.name}': PANDAMINIMA=true requires PANDAMONIUM=true")
+    }
+}
+
+// 2.2.158: PandaMinima release builds sign with PandaMinima's own key, never the family key (signingConfigs.release).
+androidComponents {
+    onVariants(selector().withFlavor(new kotlin.Pair('keymode', 'pandaminima')).withBuildType('release')) { v ->
+        v.signingConfig.setConfig(android.signingConfigs.pandaminimaRelease)
+    }
+}
+tasks.configureEach { t ->
+    if (t.name == 'packagePandaminimaRelease' || t.name == 'packagePandaminimaReleaseBundle') {
+        t.doFirst {
+            if (project.findProperty('PANDAMINIMA_RELEASE_STORE_FILE') == null) {
+                throw new GradleException("PandaMinima release needs its own key: set PANDAMINIMA_RELEASE_STORE_FILE, " +
+                        "_STORE_PASSWORD, _KEY_ALIAS, _KEY_PASSWORD in ~/.gradle/gradle.properties (never the family key)")
+            }
+        }
     }
 }
 
@@ -671,6 +733,7 @@ dependencies {
     testImplementation 'org.robolectric:robolectric:4.14.1'
     testImplementation 'org.json:json:20240303'
     testPandamoniumImplementation 'org.web3j:crypto:4.9.8'
+    testPandaminimaImplementation 'org.web3j:crypto:4.9.8'
     testImplementation 'org.mockito:mockito-core:5.12.0'
     androidTestImplementation libs.ext.junit
     androidTestImplementation libs.espresso.core
@@ -708,6 +771,9 @@ dependencies {
     pandamoniumImplementation project(':integrated-keyreuses')
     pandamoniumImplementation project(':integrated-faucet')
 }
+
+// 2.2.158: PandaMinima links exactly what Pandamonium links (one list, read from Pandamonium's own configuration).
+configurations.pandaminimaImplementation.extendsFrom(configurations.pandamoniumImplementation)
 
 // Verify the packaged bytes, including code/data sections after Android strips symbols.
 android.applicationVariants.all { variant ->

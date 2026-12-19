@@ -715,7 +715,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void openNode() {
-        Intent i = getPackageManager().getLaunchIntentForPackage(NODE_PACKAGE);
+        Intent i = getPackageManager().getLaunchIntentForPackage(getPackageName());
         if (i == null) i = getPackageManager().getLaunchIntentForPackage("com.eurobuddha.minimablock");
         if (i == null) i = getPackageManager().getLaunchIntentForPackage("com.eurobuddha.pandamonium");
         if (i != null) {

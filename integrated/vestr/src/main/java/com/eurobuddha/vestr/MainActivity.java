@@ -221,7 +221,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void openMinimaCore() {
-        Intent launch = getPackageManager().getLaunchIntentForPackage(NODE_PKG);
+        Intent launch = getPackageManager().getLaunchIntentForPackage(getPackageName());
         if (launch == null) launch = getPackageManager().getLaunchIntentForPackage("com.eurobuddha.minimablock");
         if (launch == null) launch = getPackageManager().getLaunchIntentForPackage("com.eurobuddha.pandamonium");
         if (launch != null) startActivity(launch);

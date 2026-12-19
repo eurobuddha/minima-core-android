@@ -1,5 +1,7 @@
 package com.eurobuddha.minimaapi.direct;
 
+import com.eurobuddha.minimaapi.MinimaAPIMessages;
+
 import android.content.Context;
 import android.net.Uri;
 import android.os.Handler;
@@ -28,11 +30,12 @@ public final class DirectNodeApi {
     private static final long RETENTION_MS = 10 * 60_000L; // existing PandaDEX late-result window
 
     public DirectNodeApi(Context context, MinimaAPIListener registration) {
-        // In-process node access is for trusted bundled code only: Pandamonium (integrated apps)
-        // and BlackBear (the History tab). Both ship the embedded node in their own package.
+        // In-process node access is for trusted bundled code only: Pandamonium and PandaMinima (integrated apps)
+        // and BlackBear (History, Dexicon, ETH Wallet). Each ships the embedded node in its own package.
         String pkg = context.getPackageName();
-        if (!"com.eurobuddha.pandamonium".equals(pkg) && !"com.eurobuddha.minimablock".equals(pkg))
-            throw new IllegalArgumentException("Direct node access is only available inside Pandamonium or BlackBear");
+        if (!"com.eurobuddha.pandamonium".equals(pkg) && !"com.eurobuddha.minimablock".equals(pkg)
+                && !MinimaAPIMessages.PANDAMINIMA_PACKAGE.equals(pkg))
+            throw new IllegalArgumentException("Direct node access is only available inside Pandamonium, PandaMinima or BlackBear");
         main.post(() -> { if (!closed && registration != null) deliverSafely(registration, LocalJson.ready(backend != null && backend.ready())); });
     }
     public void Command(String command, MinimaAPIListener listener) {

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.2.158: PandaMinima shares Pandamonium's code (src/pandamonium/java); its manifest additions are the same. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <!-- The Dexicon tab lives inside this Activity: a recreate (rotation, Fold unfold) would destroy its screen mid-trade.
+             uiMode stays out: values-night re-themes the host. -->
+        <activity android:name="com.eurobuddha.minimacore.main.MainActivity"
+            tools:replace="android:configChanges"
+            android:configChanges="locale|layoutDirection|screenLayout|orientation|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <activity android:name="com.eurobuddha.minimacore.integrated.MallActivity"
+            android:exported="false"
+            android:configChanges="locale|layoutDirection|screenLayout" />
+    </application>
+</manifest>

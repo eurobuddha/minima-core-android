@@ -8,7 +8,9 @@ import static com.eurobuddha.minimacore.i18n.R.string.*;
 final class IntegratedApps {
     private IntegratedApps() {}
 
-    static final String BRAND = "Pandamonium";
+    // 2.2.158: PandaMinima shares this file; it names itself through SHELL_BRAND (Pandamonium's is empty: unchanged).
+    static final String BRAND = com.eurobuddha.minimacore.BuildConfig.SHELL_BRAND.isEmpty()
+            ? "Pandamonium" : com.eurobuddha.minimacore.BuildConfig.SHELL_BRAND;
 
     static boolean isWalletScreen(android.app.Activity activity) { return activity instanceof com.eurobuddha.wallet.MainActivity; }
 

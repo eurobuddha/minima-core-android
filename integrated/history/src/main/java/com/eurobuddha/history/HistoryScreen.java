@@ -500,7 +500,7 @@ public final class HistoryScreen extends android.view.ContextThemeWrapper {
     public Ownership ownership() { return own; }
 
     private void openMinimaCore() {
-        Intent launch = getPackageManager().getLaunchIntentForPackage(NODE_PKG);
+        Intent launch = getPackageManager().getLaunchIntentForPackage(getPackageName());
         if (launch == null) launch = getPackageManager().getLaunchIntentForPackage("com.eurobuddha.minimablock");
         if (launch == null) launch = getPackageManager().getLaunchIntentForPackage("com.eurobuddha.pandamonium");
         if (launch != null) startActivity(launch);

@@ -61,6 +61,8 @@ public class MinimaAPIMessages {
      */
     public static final String BLOCK_PACKAGE        = "com.eurobuddha.minimablock";
     public static final String PANDAMONIUM_PACKAGE  = "com.eurobuddha.pandamonium";
+    /** 2.2.158: the one-app build (new key). In-process only: NOT in NODES, so no old-key companion connects to it. */
+    public static final String PANDAMINIMA_PACKAGE  = "ltd.pickledigital.pandaminima";
     public static final String OFFICIAL_PACKAGE     = "org.minima.core";
     public static final String LEGACY_PACKAGE       = "org.minimarex.minimacore";
 

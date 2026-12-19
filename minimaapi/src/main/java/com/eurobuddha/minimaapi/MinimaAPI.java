@@ -114,7 +114,7 @@ public class MinimaAPI {
     public MinimaAPI(Context zContext, MinimaAPIListener zRegisterListener){
         mContext = zContext;
         mPackage = zContext.getPackageName();
-        if ("com.eurobuddha.pandamonium".equals(mPackage))
+        if ("com.eurobuddha.pandamonium".equals(mPackage) || MinimaAPIMessages.PANDAMINIMA_PACKAGE.equals(mPackage))
             throw new IllegalStateException("Bundled apps must use DirectNodeApi; internal IPC is disabled");
 
         //Create the 2 IDs
