@@ -110,6 +110,9 @@ public class OnboardingActivity extends AppCompatActivity {
         button(true, R.string.l10n_onboard_classic, v -> keep());
         button(false, R.string.l10n_onboard_block, v -> { route = BLOCK; apps(); });
         button(false, R.string.l10n_onboard_unsure, v -> Language.setText(note, Language.msg(R.string.l10n_onboard_unsure_help)));
+        // 2.2.164: moving from one of the old apps (they cannot be updated: their signing key is lost).
+        button(false, R.string.l10n_onboard_move_title, v -> com.eurobuddha.minimacore.utils.logger.showDialog(this,
+                Language.msg(R.string.l10n_onboard_move_title), Language.msg(R.string.l10n_onboard_move_body)));
     }
 
     private void keep() {

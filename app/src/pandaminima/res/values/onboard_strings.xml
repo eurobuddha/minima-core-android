@@ -30,4 +30,7 @@
     <string name="l10n_keyhealth_lower_body">"%1$s is below the safe number %2$s. A lower number can sign again with a one-time key that was already used, which exposes it. Use %2$s unless you are certain."</string>
     <string name="l10n_keyhealth_use_safe">"Use %1$s"</string>
     <string name="l10n_keyhealth_override" formatted="false">"Use my number anyway"</string>
+    <!-- 2.2.164: Moving from a Bear -->
+    <string name="l10n_onboard_move_title" formatted="false">"Moving from PandaBear, BlackBear or Pandamonium?"</string>
+    <string name="l10n_onboard_move_body" formatted="false">"1. In the old app, finish every open swap and trade first. Nothing may be in flight when you move.\n\n2. Write down the old wallet\'s recovery phrase and its key uses (Minima Core page).\n\n3. Choose one way:\n• Send your funds from the old app to a new PandaMinima wallet, or\n• Stop the old app\'s node and uninstall the old app, then restore the same phrase here.\n\n4. Never run the old app and PandaMinima with the same phrase at the same time.\n\n5. Key mode: PandaBear is Classic, BlackBear is Block, Pandamonium is Block unless you switched it to Classic. Pick the same one here.\n\n6. On the restore screen, tap “Check this phrase in the KeyUses archive” and enter the higher of the old app’s key uses and the archive minimum.\n\n7. Your ETH address comes from the same phrase, so it stays the same."</string>
 </resources>
