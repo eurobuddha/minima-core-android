@@ -377,6 +377,31 @@ public class NeverLockedSellTest {
 
     private void twoEmptyReadingsAfter(int b) { pass(b); pass(b + SwapEngine.LOCK_GONE_CONFIRM_BLOCKS); assertEquals(1, count(SwapDb.EV_LOCK_ABSENT)); }
 
+    /** 2.2.163, the owner's Fold: the node accepted the lock (HTLC_STARTED minima + txpow id) but it never mined. */
+    @Test public void anAcceptedLockThatNeverMinedIsNeverLockedAndNamesItsTxpow() throws Exception {
+        String cid = EthHtlc.contractId(HASH);
+        SwapDb.Swap s = new SwapDb.Swap();
+        s.hash = HASH; s.role = "INITIATOR"; s.direction = "MINIMA_TO_ERC20"; s.status = SwapDb.ST_STARTED; s.myLegIsMinima = true; s.myTimelock = 1000;
+        String txpow = "0x0000D5C8932E66A43374908A6FDC6AFACE384B7899E8A1A1D0A2C551FEDEC1CD";
+        SwapDb.Event started = new SwapDb.Event(); started.event = SwapDb.EV_STARTED; started.token = "minima"; started.note = txpow;
+        SwapDb.Event absent = new SwapDb.Event(); absent.event = SwapDb.EV_LOCK_ABSENT;
+        absent.note = "coins relevant:true ... returned no lock of mine; read at minima blocks 1072 and 1078; node keys re-read";
+        List<SwapDb.Event> ev = new ArrayList<>(java.util.Arrays.asList(started, absent));
+        String evidence = SwapEngine.minimaGhostEvidence(s, ev, null, cid);
+        assertNotNull(evidence);
+        assertTrue(evidence, evidence.contains(txpow) && evidence.contains("never reached a block"));
+        // Without the absence proof, or with any sign the lock existed, it still refuses.
+        assertNull(SwapEngine.minimaGhostEvidence(s, new ArrayList<>(java.util.Collections.singletonList(started)), null, cid));
+        SwapDb.Event present = new SwapDb.Event(); present.event = SwapDb.EV_LOCK_PRESENT;
+        assertNull(SwapEngine.minimaGhostEvidence(s, new ArrayList<>(java.util.Arrays.asList(started, absent, present)), null, cid));
+        assertNull(SwapEngine.minimaGhostEvidence(s, ev, new JSONObject().put("coinid", "0x01"), cid));
+        // An ETH acknowledgement, or one without a txpow id, is not this case.
+        started.token = "ETH:0x" + "12".repeat(20);
+        assertNull(SwapEngine.minimaGhostEvidence(s, ev, null, cid));
+        started.token = "minima"; started.note = "";
+        assertNull(SwapEngine.minimaGhostEvidence(s, ev, null, cid));
+    }
+
     @Test public void theRuleItselfRefusesEveryOtherCase() throws Exception {
         String cid = EthHtlc.contractId(HASH);
         SwapDb.Swap s = new SwapDb.Swap();

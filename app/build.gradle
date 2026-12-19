@@ -472,8 +472,9 @@ android {
         // 2.2.161: PandaMinima Wallet tab Minima | ETH switch (read-only ETH page; Send/Receive open the ETH Wallet).
         // 2.2.162: PandaMinima key-uses safety: Backup & Recovery "Key audit" (KeyUses), safe number auto-filled in Vault
         // rebuild from the node, archive check of the typed phrase, a lower classic number needs an explicit override.
-        versionCode 432
-        versionName "2.2.162"
+        // 2.2.163: Dexicon - a Minima lock the node accepted but never mined closes as never locked (was "manual recovery").
+        versionCode 433
+        versionName "2.2.163"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.

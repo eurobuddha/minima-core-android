@@ -1431,12 +1431,25 @@ public final class SwapEngine {
                     // unspent on chain — observed live 2026-10-01 on a 1,304-block-old lock the owner was told
                     // was "spent/claimed". Say which of the two it is, and what happens next.
                     boolean recorded = db.rememberedLockCoin(hash) != null;
-                    L.add(myLeg + "not returned by the " + REFUND_SCAN_DEPTH + "-block lookup. This does NOT mean "
-                            + "it was spent — the lookup only reaches " + REFUND_SCAN_DEPTH + " blocks back, so a "
-                            + "lock older than that returns nothing whether or not it is still there."
-                            + (recorded
-                                ? " The coin was recorded when it was in range, so the refund is built from that record and does not need the scan."
-                                : " No coin was recorded for this swap, so it needs manual recovery — the coin id can be read from an archive node."));
+                    String lockTx = null;
+                    for (SwapDb.Event e : events)
+                        if (SwapDb.EV_STARTED.equals(e.event) && "minima".equals(e.token) && e.note != null) lockTx = e.note;
+                    if (!recorded && db.hasEvent(hash, SwapDb.EV_LOCK_ABSENT)) {
+                        // 2.2.163: the depth-free read (every coin of my keys, any age) found no lock of mine, twice.
+                        L.add(myLeg + "NOT ON CHAIN. No lock of yours for this swap exists on chain (a full read of your keys' coins, twice, 6+ blocks apart)."
+                                + (lockTx != null ? " Your lock transaction " + lockTx + " was accepted by your node but never reached a block." : "")
+                                + " Your coin was not spent. Nothing needs recovering; this swap closes itself as never locked.");
+                    } else {
+                        L.add(myLeg + "not returned by the " + REFUND_SCAN_DEPTH + "-block lookup. This does NOT mean "
+                                + "it was spent — the lookup only reaches " + REFUND_SCAN_DEPTH + " blocks back, so a "
+                                + "lock older than that returns nothing whether or not it is still there."
+                                + (recorded
+                                    ? " The coin was recorded when it was in range, so the refund is built from that record and does not need the scan."
+                                    : " No coin was recorded for this swap. After the refund block the engine reads every coin of your keys (any age), twice:"
+                                    + " a lock it finds is recorded and refunded; if there is none, your lock never reached the chain"
+                                    + (lockTx != null ? " (transaction " + lockTx + ")" : "")
+                                    + ", your coin was not spent, and the swap closes itself."));
+                    }
                 }
             } else {
                 boolean stillLocked = eth.canCollect(s.contractId);
@@ -2766,7 +2779,9 @@ public final class SwapEngine {
         JSONObject coin = db.rememberedLockCoin(hash);
         if (coin == null) {
             // Nothing recorded — the lock predates the record (v3 DBs) or we never saw it in range.
-            SwapLog.w("refund " + hash + ": out of scan range and no recorded coin — needs manual recovery");
+            // 2.2.163: not "manual recovery" - observeLock's depth-free read records and refunds a lock of mine at any age,
+            // or proves none ever landed (EV_LOCK_ABSENT) and the row closes as never locked.
+            SwapLog.w("refund " + hash + ": no recorded coin — left to the depth-free lock read (refunds a lock it finds, closes one that never landed)");
             return;
         }
         if (db.haveCollectExpired(hash) || !tryEthAttempt("refundM:" + hash)) return;
@@ -3528,8 +3543,16 @@ public final class SwapEngine {
                 || !s.myLegIsMinima || !SwapDb.ST_STARTED.equals(s.status) || s.myTimelock <= 0) return null;
         long notBefore = s.myTimelock + REFUND_EVIDENCE_MARGIN_BLOCKS;
         if (rememberedCoin != null || events == null) return null;
-        String absent = null;
+        String absent = null, acknowledged = null;
         for (SwapDb.Event e : events) {
+            // 2.2.163 (owner's Fold, 19 Dec 2026): the node ACCEPTED my Minima lock (HTLC_STARTED, token "minima", its
+            // txpow id) but it never reached a block - the node re-synced and dropped it. For the chain that is the same
+            // as a lost reply on a lock that never mined (the case this rule was written for): a mined lock still
+            // unspent is found by the depth-free read below at any age, and a mined lock spent needs my recorded refund
+            // or my secret, which leaves only through my Ethereum withdraw (a contract). So the acknowledgement alone is
+            // not evidence a lock exists; it is named in the evidence. Any other HTLC_STARTED still refuses.
+            if (SwapDb.EV_STARTED.equals(e.event) && "minima".equals(e.token) && e.note != null
+                    && e.note.matches("0x[0-9A-Fa-f]{64}") && acknowledged == null) { acknowledged = e.note; continue; }
             if (LOCK_EXISTED.contains(e.event)) return null;
             if (SwapDb.EV_LOCK_ABSENT.equals(e.event) && absent == null) absent = e.note;
         }
@@ -3538,7 +3561,8 @@ public final class SwapEngine {
         if (!m.find()) return null;
         long first = Long.parseLong(m.group(1)), second = Long.parseLong(m.group(2));
         if (first < notBefore || second < first + LOCK_GONE_CONFIRM_BLOCKS) return null;
-        return "no lock found on chain: " + absent + "; no lock coin ever recorded; getContract " + contractId
+        return (acknowledged == null ? "" : "lock txpow " + acknowledged + " was accepted by the node but never reached a block; ")
+                + "no lock found on chain: " + absent + "; no lock coin ever recorded; getContract " + contractId
                 + " returned no contract; both readings past timelock " + s.myTimelock + " + " + REFUND_EVIDENCE_MARGIN_BLOCKS + " blocks";
     }
 
