@@ -30,4 +30,4 @@ be audited and added back. Before adding it back:
 The bet secrets stay on users' devices (EncryptedSharedPreferences `casino_secrets`, master key
 `pandamonium_casino_master`), so a later build that brings the casino back can still reveal and resolve.
 The host cancels the old `casino_auto_process` WorkManager job and deletes the casino notification
-channels at every start (PandamoniumHooks.retireCasino).
+channels at every start (Pandamonium IntegratedApps.retireCasino).

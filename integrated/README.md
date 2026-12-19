@@ -8,13 +8,13 @@ PandaPools and PandaDEX. The tab bar reads Wallet · Dexicon · History · Apps 
 - `integrated/dexicon` is Dexicon (stock line, 0.3.53+) in **host-node mode**: `HostMode.on()` is always true, every
   command goes to the node through `DirectLink` → `DirectNodeApi` (no Trading Account, no gate, no uninstall/clear-storage
   rescue). The node signs everything and picks every one-time key, so there is no cross-app key reuse.
-- `app/src/pandamonium/.../integrated/DexiconTabView.java` hosts `com.eurobuddha.dexicon.MainActivity` (a `ui.Screen`)
+- `app/src/integrated/.../integrated/DexiconTabView.java` (shared by Pandamonium and BlackBear since 2.2.156) hosts `com.eurobuddha.dexicon.MainActivity` (a `ui.Screen`)
   inside the tab; the host `MainActivity` forwards back, results, permissions, new intents and configuration changes.
 - `scripts/adapt-pandamonium-dexicon.py` makes the snapshot (called last by `adapt-pandamonium-direct.py`; the generic
   transport rewrite skips `dexicon/`). To refresh only Dexicon: remove `integrated/dexicon`, `import_app('dexicon')`,
   update its lock entry, then run `python3 scripts/adapt-pandamonium-dexicon.py`.
 - `minimaapi`'s `EthereumTransactions` is Dexicon's superset (re-price, cancel); same `pandamonium_eth_submissions.db`.
-- `PandamoniumHooks.settleDexiconUpgrade` resets Dexicon's component states and cancels the old built-ins' WorkManager jobs.
+- `IntegratedApps.settleDexiconUpgrade` (Pandamonium only) resets Dexicon's component states and cancels the old built-ins' WorkManager jobs.
 - Old `atomix.db` / PandaPools prefs carry over by name; the built-in AtomiX prefs (`atomix`) are copied once into
   `dexicon_doors`; the node's own PandaDEX resting orders are listed in Dexicon's Assets room ("Return all to my wallet").
 - Downgrade limit: `pandamonium_eth_submissions.db` may hold a mined Ethereum *cancel* (Dexicon re-price/cancel). 2.2.33's
