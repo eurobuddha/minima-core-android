@@ -56,6 +56,9 @@ public class OnboardingActivity extends AppCompatActivity {
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
+        // 2.2.165 (review): a wallet exists (e.g. this screen came back from the back stack after process death) - the
+        // questions must never run again over it: they rewrite the key mode.
+        if (getSharedPreferences("main_prefs", MODE_PRIVATE).getBoolean("SEED_SET", false)) { finish(); return; }
         setContentView(R.layout.pandaminima_onboarding);
         Toolbar tb = findViewById(R.id.onboard_toolbar);
         tb.setTitle("");
@@ -118,7 +121,7 @@ public class OnboardingActivity extends AppCompatActivity {
     private void keep() {
         show(R.string.l10n_onboard_keep_title, R.string.l10n_onboard_keep_help, this::type);
         button(true, R.string.l10n_onboard_move, v -> { route = MIGRATE; picked.add(MINIMA_WALLET); apps(); });
-        button(false, R.string.l10n_onboard_keep, v -> { route = CLASSIC; apps(); });
+        button(false, R.string.l10n_onboard_keep, v -> { route = CLASSIC; picked.remove(MINIMA_WALLET); apps(); });
     }
 
     private void apps() {
@@ -146,7 +149,13 @@ public class OnboardingActivity extends AppCompatActivity {
     }
 
     /** Store the key mode and the app choice, then go on to the existing new-wallet / restore screens. */
+    private boolean continuing;   // 2.2.165: one tap starts one wallet screen
+
+    @Override protected void onResume() { super.onResume(); continuing = false; }
+
     private void finishChoices() {
+        if (continuing) return;
+        continuing = true;
         boolean classic = CLASSIC.equals(route);
         getSharedPreferences("main_prefs", MODE_PRIVATE).edit()
                 .putBoolean(StartupMode.PREF_CLASSIC_MODE, classic).apply();

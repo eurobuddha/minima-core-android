@@ -52,6 +52,12 @@ public final class KeyHealth {
     /** Below the safe number (and a safe number is known)? */
     static boolean below(long typed, Long safe) { return safe != null && typed < safe; }
 
+    /** Classic-mode key-uses boxes: a start with no safe number known asks first (fails closed). */
+    private static final Map<EditText, Boolean> CLASSIC = new WeakHashMap<>();
+
+    /** Mark a key-uses box as classic mode (Vault rebuild here, the first-run restore in RestoreArchiveCheck.attach). */
+    public static void guard(EditText uses, boolean block) { if (!block) CLASSIC.put(uses, Boolean.TRUE); }
+
     /** Remember the safe number for a key-uses box (the higher one wins). Also used by the restore archive check. */
     public static void remember(EditText uses, long safe) {
         Long before = SAFE.get(uses);
@@ -79,6 +85,7 @@ public final class KeyHealth {
         Language.setText(privacy, Language.msg(l10n_keyuses_privacy));
         box.addView(privacy);
 
+        guard(uses, block);
         if (block) {
             Language.setText(note, Language.msg(l10n_keyuses_block_note));
             return;
@@ -111,6 +118,18 @@ public final class KeyHealth {
      */
     public static boolean confirmLower(Activity a, EditText uses, int typed, java.util.function.IntConsumer proceed) {
         Long safe = SAFE.get(uses);
+        if (safe == null) {
+            // 2.2.165 (review): classic mode with no safe number known - the node's counters could not be read yet, or the
+            // archive was not checked - never goes ahead silently.
+            if (!Boolean.TRUE.equals(CLASSIC.get(uses))) return false;
+            new com.eurobuddha.minimacore.i18n.LanguageDialog(a)
+                    .setTitle(Language.msg(R.string.l10n_keyhealth_unknown_title))
+                    .setMessage(Language.msg(R.string.l10n_keyhealth_unknown_body, Integer.toString(typed)))
+                    .setPositiveButton(Language.msg(R.string.l10n_keyhealth_override), (d, w) -> proceed.accept(typed))
+                    .setNegativeButton(Language.msg(l10n_common_cancel), null)
+                    .show();
+            return true;
+        }
         if (!below(typed, safe)) return false;
         int safeInt = (int) Math.min(Integer.MAX_VALUE, safe);
         new com.eurobuddha.minimacore.i18n.LanguageDialog(a)

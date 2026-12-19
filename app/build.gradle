@@ -474,8 +474,9 @@ android {
         // rebuild from the node, archive check of the typed phrase, a lower classic number needs an explicit override.
         // 2.2.163: Dexicon - a Minima lock the node accepted but never mined closes as never locked (was "manual recovery").
         // 2.2.164: PandaMinima onboarding "Moving from PandaBear, BlackBear or Pandamonium?" guide.
-        versionCode 434
-        versionName "2.2.164"
+        // 2.2.165: fund-safety review fixes (never-locked rule restored; key-uses guard fails closed; guide names; ETH note).
+        versionCode 435
+        versionName "2.2.165"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.

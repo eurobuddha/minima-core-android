@@ -31,6 +31,10 @@
     <string name="l10n_keyhealth_use_safe">"使用 %1$s"</string>
     <string name="l10n_keyhealth_override" formatted="false">"仍使用我的数字"</string>
     <!-- 2.2.164: Moving from a Bear -->
-    <string name="l10n_onboard_move_title" formatted="false">"从 PandaBear、BlackBear 或 Pandamonium 迁移？"</string>
-    <string name="l10n_onboard_move_body" formatted="false">"1. 先在旧应用中完成所有未完成的兑换和交易。迁移时不能有任何进行中的操作。\n\n2. 记下旧钱包的恢复词及其密钥使用次数（Minima Core 页面）。\n\n3. 二选一：\n• 从旧应用把资金发送到新的 PandaMinima 钱包，或\n• 停止旧应用的节点并卸载旧应用，然后在这里恢复同一组恢复词。\n\n4. 切勿让旧应用和 PandaMinima 同时使用同一组恢复词运行。\n\n5. 密钥模式：PandaBear 为 Classic，BlackBear 为 Block，Pandamonium 为 Block（除非您改成了 Classic）。在这里选择相同的模式。\n\n6. 在恢复页面点按“在 KeyUses 存档中检查此助记词”，并填写旧应用密钥使用次数与存档最低值中较大的一个。\n\n7. 您的 ETH 地址来自同一组恢复词，因此保持不变。"</string>
+    <string name="l10n_onboard_move_title" formatted="false">"从 PandaBear、BlackBear 或 Panda⁠monium 迁移？"</string>
+    <string name="l10n_onboard_move_body" formatted="false">"1. 先在旧应用中完成所有未完成的兑换和交易。迁移时不能有任何进行中的操作。\n\n2. 记下旧钱包的恢复词及其密钥使用次数（Minima Core 页面）。\n\n3. 二选一：\n• 从旧应用把资金发送到新的 PandaMinima 钱包，或\n• 停止旧应用的节点并卸载旧应用，然后在这里恢复同一组恢复词。\n\n4. 切勿让旧应用和 PandaMinima 同时使用同一组恢复词运行。\n\n5. 密钥模式：PandaBear 为 Classic，BlackBear 为 Block，Panda⁠monium 为 Block（除非您改成了 Classic）。在这里选择相同的模式。\n\n6. 在恢复页面点按“在 KeyUses 存档中检查此助记词”，并填写旧应用密钥使用次数与存档最低值中较大的一个。\n\n7. 您的 ETH 地址来自同一组恢复词，因此保持不变。"</string>
+    <!-- 2.2.165: review fixes -->
+    <string name="l10n_keyhealth_unknown_title" formatted="false">"安全密钥使用次数未知"</string>
+    <string name="l10n_keyhealth_unknown_body">"尚未算出安全的密钥使用次数（未读取节点计数，或未在 KeyUses 存档中检查）。以 %1$s 开始可能会再次使用已用过的一次性密钥签名，从而暴露该密钥。除非您十分确定，否则请取消并先检查。"</string>
+    <string name="l10n_eth_tab_note" formatted="false">"这是 ETH 钱包上次为此恢复词确认的地址。收款前请点按“接收”：ETH 钱包会重新核对。"</string>
 </resources>

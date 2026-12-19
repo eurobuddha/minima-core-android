@@ -78,6 +78,7 @@ public final class RestoreArchiveCheck {
         button.setOnClickListener(v -> com.eurobuddha.minimacore.main.SeedEntry.resolve(activity, words,
                 (phrase, asTyped) -> check(activity, phrase, block, keyUses)));
         form.addView(button, form.indexOfChild(keyUses) + 1);
+        com.eurobuddha.minimacore.main.backup.KeyHealth.guard(keyUses, block);   // 2.2.165: classic restore fails closed
     }
 
     /** Run the check; {@code block} is the key mode chosen in onboarding. Results arrive as a dialog. */

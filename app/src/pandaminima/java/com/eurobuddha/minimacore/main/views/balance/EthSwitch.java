@@ -106,7 +106,17 @@ public final class EthSwitch {
                 eth.setVisibility(showEth ? View.VISIBLE : View.GONE);
                 if (showEth) refresh(); else generation++;
             });
-            Language.addListener(this::render);
+            // 2.2.165 (review): released with the Activity - no leaked listener, view tree or thread.
+            final Runnable relabel = this::render;
+            Language.addListener(relabel);
+            if (a instanceof androidx.lifecycle.LifecycleOwner)
+                ((androidx.lifecycle.LifecycleOwner) a).getLifecycle().addObserver(new androidx.lifecycle.DefaultLifecycleObserver() {
+                    @Override public void onDestroy(androidx.lifecycle.LifecycleOwner owner) {
+                        Language.removeListener(relabel);
+                        generation++;
+                        io.shutdownNow();
+                    }
+                });
         }
 
         MaterialButton segment(String label) {
@@ -127,6 +137,7 @@ public final class EthSwitch {
             final String url = p.getString("rpc", EthNet.MAINNET.defaultRpc);
             final List<EthNet.Token> list = new TokenStore(p).tokens();
             loading = true; error = null; render();
+            if (io.isShutdown()) return;
             io.execute(() -> {
                 CharSequence bal = null, err = null;
                 Map<String, String> toks = new LinkedHashMap<>();
@@ -138,7 +149,7 @@ public final class EthSwitch {
                         catch (Exception e) { toks.put(t.symbol, "—"); }
                     }
                 } catch (Exception e) {
-                    err = Language.join("RPC: ", e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
+                    err = Language.join("RPC: ", com.eurobuddha.ethwallet.EthMessages.error(e));   // the ETH Wallet's own wording
                 }
                 final CharSequence fb = bal, fe = err;
                 ui.post(() -> {
@@ -163,9 +174,10 @@ public final class EthSwitch {
                 return;
             }
             eth.addView(text(Language.msg(l10n_eth_wallet_your_address), 12, color(R.color.core_text_mid), false));
-            TextView addr = text(address, 14, color(R.color.core_text), true);   // full address, never shortened
-            addr.setTextIsSelectable(true);
-            eth.addView(addr);
+            // Full address, never shortened. Not selectable (2.2.165 review): it is the ETH Wallet's last confirmed address,
+            // which a Vault rebuild from another phrase makes stale until the ETH Wallet re-checks it - Receive does that.
+            eth.addView(text(address, 14, color(R.color.core_text), true));
+            eth.addView(text(Language.msg(R.string.l10n_eth_tab_note), 11, color(R.color.core_text_mid), false));
             TextView big = text(balance == null ? "—" : Language.join(balance, " ETH"), 30, color(R.color.core_text), false);
             big.setTypeface(Typeface.DEFAULT_BOLD);
             big.setPadding(0, dp(14), 0, dp(4));
