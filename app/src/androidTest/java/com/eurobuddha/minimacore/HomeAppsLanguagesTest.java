@@ -181,8 +181,8 @@ public class HomeAppsLanguagesTest {
             screen.onActivity(a -> {
                 first.set(a);AppsView apps=new AppsView(a);page.set(apps);a.show(apps);
                 TabLayout tabs=apps.getMainView().findViewById(R.id.apps_tabs);
-                assertEquals(BuildConfig.PANDAMONIUM?2:0,tabs.getTabCount());
-                if(BuildConfig.PANDAMONIUM)tabs.selectTab(tabs.getTabAt(1));
+                assertEquals(BuildConfig.INTEGRATED?2:0,tabs.getTabCount());
+                if(BuildConfig.INTEGRATED)tabs.selectTab(tabs.getTabAt(1));
                 IntegratedAppsAdapter adapter=new IntegratedAppsAdapter(a);
                 adapter.setItems(java.util.Arrays.asList(new IntegratedApp(0,"Host 中文",null,true,true),
                         new IntegratedApp(1,"App Русский",null,true,false),new IntegratedApp(2,"App Українська",null,false,false)));
@@ -193,7 +193,7 @@ public class HomeAppsLanguagesTest {
             for(String code:CODES) {
                 select(code);screen.onActivity(a -> {
                     assertSame(first.get(),a);TabLayout tabs=page.get().getMainView().findViewById(R.id.apps_tabs);
-                    if(BuildConfig.PANDAMONIUM) {
+                    if(BuildConfig.INTEGRATED) {
                         assertEquals(1,tabs.getSelectedTabPosition());assertEquals(text(l10n_apps_internal),tabs.getTabAt(0).getText());
                         assertEquals(text(l10n_apps_external),tabs.getTabAt(1).getText());
                         assertEquals(View.VISIBLE,page.get().getMainView().findViewById(R.id.apps_external_pane).getVisibility());
@@ -206,7 +206,7 @@ public class HomeAppsLanguagesTest {
                 });
                 assertEquals(original,navigation.getAll());
             }
-            if(BuildConfig.PANDAMONIUM) {
+            if(BuildConfig.INTEGRATED) {
                 screen.onActivity(a -> { TabLayout tabs=page.get().getMainView().findViewById(R.id.apps_tabs);tabs.selectTab(tabs.getTabAt(0)); });settle();snapshot("apps-internal-uk");
             }
         }

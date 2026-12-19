@@ -13,7 +13,7 @@ public class BaseView {
     protected View mMainView;
 
     // Retained pages are not necessarily visible. Classic builds keep their existing lifecycle.
-    private volatile boolean displayActive = !com.eurobuddha.minimacore.BuildConfig.PANDAMONIUM;
+    private volatile boolean displayActive = !com.eurobuddha.minimacore.BuildConfig.INTEGRATED;
     private volatile long displayGeneration;
 
     public final boolean isDisplayActive() { return displayActive; }

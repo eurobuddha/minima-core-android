@@ -21,8 +21,8 @@ public class MainAdapter extends androidx.viewpager.widget.PagerAdapter {
     // for the shell being built, before any reader; the defaults are the keets-on layout.
     // Pandamonium 2.2.34: the Dexicon trading tab sits second (Wallet, Dexicon, History, Apps, Chat, Node); the pages
     // after it move one along. -1 = no trading tab (PandaBear, BlackBear: every position exactly as before).
-    private static final int D = BuildConfig.PANDAMONIUM ? 1 : 0;
-    public static final int DEXICON_POSITION = BuildConfig.PANDAMONIUM ? 1 : -1;
+    private static final int D = BuildConfig.INTEGRATED ? 1 : 0;
+    public static final int DEXICON_POSITION = BuildConfig.INTEGRATED ? 1 : -1;
     public static int HOME_POSITION = BuildConfig.PANDA_SHELL ? 4 + D : 0;
     public static final int WALLET_POSITION = BuildConfig.PANDA_SHELL ? 0 : 1;
     public static final int UTILITY_POSITION = BuildConfig.PANDA_SHELL ? 1 + D : 2;
@@ -42,14 +42,14 @@ public class MainAdapter extends androidx.viewpager.widget.PagerAdapter {
     private int selectedPage;
 
     public void setHostVisible(boolean visible, int page) {
-        if (!BuildConfig.PANDAMONIUM) return;
+        if (!BuildConfig.INTEGRATED) return;
         hostVisible = visible;
         selectedPage = page;
         updateVisibility();
     }
 
     public void selectPage(int page) {
-        if (!BuildConfig.PANDAMONIUM) { refreshPagerView(page); return; }
+        if (!BuildConfig.INTEGRATED) { refreshPagerView(page); return; }
         selectedPage = page;
         updateVisibility();
     }

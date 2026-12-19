@@ -453,10 +453,20 @@ android {
         // an address signed in 2+ blocks that is not confirmed re-used is amber "not proven safe" (chip USED ×N), never
         // green. Precedence: re-use > counter at-risk > 2+ signatures > ok. KeyUses screen, Future Cash audit card and
         // key rows; four languages.
-        versionCode 425
-        versionName "2.2.155"
+        // 2.2.156: BlackBear gets the Dexicon tab and ETH Wallet as its one integrated app (owner, 19 Dec 2026: "a
+        // Pandamonium build, but as BlackBear, with only an ETH wallet bundle"). New flag INTEGRATED (Pandamonium +
+        // BlackBear) gates the Dexicon tab, per-tab display activity, the in-process node transport and the drawer title;
+        // PANDAMONIUM keeps only Pandamonium's own features (Classic mode, the 1.8.0 pairing retirement). Pandamonium's
+        // integrated-app machinery moved unchanged into the shared source set src/integrated (PandamoniumHooks,
+        // IntegratedShell, the Dexicon tab, its translations); each build's apps are its own PandamoniumDestinations and
+        // IntegratedApps. BlackBear: identity, port, key mode and storage unchanged.
+        versionCode 426
+        versionName "2.2.156"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
+        // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.
+        // INVARIANTS (checked below): PANDAMONIUM ⇒ INTEGRATED, INTEGRATED ⇒ PANDA_SHELL.
+        buildConfigField "boolean", "INTEGRATED", "false"
         // PANDA_SHELL: Pandamonium-style tabs (Wallet/History/Apps/Chat/Node) + the embedded
         // node-event feed History needs. True for block + pandamonium; false for classic.
         // INVARIANT: any flavor with PANDAMONIUM=true MUST set PANDA_SHELL=true (the superapp
@@ -492,8 +502,9 @@ android {
             applicationId "com.eurobuddha.minimablock"
             versionNameSuffix "-BlackBear"
             buildConfigField "boolean", "BLOCK_KEYUSES", "true"
-            // BlackBear mirrors Pandamonium's tab shell + History, minus the integrated DeFi apps.
+            // BlackBear mirrors Pandamonium's tab shell + History; 2.2.156: plus the Dexicon tab and ETH Wallet only.
             buildConfigField "boolean", "PANDA_SHELL", "true"
+            buildConfigField "boolean", "INTEGRATED", "true"
             buildConfigField "String", "SHELL_BRAND", "\"BlackBear\""
             buildConfigField "int", "NODE_PORT", "21001"
         }
@@ -503,6 +514,7 @@ android {
             versionNameSuffix "-Pandamonium"
             buildConfigField "boolean", "BLOCK_KEYUSES", "true"
             buildConfigField "boolean", "PANDAMONIUM", "true"
+            buildConfigField "boolean", "INTEGRATED", "true"
             buildConfigField "boolean", "PANDA_SHELL", "true"
             buildConfigField "int", "NODE_PORT", "25001"
         }
@@ -514,6 +526,14 @@ android {
     sourceSets {
         block.java.srcDirs += 'src/pandaShell/java'
         pandamonium.java.srcDirs += 'src/pandaShell/java'
+        // 2.2.156: the integrated-app machinery, the Dexicon tab and its translations, shared the same way.
+        block.java.srcDirs += 'src/integrated/java'
+        pandamonium.java.srcDirs += 'src/integrated/java'
+        block.assets.srcDirs += 'src/integrated/assets'
+        pandamonium.assets.srcDirs += 'src/integrated/assets'
+        // Their unit tests (the Dexicon tab's translations and in-flight line, the tab refresh on resume) run for both.
+        testBlock.java.srcDirs += 'src/testIntegrated/java'
+        testPandamonium.java.srcDirs += 'src/testIntegrated/java'
     }
 
     signingConfigs {
@@ -571,6 +591,14 @@ android.productFlavors.all { f ->
     def ps = f.buildConfigFields['PANDA_SHELL']?.value
     if (pm == 'true' && ps != 'true') {
         throw new GradleException("Flavor '${f.name}': PANDAMONIUM=true requires PANDA_SHELL=true")
+    }
+    // 2.2.156: Pandamonium is an integrated build; an integrated build has the shell's tab positions.
+    def ig = f.buildConfigFields['INTEGRATED']?.value
+    if (pm == 'true' && ig != 'true') {
+        throw new GradleException("Flavor '${f.name}': PANDAMONIUM=true requires INTEGRATED=true")
+    }
+    if (ig == 'true' && ps != 'true') {
+        throw new GradleException("Flavor '${f.name}': INTEGRATED=true requires PANDA_SHELL=true")
     }
 }
 
@@ -645,7 +673,7 @@ dependencies {
     androidTestImplementation libs.espresso.core
 }
 
-// Feature code is linked only into Pandamonium; classic and block keep their existing contents.
+// Feature code is linked into Pandamonium; BlackBear links History, ETH Wallet and Dexicon (2.2.156); classic none.
 dependencies {
     pandamoniumImplementation 'androidx.drawerlayout:drawerlayout:1.2.0'
     pandamoniumImplementation 'androidx.work:work-runtime:2.9.1'   // already in the APK via the integrated apps; the deep freeze cancels their jobs
@@ -656,8 +684,12 @@ dependencies {
     pandamoniumImplementation project(':integrated-blockexplorer')
     pandamoniumImplementation project(':integrated-filez')
     pandamoniumImplementation project(':integrated-history')
-    // BlackBear also ships History (its only integrated tab); no other integrated apps.
+    // BlackBear also ships History; 2.2.156: plus the Dexicon tab and ETH Wallet (the drawer and the deep freeze as Pandamonium).
     blockImplementation project(':integrated-history')
+    blockImplementation project(':integrated-ethwallet')
+    blockImplementation project(':integrated-dexicon')
+    blockImplementation 'androidx.drawerlayout:drawerlayout:1.2.0'
+    blockImplementation 'androidx.work:work-runtime:2.9.1'
     pandamoniumImplementation project(':integrated-vestr')
     pandamoniumImplementation project(':integrated-entropy')
     pandamoniumImplementation project(':integrated-terminalide')

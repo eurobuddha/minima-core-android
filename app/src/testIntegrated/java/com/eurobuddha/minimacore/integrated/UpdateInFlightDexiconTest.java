@@ -56,7 +56,7 @@ public class UpdateInFlightDexiconTest {
     @Test public void theRealDictionaryCoversEveryUncountedPiece() throws Exception {
         String[] pieces = {"swap history unreadable", "orders unreadable", "pools unreadable", "pool work unreadable"};
         for (String lang : new String[]{"ru", "uk", "zh-Hans"}) {
-            java.nio.file.Path p = java.nio.file.Paths.get("src/pandamonium/assets/dexicon-l10n/" + lang + ".json");
+            java.nio.file.Path p = java.nio.file.Paths.get("src/integrated/assets/dexicon-l10n/" + lang + ".json");
             org.json.JSONObject dict = new org.json.JSONObject(new String(java.nio.file.Files.readAllBytes(p), "UTF-8"));
             for (String piece : pieces) assertTrue(lang + ": " + piece, dict.optString(piece, "").length() > 0);
         }

@@ -15,7 +15,7 @@ public class MinimaCMD {
         try {
             Main node = Main.getInstance();
             if (node == null) throw new IllegalStateException("Node is not running");
-            if (com.eurobuddha.minimacore.BuildConfig.PANDAMONIUM)
+            if (com.eurobuddha.minimacore.BuildConfig.INTEGRATED)
                 return com.eurobuddha.minimacore.integrated.EmbeddedNodeTransport.executeCore(command);
             return node.runSingleMinimaCMD(command);
         } catch (Exception exc) {

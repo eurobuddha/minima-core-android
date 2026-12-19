@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Assemble Pandamonium's Dexicon dictionaries: reused-<lang>.json (Pandamonium's own approved translations) plus the
-out-*-<lang>.json translation batches, validated, into app/src/pandamonium/assets/dexicon-l10n/<lang>.json.
+out-*-<lang>.json translation batches, validated, into app/src/integrated/assets/dexicon-l10n/<lang>.json.
 A translation that breaks a placeholder, a ticker / product name, a number, a hex value, the line breaks or the edge
 spaces is dropped (that text stays English) and reported. Keys not in english.json are dropped."""
 import json, re, sys
 from pathlib import Path
 B = Path(__file__).resolve().parents[1]
 D = B / 'integrated/dexicon-l10n'
-OUT = B / 'app/src/pandamonium/assets/dexicon-l10n'
+OUT = B / 'app/src/integrated/assets/dexicon-l10n'
 KEEP = ['MINIMA', 'MxUSD', 'USDT', 'ETH', 'Dexicon', 'AtomiX', 'PandaPools', 'PandaDEX', 'Pandamonium', 'MegaMMR', 'HTLC']
 
 def problems(en, tr):

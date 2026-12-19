@@ -104,7 +104,7 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
                     error -> logger.log("Footer refresh failed: " + error));
 
     private boolean canRenderFooter() {
-        return (!BuildConfig.PANDAMONIUM || hostVisible) && !isFinishing() && !isDestroyed();
+        return (!BuildConfig.INTEGRATED || hostVisible) && !isFinishing() && !isDestroyed();
     }
 
     @Override
@@ -132,7 +132,7 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
 
         setSupportActionBar(tb);
         // SKU brand line (e.g. "BlackBear") persists under the title, like Pandamonium's brand.
-        if (!BuildConfig.PANDAMONIUM && !BuildConfig.SHELL_BRAND.isEmpty() && getSupportActionBar() != null)
+        if (!BuildConfig.INTEGRATED && !BuildConfig.SHELL_BRAND.isEmpty() && getSupportActionBar() != null)
             getSupportActionBar().setSubtitle(BuildConfig.SHELL_BRAND);
         mUpdateUi = com.eurobuddha.minimacore.update.UpdateUi.attach(this, tb);
         KeyboardInsets.install(this, findViewById(R.id.main), tb,
@@ -326,11 +326,11 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
         else if (zPosition == MainAdapter.UTILITY_POSITION)  title = Language.text(this, BuildConfig.PANDA_SHELL ? l10n_tab_history : l10n_tab_terminal);
         else if (zPosition == MainAdapter.APPS_POSITION)     title = Language.text(this, l10n_tab_apps);
         else if (zPosition == MainAdapter.CHAT_POSITION)     title = Language.text(this, l10n_tab_chat);
-        else title = BuildConfig.PANDAMONIUM ? "" : "Minima Core";
+        else title = BuildConfig.INTEGRATED ? "" : "Minima Core";
         if(getSupportActionBar() != null){
-            getSupportActionBar().setTitle(BuildConfig.PANDAMONIUM ? "" : title);
+            getSupportActionBar().setTitle(BuildConfig.INTEGRATED ? "" : title);
             // Keep the SKU brand (e.g. "BlackBear") under the title as the user switches tabs.
-            if (!BuildConfig.PANDAMONIUM && !BuildConfig.SHELL_BRAND.isEmpty())
+            if (!BuildConfig.INTEGRATED && !BuildConfig.SHELL_BRAND.isEmpty())
                 getSupportActionBar().setSubtitle(BuildConfig.SHELL_BRAND);
         }
     }
@@ -400,14 +400,14 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
         hostVisible = true;
         if (mUpdateUi != null) mUpdateUi.onStart();
         if (mMainAdapter != null) mMainAdapter.setHostVisible(true, mMainPager.getCurrentItem());
-        if (BuildConfig.PANDAMONIUM && mFooterLeft != null) setFooterText();
+        if (BuildConfig.INTEGRATED && mFooterLeft != null) setFooterText();
     }
 
     @Override protected void onResume() {
         super.onResume();
         refreshTradingTab();   // Dexicon may have been switched Off / On in the Apps tab
         // ViewPager restores its selected page after onStart during recreation.
-        if (BuildConfig.PANDAMONIUM && mMainAdapter != null) {
+        if (BuildConfig.INTEGRATED && mMainAdapter != null) {
             mMainAdapter.setHostVisible(hostVisible, mMainPager.getCurrentItem());
             // Returning from an overlay can resume an already-active page without onShown.
             mMainAdapter.refreshPagerView(mMainPager.getCurrentItem());
@@ -418,7 +418,7 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
         hostVisible = false;
         if (mUpdateUi != null) mUpdateUi.onStop();
         if (mMainAdapter != null) mMainAdapter.setHostVisible(false, mMainPager.getCurrentItem());
-        if (BuildConfig.PANDAMONIUM) footerRefresh.invalidate();
+        if (BuildConfig.INTEGRATED) footerRefresh.invalidate();
         super.onStop();
     }
 

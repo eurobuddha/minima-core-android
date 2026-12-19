@@ -31,7 +31,7 @@ public class BalanceAdapter extends BaseAdapter {
 
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private boolean destroyed;
-    private boolean displayActive = !com.eurobuddha.minimacore.BuildConfig.PANDAMONIUM;
+    private boolean displayActive = !com.eurobuddha.minimacore.BuildConfig.INTEGRATED;
     private final Runnable mRefresh = () -> { if (!destroyed && displayActive) notifyDataSetChanged(); };
     private final java.util.function.Consumer<WebValidate.Result> validationDone = result -> scheduleRefresh();
 

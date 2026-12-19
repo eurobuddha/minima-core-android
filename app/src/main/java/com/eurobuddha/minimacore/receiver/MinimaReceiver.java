@@ -56,7 +56,7 @@ public class MinimaReceiver extends BroadcastReceiver {
     //Commands run on a single background thread - Android forbids network on the main thread
     //(megammrsync / archive / restoresync open sockets inline) and a slow command must not
     //freeze the UI or the broadcast queue. One thread keeps commands serialised as before.
-    ExecutorService mCmdExecutor = com.eurobuddha.minimacore.BuildConfig.PANDAMONIUM
+    ExecutorService mCmdExecutor = com.eurobuddha.minimacore.BuildConfig.INTEGRATED
             ? com.eurobuddha.minimacore.integrated.EmbeddedNodeTransport.commandExecutor()
             : Executors.newSingleThreadExecutor();
 
@@ -92,7 +92,7 @@ public class MinimaReceiver extends BroadcastReceiver {
     }
 
     public void onDestroy(){
-        if (!com.eurobuddha.minimacore.BuildConfig.PANDAMONIUM) mCmdExecutor.shutdown();
+        if (!com.eurobuddha.minimacore.BuildConfig.INTEGRATED) mCmdExecutor.shutdown();
         mDatabase.close();
     }
 
@@ -237,7 +237,7 @@ public class MinimaReceiver extends BroadcastReceiver {
                 final boolean ffileresp  = fileresp;
 
                 final org.minima.system.Main acceptedNode = org.minima.system.Main.getInstance();
-                if (com.eurobuddha.minimacore.BuildConfig.PANDAMONIUM) com.eurobuddha.minimacore.integrated.EmbeddedNodeTransport.invalidateReads();
+                if (com.eurobuddha.minimacore.BuildConfig.INTEGRATED) com.eurobuddha.minimacore.integrated.EmbeddedNodeTransport.invalidateReads();
                 mCmdExecutor.execute(new Runnable() {
                     @Override
                     public void run() {
@@ -248,7 +248,7 @@ public class MinimaReceiver extends BroadcastReceiver {
                                 return;
                             }
                             // A queued external request belongs to the node that accepted it.
-                            if (com.eurobuddha.minimacore.BuildConfig.PANDAMONIUM
+                            if (com.eurobuddha.minimacore.BuildConfig.INTEGRATED
                                     && !com.eurobuddha.minimacore.integrated.EmbeddedNodeTransport.canExecute(acceptedNode)) {
                                 sendResponse(appcontext, fpackage, fresponse, fminimauid,
                                         "{\"transporterror\":\"Node stopped or restarted before execution. Nothing was sent.\"}");
@@ -281,7 +281,7 @@ public class MinimaReceiver extends BroadcastReceiver {
                                 sendResponse(appcontext, fpackage, fresponse, fminimauid, basicmessage);
                             }catch(Exception ignore){}
                         } finally {
-                            if (com.eurobuddha.minimacore.BuildConfig.PANDAMONIUM) com.eurobuddha.minimacore.integrated.EmbeddedNodeTransport.invalidateReads();
+                            if (com.eurobuddha.minimacore.BuildConfig.INTEGRATED) com.eurobuddha.minimacore.integrated.EmbeddedNodeTransport.invalidateReads();
                         }
                     }
                 });
@@ -332,7 +332,7 @@ public class MinimaReceiver extends BroadcastReceiver {
                 final boolean ffileresp     = zIntent.getBooleanExtra(MinimaAPIMessages.MINIMA_API_CMD_FILERESP, false);
 
                 final org.minima.system.Main acceptedNode = org.minima.system.Main.getInstance();
-                if (com.eurobuddha.minimacore.BuildConfig.PANDAMONIUM) com.eurobuddha.minimacore.integrated.EmbeddedNodeTransport.invalidateReads();
+                if (com.eurobuddha.minimacore.BuildConfig.INTEGRATED) com.eurobuddha.minimacore.integrated.EmbeddedNodeTransport.invalidateReads();
                 mCmdExecutor.execute(new Runnable() {
                     @Override
                     public void run() {
@@ -343,7 +343,7 @@ public class MinimaReceiver extends BroadcastReceiver {
                                         getBasicMessage(false, false, false, "App permission changed before the file action. Nothing was changed."));
                                 return;
                             }
-                            if (com.eurobuddha.minimacore.BuildConfig.PANDAMONIUM
+                            if (com.eurobuddha.minimacore.BuildConfig.INTEGRATED
                                     && !com.eurobuddha.minimacore.integrated.EmbeddedNodeTransport.canExecute(acceptedNode)) {
                                 sendResponse(appcontext, fpackage, fresponse, fminimauid,
                                         "{\"transporterror\":\"Node stopped or restarted before the file action. Nothing was changed.\"}");
@@ -364,7 +364,7 @@ public class MinimaReceiver extends BroadcastReceiver {
                             }
                             sendResponse(appcontext, fpackage, fresponse, fminimauid, result);
                         }catch(Exception ignore){} finally {
-                            if (com.eurobuddha.minimacore.BuildConfig.PANDAMONIUM) com.eurobuddha.minimacore.integrated.EmbeddedNodeTransport.invalidateReads();
+                            if (com.eurobuddha.minimacore.BuildConfig.INTEGRATED) com.eurobuddha.minimacore.integrated.EmbeddedNodeTransport.invalidateReads();
                         }
                     }
                 });
