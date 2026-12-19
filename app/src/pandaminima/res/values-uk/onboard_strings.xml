@@ -21,4 +21,6 @@
     <string name="l10n_onboard_back" formatted="false">"Назад"</string>
     <string name="l10n_onboard_archive_check" formatted="false">"Перевірити фразу в архіві KeyUses"</string>
     <string name="l10n_onboard_archive_floor">"Мінімум за архівом: %1$s (найбільша кількість блоків із витратами + 256). У полі використань ключів тепер більше з вашого числа й цього."</string>
+    <!-- 2.2.161: Wallet tab ETH page -->
+    <string name="l10n_eth_tab_setup" formatted="false">"Відкрийте ETH-гаманець один раз, щоб налаштувати його. Потім тут з’являться його адреса та баланси."</string>
 </resources>

@@ -469,8 +469,9 @@ android {
         // 2.2.159: PandaMinima's texts name it (the shared texts' "Pandamonium" is replaced by SHELL_BRAND, PandaMinima only).
         // 2.2.160: PandaMinima onboarding - the desktop's wallet questions fix the key mode before any key exists, then
         // "Choose your apps" (all optional; unpicked apps hidden); Params never shows/saves Classic mode in PandaMinima.
-        versionCode 430
-        versionName "2.2.160"
+        // 2.2.161: PandaMinima Wallet tab Minima | ETH switch (read-only ETH page; Send/Receive open the ETH Wallet).
+        versionCode 431
+        versionName "2.2.161"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.

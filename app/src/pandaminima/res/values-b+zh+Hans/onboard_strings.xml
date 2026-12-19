@@ -21,4 +21,6 @@
     <string name="l10n_onboard_back" formatted="false">"返回"</string>
     <string name="l10n_onboard_archive_check" formatted="false">"在 KeyUses 存档中检查此助记词"</string>
     <string name="l10n_onboard_archive_floor">"存档建议的最低密钥使用次数：%1$s（记录到的最高花费区块数 + 256）。密钥使用次数一栏现显示您填写的数字与此数字中较大的一个。"</string>
+    <!-- 2.2.161: Wallet tab ETH page -->
+    <string name="l10n_eth_tab_setup" formatted="false">"请先打开一次 ETH 钱包完成设置。之后这里会显示其地址和余额。"</string>
 </resources>

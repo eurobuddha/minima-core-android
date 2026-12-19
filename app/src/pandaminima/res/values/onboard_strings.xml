@@ -21,4 +21,6 @@
     <string name="l10n_onboard_back" formatted="false">"Back"</string>
     <string name="l10n_onboard_archive_check" formatted="false">"Check this phrase in the KeyUses archive"</string>
     <string name="l10n_onboard_archive_floor">"Archive minimum for key uses: %1$s (highest recorded spend blocks + 256). The key uses box now shows the higher of your number and this one."</string>
+    <!-- 2.2.161: Wallet tab ETH page -->
+    <string name="l10n_eth_tab_setup" formatted="false">"Open the ETH wallet once to set it up. Its address then shows here, with its balances."</string>
 </resources>

@@ -158,6 +158,18 @@ public class BalanceView extends BaseView {
             }
         });
 
+        // 2.2.161, PandaMinima only: the Minima | ETH switch (main.views.balance.EthSwitch in PandaMinima's source set,
+        // called by name so no bear carries it). Read-only ETH page; Send/Receive open the ETH Wallet.
+        if (com.eurobuddha.minimacore.BuildConfig.PANDAMINIMA) {
+            try {
+                Class.forName("com.eurobuddha.minimacore.main.views.balance.EthSwitch")
+                        .getMethod("attach", Activity.class, android.view.ViewGroup.class)
+                        .invoke(null, zActivity, (android.view.ViewGroup) getMainView());
+            } catch (ReflectiveOperationException e) {
+                com.eurobuddha.minimacore.utils.logger.log("ETH switch unavailable: " + e);
+            }
+        }
+
         refreshView();
     }
 
