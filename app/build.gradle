@@ -460,8 +460,11 @@ android {
         // integrated-app machinery moved unchanged into the shared source set src/integrated (PandamoniumHooks,
         // IntegratedShell, the Dexicon tab, its translations); each build's apps are its own PandamoniumDestinations and
         // IntegratedApps. BlackBear: identity, port, key mode and storage unchanged.
-        versionCode 426
-        versionName "2.2.156"
+        // 2.2.157 (review of 2.2.156, M1): Dexicon is told its host's name (HostMode.install with IntegratedApps.BRAND), so in
+        // BlackBear its texts - including "Never clear BlackBear's storage or uninstall it" - name BlackBear, not Pandamonium.
+        // Pandamonium passes "Pandamonium": unchanged. The ru/uk/zh templates already carry the name as {0}.
+        versionCode 427
+        versionName "2.2.157"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.

@@ -67,6 +67,12 @@ public final class PandamoniumHooks {
         IntegratedApps.initialize(context, main);   // this build's own apps (Pandamonium: wallet, Salon, upgrade steps)
         // Dexicon speaks the host's language (tab, dialogs, toasts and its notifications - even before the tab opens).
         com.eurobuddha.dexicon.HostMode.setTranslator(new DexiconTranslations(context));
+        // 2.2.157 (review of 2.2.156): Dexicon names its host in its texts - "Back to …", "Dexicon trades with …'s own wallet",
+        // and the fund-safety warning "Never clear …'s storage or uninstall it" (claim secrets of unsettled swaps). Its default
+        // is "Pandamonium"; BlackBear must say BlackBear. The link factory is never used: HostMode.open is always in-process.
+        com.eurobuddha.dexicon.HostMode.install((ctx, registration) -> {
+            throw new IllegalStateException("Dexicon's node link is in-process (HostMode.open)");
+        }, IntegratedApps.BRAND);
         // Terminal IDE's log store and the Salon's event watcher follow each app's freeze state.
         if (context.getApplicationContext() instanceof android.app.Application)
             IntegratedShell.initFreeze((android.app.Application) context.getApplicationContext());
