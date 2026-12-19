@@ -40,7 +40,12 @@ final class DexiconTranslations implements com.eurobuddha.dexicon.HostMode.Trans
     DexiconTranslations(Context context) {
         this(com.eurobuddha.minimacore.i18n.Language::code, lang -> {
             try (InputStream in = context.getApplicationContext().getAssets().open("dexicon-l10n/" + lang + ".json")) {
-                return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                // 2.2.160: InputStream.readAllBytes is Android 13+ only; on 9-12 it threw NoSuchMethodError (an Error,
+                // past this catch). A plain loop reads the bundled file on every supported version.
+                java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+                byte[] buffer = new byte[8192];
+                for (int n; (n = in.read(buffer)) != -1; ) out.write(buffer, 0, n);
+                return new String(out.toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
             } catch (Exception missing) { return null; }
         });
     }

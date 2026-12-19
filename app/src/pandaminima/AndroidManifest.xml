@@ -8,6 +8,10 @@
         <activity android:name="com.eurobuddha.minimacore.main.MainActivity"
             tools:replace="android:configChanges"
             android:configChanges="locale|layoutDirection|screenLayout|orientation|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <!-- 2.2.160: first-run questions (wallet, key mode, apps) before the new-wallet / restore screens. -->
+        <activity android:name="com.eurobuddha.minimacore.launcher.OnboardingActivity"
+            android:exported="false"
+            android:configChanges="locale|layoutDirection|screenLayout" />
         <activity android:name="com.eurobuddha.minimacore.integrated.MallActivity"
             android:exported="false"
             android:configChanges="locale|layoutDirection|screenLayout" />

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.2.160: PandaMinima onboarding; desktop onboarding.js wording and its zh/ru/uk translations. -->
+<resources>
+    <string name="l10n_onboard_title" formatted="false">"Set up Pandamonium"</string>
+    <string name="l10n_onboard_welcome" formatted="false">"Do you already have a Minima wallet?"</string>
+    <string name="l10n_onboard_new" formatted="false">"I’m new to Minima"</string>
+    <string name="l10n_onboard_have" formatted="false">"I have a wallet"</string>
+    <string name="l10n_onboard_type" formatted="false">"Which wallet do you have?"</string>
+    <string name="l10n_onboard_type_help" formatted="false">"Check the key mode in the settings on your old node."</string>
+    <string name="l10n_onboard_classic" formatted="false">"Minima Classic · 64 keys"</string>
+    <string name="l10n_onboard_block" formatted="false">"Block key uses · 32 keys"</string>
+    <string name="l10n_onboard_unsure" formatted="false">"I’m not sure"</string>
+    <string name="l10n_onboard_unsure_help" formatted="false">"Open KeyUses on your old node. Look for Classic or Block under the signing keys. Keep the old node until the balances match."</string>
+    <string name="l10n_onboard_keep_title" formatted="false">"Keep your classic addresses?"</string>
+    <string name="l10n_onboard_keep_help" formatted="false">"Moving gives your main wallet 32 block-based keys. minimaWallet opens your 64 classic addresses with the same recovery words. You review the coins before moving them."</string>
+    <string name="l10n_onboard_move" formatted="false">"Move to block-based keys"</string>
+    <string name="l10n_onboard_keep" formatted="false">"Keep my classic addresses"</string>
+    <string name="l10n_onboard_apps" formatted="false">"Choose your apps"</string>
+    <string name="l10n_onboard_apps_help" formatted="false">"Your wallet (Minima and ETH), Dexicon and KeyUses are always included. Pick any others now, or later from the Apps tab. You can pick none."</string>
+    <string name="l10n_onboard_continue" formatted="false">"Continue"</string>
+    <string name="l10n_onboard_back" formatted="false">"Back"</string>
+    <string name="l10n_onboard_archive_check" formatted="false">"Check this phrase in the KeyUses archive"</string>
+    <string name="l10n_onboard_archive_floor">"Archive minimum for key uses: %1$s (highest recorded spend blocks + 256). The key uses box now shows the higher of your number and this one."</string>
+</resources>

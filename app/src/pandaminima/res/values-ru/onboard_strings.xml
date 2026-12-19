@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.2.160: PandaMinima onboarding; desktop onboarding.js wording and its zh/ru/uk translations. -->
+<resources>
+    <string name="l10n_onboard_title" formatted="false">"Настройка Pandamonium"</string>
+    <string name="l10n_onboard_welcome" formatted="false">"У вас уже есть кошелёк Minima?"</string>
+    <string name="l10n_onboard_new" formatted="false">"Я впервые в Minima"</string>
+    <string name="l10n_onboard_have" formatted="false">"У меня есть кошелёк"</string>
+    <string name="l10n_onboard_type" formatted="false">"Какой у вас кошелёк?"</string>
+    <string name="l10n_onboard_type_help" formatted="false">"Проверьте режим ключей в настройках старого узла."</string>
+    <string name="l10n_onboard_classic" formatted="false">"Minima Classic · 64 ключа"</string>
+    <string name="l10n_onboard_block" formatted="false">"Ключи по блокам · 32 ключа"</string>
+    <string name="l10n_onboard_unsure" formatted="false">"Не знаю"</string>
+    <string name="l10n_onboard_unsure_help" formatted="false">"Откройте KeyUses на старом узле и найдите Classic или Block в разделе ключей подписи. Сохраните старый узел до сверки баланса."</string>
+    <string name="l10n_onboard_keep_title" formatted="false">"Сохранить классические адреса?"</string>
+    <string name="l10n_onboard_keep_help" formatted="false">"После перехода основной кошелёк получит 32 ключа по блокам. minimaWallet откроет 64 классических адреса по тем же словам. Вы проверите монеты перед переводом."</string>
+    <string name="l10n_onboard_move" formatted="false">"Перейти на ключи по блокам"</string>
+    <string name="l10n_onboard_keep" formatted="false">"Сохранить мои классические адреса"</string>
+    <string name="l10n_onboard_apps" formatted="false">"Выберите приложения"</string>
+    <string name="l10n_onboard_apps_help" formatted="false">"Кошелёк (Minima и ETH), Dexicon и KeyUses включены всегда. Остальные можно выбрать сейчас или позже на вкладке «Приложения». Можно не выбирать ни одного."</string>
+    <string name="l10n_onboard_continue" formatted="false">"Продолжить"</string>
+    <string name="l10n_onboard_back" formatted="false">"Назад"</string>
+    <string name="l10n_onboard_archive_check" formatted="false">"Проверить фразу в архиве KeyUses"</string>
+    <string name="l10n_onboard_archive_floor">"Минимум по архиву: %1$s (наибольшее число блоков с тратами + 256). В поле использования ключей теперь большее из вашего числа и этого."</string>
+</resources>

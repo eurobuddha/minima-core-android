@@ -89,7 +89,8 @@ public class ParamsActivity extends AppCompatActivity {
         mAutoResyncSwitch = findViewById(R.id.params_switch_autoresync);
         mKeetsMode    = findViewById(R.id.params_keets_mode);
         mClassicSwitch = findViewById(R.id.params_switch_classic);
-        findViewById(R.id.params_classic_row).setVisibility(BuildConfig.PANDAMONIUM ? View.VISIBLE : View.GONE);
+        // 2.2.160: PandaMinima sets the key mode once, in onboarding (before any key exists); its Params never shows or saves it.
+        findViewById(R.id.params_classic_row).setVisibility(BuildConfig.PANDAMONIUM && !BuildConfig.PANDAMINIMA ? View.VISIBLE : View.GONE);
         mExtraInput   = findViewById(R.id.params_extra);
 
         //Load the current values
@@ -215,7 +216,7 @@ public class ParamsActivity extends AppCompatActivity {
         int keetsMode = mKeetsMode.getCheckedRadioButtonId();
         editor.putBoolean(StartupMode.PREF_KEETS, keetsMode != R.id.params_keets_classic);
         editor.putBoolean(StartupMode.PREF_KEETS_CHAT_ONLY, keetsMode == R.id.params_keets_chat);
-        if (BuildConfig.PANDAMONIUM) editor.putBoolean(StartupMode.PREF_CLASSIC_MODE, mClassicSwitch.isChecked());
+        if (BuildConfig.PANDAMONIUM && !BuildConfig.PANDAMINIMA) editor.putBoolean(StartupMode.PREF_CLASSIC_MODE, mClassicSwitch.isChecked());
         editor.putString(PREF_EXTRA_PARAMS, extra);
         if (!editor.commit()) {
             showDialog(Language.msg(l10n_params_save_failed), Language.msg(l10n_params_save_failed_body));

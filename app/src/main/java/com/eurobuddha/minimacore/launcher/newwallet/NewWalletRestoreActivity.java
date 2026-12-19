@@ -80,7 +80,7 @@ public class NewWalletRestoreActivity extends AppCompatActivity {
         NewWalletRestoreActivity.this.startActivity(myIntent);
 
         //Close the main Launcher
-        LauncherActivity.LAUNCHER_ACTIVITY.finish();
+        LauncherActivity.finishFirstRun();
 
         finish();
     }

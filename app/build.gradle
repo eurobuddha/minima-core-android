@@ -467,8 +467,10 @@ android {
         // NEW signing key (the family key is lost). This version adds the flavour, its own signing slot (never the family
         // key), a per-flavour update-certificate pin and the in-process host id; onboarding comes next.
         // 2.2.159: PandaMinima's texts name it (the shared texts' "Pandamonium" is replaced by SHELL_BRAND, PandaMinima only).
-        versionCode 429
-        versionName "2.2.159"
+        // 2.2.160: PandaMinima onboarding - the desktop's wallet questions fix the key mode before any key exists, then
+        // "Choose your apps" (all optional; unpicked apps hidden); Params never shows/saves Classic mode in PandaMinima.
+        versionCode 430
+        versionName "2.2.160"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.

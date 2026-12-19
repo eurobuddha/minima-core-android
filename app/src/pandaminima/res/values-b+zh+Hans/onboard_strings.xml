@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.2.160: PandaMinima onboarding; desktop onboarding.js wording and its zh/ru/uk translations. -->
+<resources>
+    <string name="l10n_onboard_title" formatted="false">"设置 Pandamonium"</string>
+    <string name="l10n_onboard_welcome" formatted="false">"您已有 Minima 钱包吗？"</string>
+    <string name="l10n_onboard_new" formatted="false">"我初次使用 Minima"</string>
+    <string name="l10n_onboard_have" formatted="false">"我已有钱包"</string>
+    <string name="l10n_onboard_type" formatted="false">"您使用哪种钱包？"</string>
+    <string name="l10n_onboard_type_help" formatted="false">"请在旧节点设置中查看密钥模式。"</string>
+    <string name="l10n_onboard_classic" formatted="false">"Minima Classic · 64 个密钥"</string>
+    <string name="l10n_onboard_block" formatted="false">"按区块使用密钥 · 32 个密钥"</string>
+    <string name="l10n_onboard_unsure" formatted="false">"我不确定"</string>
+    <string name="l10n_onboard_unsure_help" formatted="false">"打开旧节点的 KeyUses，查看签名密钥标注的是 Classic 还是 Block。确认余额相符前请保留旧节点。"</string>
+    <string name="l10n_onboard_keep_title" formatted="false">"保留经典地址吗？"</string>
+    <string name="l10n_onboard_keep_help" formatted="false">"迁移后主钱包使用 32 个区块密钥。minimaWallet 会用同一组恢复词打开 64 个经典地址。转移前您可以核对所有币。"</string>
+    <string name="l10n_onboard_move" formatted="false">"迁移到区块密钥"</string>
+    <string name="l10n_onboard_keep" formatted="false">"保留我的经典地址"</string>
+    <string name="l10n_onboard_apps" formatted="false">"选择您的应用"</string>
+    <string name="l10n_onboard_apps_help" formatted="false">"您的钱包（Minima 和 ETH）、Dexicon 和 KeyUses 始终包含在内。其他应用可以现在选择，也可以稍后在“应用”标签页中添加。也可以一个都不选。"</string>
+    <string name="l10n_onboard_continue" formatted="false">"继续"</string>
+    <string name="l10n_onboard_back" formatted="false">"返回"</string>
+    <string name="l10n_onboard_archive_check" formatted="false">"在 KeyUses 存档中检查此助记词"</string>
+    <string name="l10n_onboard_archive_floor">"存档建议的最低密钥使用次数：%1$s（记录到的最高花费区块数 + 256）。密钥使用次数一栏现显示您填写的数字与此数字中较大的一个。"</string>
+</resources>

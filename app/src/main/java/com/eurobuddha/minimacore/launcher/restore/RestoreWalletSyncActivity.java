@@ -58,6 +58,8 @@ public class RestoreWalletSyncActivity extends AppCompatActivity {
         mWords = com.eurobuddha.minimacore.main.SeedEntry.replace(this, mSeedInput,
                 findViewById(R.id.restorewallet_button_check));
 
+        if (com.eurobuddha.minimacore.BuildConfig.PANDAMINIMA) addArchiveCheck(block);
+
         Button proceedbutton = findViewById(R.id.restorewallet_button_proceed);
         proceedbutton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -106,9 +108,22 @@ public class RestoreWalletSyncActivity extends AppCompatActivity {
         RestoreWalletSyncActivity.this.startActivity(myIntent);
 
         //Close the main Laumcher
-        LauncherActivity.LAUNCHER_ACTIVITY.finish();
+        LauncherActivity.finishFirstRun();
 
         finish();
+    }
+
+    /** 2.2.160, PandaMinima only: a "check this phrase in the KeyUses archive" button under the key-uses box. The check
+     *  (launcher.RestoreArchiveCheck, PandaMinima's source set) is called by name, so no bear carries it. */
+    private void addArchiveCheck(boolean block) {
+        try {
+            Class.forName("com.eurobuddha.minimacore.launcher.RestoreArchiveCheck")
+                    .getMethod("attach", android.app.Activity.class, EditText.class,
+                            com.eurobuddha.account.WordEntry.class, boolean.class)
+                    .invoke(null, this, mKeyUsesInput, mWords, block);
+        } catch (ReflectiveOperationException e) {
+            logger.log("KeyUses archive check unavailable: " + e);
+        }
     }
 
     public void setSeedText(String zSeed){

@@ -23,6 +23,14 @@ import com.eurobuddha.minimacore.utils.logger;
 public class LauncherActivity extends AppCompatActivity {
 
     public static LauncherActivity LAUNCHER_ACTIVITY;
+    /** 2.2.160: PandaMinima's onboarding screen, which stands in for this one there (null in every bear). */
+    public static android.app.Activity FIRST_RUN;
+
+    /** A wallet now exists: close the first-run screens (this launcher and, in PandaMinima, the onboarding). */
+    public static void finishFirstRun() {
+        if (LAUNCHER_ACTIVITY != null) LAUNCHER_ACTIVITY.finish();
+        if (FIRST_RUN != null) FIRST_RUN.finish();
+    }
 
     ReceiverDB mDatabase;
 
@@ -38,6 +46,12 @@ public class LauncherActivity extends AppCompatActivity {
         logger.log("Minima Launcher started..");
 
         LAUNCHER_ACTIVITY = this;
+        if (com.eurobuddha.minimacore.BuildConfig.PANDAMINIMA) {
+            // PandaMinima asks the onboarding questions instead (key mode and apps); the screens after it are the same.
+            startActivity(new Intent().setClassName(this, "com.eurobuddha.minimacore.launcher.OnboardingActivity"));
+            finish();
+            return;
+        }
 
         setContentView(R.layout.launcher_activity);
 

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 2.2.160: the app's own strings.xml texts are translated at runtime by Language (localization module, l10n tags);
+     PandaMinima's onboarding has app-level values-ru/uk/zh, which made lint expect each flavour's strings.xml translated there. -->
+<lint>
+    <issue id="MissingTranslation">
+        <ignore path="src/*/res/values/strings.xml" />
+    </issue>
+</lint>

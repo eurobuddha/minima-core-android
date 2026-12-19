@@ -1,0 +1,181 @@
+package com.eurobuddha.minimacore.launcher;
+
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.res.Configuration;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.CheckBox;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
+
+import com.eurobuddha.minimacore.R;
+import static com.eurobuddha.minimacore.i18n.R.string.*;
+import com.eurobuddha.minimacore.i18n.Language;
+import com.eurobuddha.minimacore.integrated.PandamoniumDestinations;
+import com.eurobuddha.minimacore.integrated.PandamoniumHooks;
+import com.eurobuddha.minimacore.launcher.newwallet.NewWalletActivity;
+import com.eurobuddha.minimacore.launcher.restore.RestoreWalletSyncActivity;
+import com.eurobuddha.minimacore.main.StartupMode;
+import com.eurobuddha.minimacore.utils.KeyboardInsets;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * 2.2.160: PandaMinima's first run (owner, 19 Dec 2026), the same questions as Pandamonium Desktop's onboarding.js:
+ * Do you already have a wallet → which one (Classic 64 keys / Block 32 keys / not sure) → for Classic, move to block
+ * keys (minimaWallet keeps the 64 classic addresses) or keep classic → choose apps (all optional) → new wallet / restore.
+ *
+ * The answers fix the KEY MODE before any key exists (main_prefs PARAM_CLASSIC_MODE, read by StartupMode) and hide the
+ * apps not picked (Pandamonium's own hide switch). Every app stays switchable later from the Apps tab. Nothing is sent
+ * anywhere and no key is made here.
+ */
+public class OnboardingActivity extends AppCompatActivity {
+
+    /** Wallet route: a new wallet, a block-keys wallet, a classic wallet kept classic, or a classic wallet moved to block keys. */
+    static final String NEW = "new", BLOCK = "block", CLASSIC = "classic", MIGRATE = "migrate";
+    static final String PREFS = "pandaminima_onboarding", KEY_ROUTE = "route", KEY_APPS = "apps";
+
+    /** Always present: the host, ETH (inside the wallet), KeyUses (Backup & Recovery) and the Dexicon tab. */
+    static final Set<String> ALWAYS = new HashSet<>(java.util.Arrays.asList(
+            "com.eurobuddha.minimacore.main.MainActivity", "com.eurobuddha.ethwallet.MainActivity",
+            "com.eurobuddha.keyreuses.MainActivity", PandamoniumDestinations.DEXICON));
+    static final String MINIMA_WALLET = "com.eurobuddha.wallet.MainActivity";
+
+    private TextView title, body, note;
+    private LinearLayout options;
+    private String route;
+    private final Set<String> picked = new HashSet<>();
+    private Runnable step;
+
+    @Override protected void onCreate(Bundle saved) {
+        super.onCreate(saved);
+        setContentView(R.layout.pandaminima_onboarding);
+        Toolbar tb = findViewById(R.id.onboard_toolbar);
+        tb.setTitle("");
+        setSupportActionBar(tb);
+        findViewById(R.id.onboard_language).setOnClickListener(v -> Language.choose(this, false));
+        KeyboardInsets.install(this, findViewById(R.id.onboard_main), tb);
+        LauncherActivity.FIRST_RUN = this;
+        Language.setText(findViewById(R.id.onboard_eyebrow), Language.msg(R.string.l10n_onboard_title));
+        title = findViewById(R.id.onboard_title);
+        body = findViewById(R.id.onboard_body);
+        note = findViewById(R.id.onboard_note);
+        options = findViewById(R.id.onboard_options);
+        SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
+        route = saved != null ? saved.getString(KEY_ROUTE) : null;
+        String apps = saved != null ? saved.getString(KEY_APPS) : p.getString(KEY_APPS, null);
+        if (apps != null) for (String c : apps.split(",")) if (!c.isEmpty()) picked.add(c);
+        if (route == null) welcome(); else apps();
+    }
+
+    @Override protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putString(KEY_ROUTE, route);
+        out.putString(KEY_APPS, String.join(",", picked));
+    }
+
+    @Override public void onConfigurationChanged(Configuration config) {
+        super.onConfigurationChanged(config);
+        Language.configurationChanged(this);
+    }
+
+    @Override protected void onDestroy() {
+        if (LauncherActivity.FIRST_RUN == this) LauncherActivity.FIRST_RUN = null;
+        super.onDestroy();
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override public void onBackPressed() {
+        if (step == null) super.onBackPressed(); else step.run();
+    }
+
+    // ---- steps ------------------------------------------------------------------------------------------------
+
+    private void welcome() {
+        show(R.string.l10n_onboard_welcome, 0, null);
+        button(true, R.string.l10n_onboard_new, v -> { route = NEW; apps(); });
+        button(false, R.string.l10n_onboard_have, v -> type());
+        button(false, l10n_menu_params, v -> startActivity(new Intent(this, com.eurobuddha.minimacore.main.ParamsActivity.class)));
+    }
+
+    private void type() {
+        show(R.string.l10n_onboard_type, R.string.l10n_onboard_type_help, this::welcome);
+        button(true, R.string.l10n_onboard_classic, v -> keep());
+        button(false, R.string.l10n_onboard_block, v -> { route = BLOCK; apps(); });
+        button(false, R.string.l10n_onboard_unsure, v -> Language.setText(note, Language.msg(R.string.l10n_onboard_unsure_help)));
+    }
+
+    private void keep() {
+        show(R.string.l10n_onboard_keep_title, R.string.l10n_onboard_keep_help, this::type);
+        button(true, R.string.l10n_onboard_move, v -> { route = MIGRATE; picked.add(MINIMA_WALLET); apps(); });
+        button(false, R.string.l10n_onboard_keep, v -> { route = CLASSIC; apps(); });
+    }
+
+    private void apps() {
+        show(R.string.l10n_onboard_apps, R.string.l10n_onboard_apps_help,
+                NEW.equals(route) ? this::welcome : BLOCK.equals(route) ? this::type : this::keep);
+        for (int id : choosable()) {
+            String cls = PandamoniumDestinations.CLASSES[id];
+            CheckBox box = new CheckBox(this);
+            box.setText(PandamoniumDestinations.NAMES[id]);
+            box.setTextColor(getResources().getColor(R.color.core_text, getTheme()));
+            box.setMinHeight(Math.round(48 * getResources().getDisplayMetrics().density));
+            box.setChecked(picked.contains(cls));
+            box.setOnCheckedChangeListener((b, on) -> { if (on) picked.add(cls); else picked.remove(cls); });
+            options.addView(box);
+        }
+        button(true, R.string.l10n_onboard_continue, v -> finishChoices());
+    }
+
+    /** The optional apps, in Pandamonium's list order. */
+    static List<Integer> choosable() {
+        List<Integer> out = new ArrayList<>();
+        for (int i = 1; i < PandamoniumDestinations.CLASSES.length; i++)
+            if (!ALWAYS.contains(PandamoniumDestinations.CLASSES[i])) out.add(i);
+        return out;
+    }
+
+    /** Store the key mode and the app choice, then go on to the existing new-wallet / restore screens. */
+    private void finishChoices() {
+        boolean classic = CLASSIC.equals(route);
+        getSharedPreferences("main_prefs", MODE_PRIVATE).edit()
+                .putBoolean(StartupMode.PREF_CLASSIC_MODE, classic).apply();
+        for (int id : choosable())
+            PandamoniumHooks.setIntegratedEnabled(this, id, picked.contains(PandamoniumDestinations.CLASSES[id]));
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                .putString(KEY_ROUTE, route).putString(KEY_APPS, String.join(",", picked)).apply();
+        startActivity(new Intent(this, NEW.equals(route) ? NewWalletActivity.class : RestoreWalletSyncActivity.class));
+    }
+
+    // ---- view helpers -----------------------------------------------------------------------------------------
+
+    private void show(int question, int help, Runnable back) {
+        step = back;
+        options.removeAllViews();
+        Language.setText(title, Language.msg(question));
+        if (help == 0) { body.setVisibility(View.GONE); }
+        else { body.setVisibility(View.VISIBLE); Language.setText(body, Language.msg(help)); }
+        Language.setText(note, "");
+        if (back != null) {
+            View b = getLayoutInflater().inflate(R.layout.pandaminima_onboarding_outlined, options, false);
+            Language.setText((TextView) b, Language.msg(R.string.l10n_onboard_back));
+            b.setOnClickListener(v -> back.run());
+            options.post(() -> options.addView(b));
+        }
+    }
+
+    private void button(boolean primary, int label, View.OnClickListener click) {
+        View b = getLayoutInflater().inflate(primary ? R.layout.pandaminima_onboarding_primary
+                : R.layout.pandaminima_onboarding_outlined, options, false);
+        Language.setText((TextView) b, Language.msg(label));
+        b.setOnClickListener(click);
+        options.addView(b);
+    }
+}
