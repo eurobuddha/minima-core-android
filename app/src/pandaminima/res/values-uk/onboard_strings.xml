@@ -23,4 +23,11 @@
     <string name="l10n_onboard_archive_floor">"Мінімум за архівом: %1$s (найбільша кількість блоків із витратами + 256). У полі використань ключів тепер більше з вашого числа й цього."</string>
     <!-- 2.2.161: Wallet tab ETH page -->
     <string name="l10n_eth_tab_setup" formatted="false">"Відкрийте ETH-гаманець один раз, щоб налаштувати його. Потім тут з’являться його адреса та баланси."</string>
+    <!-- 2.2.162: safe key uses (Vault rebuild, restore) -->
+    <string name="l10n_keyhealth_local">"Заповнено за цим вузлом: найбільше використання ключа %1$s + 256 = %2$s. З архівом не звірено."</string>
+    <string name="l10n_keyhealth_unchecked" formatted="false">"НЕ перевірено: архів KeyUses недоступний. Кількість використань ключів не змінено."</string>
+    <string name="l10n_keyhealth_lower_title" formatted="false">"Кількість використань нижча за безпечну"</string>
+    <string name="l10n_keyhealth_lower_body">"%1$s нижче за безпечне число %2$s. З меншим числом одноразовий ключ, який уже використовувався, може підписати знову й бути розкритим. Використовуйте %2$s, якщо не впевнені повністю."</string>
+    <string name="l10n_keyhealth_use_safe">"Використати %1$s"</string>
+    <string name="l10n_keyhealth_override" formatted="false">"Усе одно використати моє число"</string>
 </resources>

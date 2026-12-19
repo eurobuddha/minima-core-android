@@ -23,4 +23,11 @@
     <string name="l10n_onboard_archive_floor">"存档建议的最低密钥使用次数：%1$s（记录到的最高花费区块数 + 256）。密钥使用次数一栏现显示您填写的数字与此数字中较大的一个。"</string>
     <!-- 2.2.161: Wallet tab ETH page -->
     <string name="l10n_eth_tab_setup" formatted="false">"请先打开一次 ETH 钱包完成设置。之后这里会显示其地址和余额。"</string>
+    <!-- 2.2.162: safe key uses (Vault rebuild, restore) -->
+    <string name="l10n_keyhealth_local">"已按本节点填写：最高密钥使用次数 %1$s + 256 = %2$s。尚未与存档核对。"</string>
+    <string name="l10n_keyhealth_unchecked" formatted="false">"未核对：无法连接 KeyUses 存档。密钥使用次数未作更改。"</string>
+    <string name="l10n_keyhealth_lower_title" formatted="false">"密钥使用次数低于安全值"</string>
+    <string name="l10n_keyhealth_lower_body">"%1$s 低于安全值 %2$s。数字过低可能会再次使用已用过的一次性密钥签名，从而暴露该密钥。除非您十分确定，否则请使用 %2$s。"</string>
+    <string name="l10n_keyhealth_use_safe">"使用 %1$s"</string>
+    <string name="l10n_keyhealth_override" formatted="false">"仍使用我的数字"</string>
 </resources>

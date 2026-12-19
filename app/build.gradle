@@ -470,8 +470,10 @@ android {
         // 2.2.160: PandaMinima onboarding - the desktop's wallet questions fix the key mode before any key exists, then
         // "Choose your apps" (all optional; unpicked apps hidden); Params never shows/saves Classic mode in PandaMinima.
         // 2.2.161: PandaMinima Wallet tab Minima | ETH switch (read-only ETH page; Send/Receive open the ETH Wallet).
-        versionCode 431
-        versionName "2.2.161"
+        // 2.2.162: PandaMinima key-uses safety: Backup & Recovery "Key audit" (KeyUses), safe number auto-filled in Vault
+        // rebuild from the node, archive check of the typed phrase, a lower classic number needs an explicit override.
+        versionCode 432
+        versionName "2.2.162"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.

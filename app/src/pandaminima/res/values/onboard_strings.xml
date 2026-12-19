@@ -23,4 +23,11 @@
     <string name="l10n_onboard_archive_floor">"Archive minimum for key uses: %1$s (highest recorded spend blocks + 256). The key uses box now shows the higher of your number and this one."</string>
     <!-- 2.2.161: Wallet tab ETH page -->
     <string name="l10n_eth_tab_setup" formatted="false">"Open the ETH wallet once to set it up. Its address then shows here, with its balances."</string>
+    <!-- 2.2.162: safe key uses (Vault rebuild, restore) -->
+    <string name="l10n_keyhealth_local">"Filled from this node: highest key use %1$s + 256 = %2$s. Not checked against the archive."</string>
+    <string name="l10n_keyhealth_unchecked" formatted="false">"NOT checked: the KeyUses archive could not be reached. The key uses number was not changed."</string>
+    <string name="l10n_keyhealth_lower_title" formatted="false">"Key uses below the safe number"</string>
+    <string name="l10n_keyhealth_lower_body">"%1$s is below the safe number %2$s. A lower number can sign again with a one-time key that was already used, which exposes it. Use %2$s unless you are certain."</string>
+    <string name="l10n_keyhealth_use_safe">"Use %1$s"</string>
+    <string name="l10n_keyhealth_override" formatted="false">"Use my number anyway"</string>
 </resources>

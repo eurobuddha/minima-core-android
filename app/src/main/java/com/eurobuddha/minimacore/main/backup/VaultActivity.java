@@ -391,6 +391,11 @@ public class VaultActivity extends AppCompatActivity {
         box.addView(words.view);
         box.addView(host);
         box.addView(uses);
+        // 2.2.162, PandaMinima only: safe key uses auto-filled from the node (+ optional KeyUses archive check).
+        if (com.eurobuddha.minimacore.BuildConfig.PANDAMINIMA) keyHealth("attach",
+                new Class<?>[]{android.app.Activity.class, android.view.ViewGroup.class, EditText.class,
+                        com.eurobuddha.account.WordEntry.class, boolean.class},
+                this, box, uses, words, org.minima.system.params.GeneralParams.USE_BLOCK_AS_KEYUSES);
 
         androidx.appcompat.app.AlertDialog d = new LanguageDialog(this)
                 .setTitle(Language.msg(l10n_vault_rebuild_title))
@@ -409,6 +414,27 @@ public class VaultActivity extends AppCompatActivity {
                 toast(Language.msg(l10n_restore_key_uses_integer));
                 return;
             }
+            java.util.function.IntConsumer go = n -> rebuild(d, words, hostText, n);
+            // 2.2.162, PandaMinima only: a classic number below the safe one asks first (explicit override only).
+            if (com.eurobuddha.minimacore.BuildConfig.PANDAMINIMA && Boolean.TRUE.equals(keyHealth("confirmLower",
+                    new Class<?>[]{android.app.Activity.class, EditText.class, int.class, java.util.function.IntConsumer.class},
+                    this, uses, keyUses, go))) return;
+            go.accept(keyUses);
+        }));
+        d.show();
+    }
+
+    /** PandaMinima's KeyHealth (its own source set), by name; null when absent. */
+    private Object keyHealth(String method, Class<?>[] types, Object... args) {
+        try {
+            return Class.forName("com.eurobuddha.minimacore.main.backup.KeyHealth").getMethod(method, types).invoke(null, args);
+        } catch (ReflectiveOperationException e) {
+            com.eurobuddha.minimacore.utils.logger.log("KeyHealth unavailable: " + e);
+            return null;
+        }
+    }
+
+    private void rebuild(androidx.appcompat.app.AlertDialog d, com.eurobuddha.account.WordEntry words, String hostText, int keyUses) {
             // Boxes -> Minima's form; any-phrase -> as typed (anyphrase:true); list words typed as any-phrase -> the user
             // chooses (SeedEntry.resolve). Errors are toasts: the status line is behind this dialog (review L5).
             com.eurobuddha.minimacore.main.SeedEntry.resolve(this, words, (phrase, asTyped) -> {
@@ -427,8 +453,6 @@ public class VaultActivity extends AppCompatActivity {
                 startActivity(new Intent(this, SeedSyncActivity.class));
                 finish();
             });
-        }));
-        d.show();
     }
 
     // ---- running a vault command ----

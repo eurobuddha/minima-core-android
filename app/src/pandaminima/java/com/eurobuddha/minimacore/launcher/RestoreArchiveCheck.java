@@ -108,7 +108,8 @@ public final class RestoreArchiveCheck {
                     done(activity, wait, api, report(activity, r, tip, block, keyUses));
                 }
                 @Override public void onError(String message) {
-                    done(activity, wait, api, Language.msg(l10n_future_error_audit_connection));
+                    done(activity, wait, api, Language.join(Language.msg(R.string.l10n_keyhealth_unchecked), "\n\n",
+                            Language.msg(l10n_future_error_audit_connection)));
                 }
             }));
         });
@@ -127,6 +128,7 @@ public final class RestoreArchiveCheck {
                 long archive = r.recommendedKeyUses;   // highest classic spend blocks + 256
                 String typed = keyUses.getText().toString();
                 long shown = raisedFloor(typed, archive);
+                com.eurobuddha.minimacore.main.backup.KeyHealth.remember(keyUses, archive);
                 if (shown <= Integer.MAX_VALUE && !Long.toString(shown).equals(typed.trim())) keyUses.setText(Long.toString(shown));
                 parts.add(Language.msg(R.string.l10n_onboard_archive_floor, Long.toString(archive)));
             }

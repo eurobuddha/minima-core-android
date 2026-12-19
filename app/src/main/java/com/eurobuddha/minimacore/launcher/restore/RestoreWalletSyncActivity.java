@@ -66,9 +66,28 @@ public class RestoreWalletSyncActivity extends AppCompatActivity {
             public void onClick(View v) {
                 // Boxes -> Minima's own form; any-phrase -> as typed; list words typed in any-phrase -> the user chooses
                 // (SeedEntry.resolve). The node starts with -anyseed, so this exact string is what it hashes.
-                com.eurobuddha.minimacore.main.SeedEntry.resolve(RestoreWalletSyncActivity.this, mWords, (seed, asTyped) -> proceed(seed));
+                com.eurobuddha.minimacore.main.SeedEntry.resolve(RestoreWalletSyncActivity.this, mWords, (seed, asTyped) -> checkThenProceed(seed));
             }
         });
+    }
+
+    /** 2.2.162, PandaMinima only: a number below the archive's safe one asks first (KeyHealth, by name). */
+    private void checkThenProceed(String seed) {
+        if (com.eurobuddha.minimacore.BuildConfig.PANDAMINIMA) {
+            try {
+                int typed = Integer.parseInt(mKeyUsesInput.getText().toString().trim());
+                Object asked = Class.forName("com.eurobuddha.minimacore.main.backup.KeyHealth")
+                        .getMethod("confirmLower", android.app.Activity.class, EditText.class, int.class,
+                                java.util.function.IntConsumer.class)
+                        .invoke(null, this, mKeyUsesInput, typed, (java.util.function.IntConsumer) n -> proceed(seed));
+                if (Boolean.TRUE.equals(asked)) return;
+            } catch (NumberFormatException notNumber) {
+                // proceed() says so
+            } catch (ReflectiveOperationException e) {
+                logger.log("KeyHealth unavailable: " + e);
+            }
+        }
+        proceed(seed);
     }
 
     private void proceed(String seed) {

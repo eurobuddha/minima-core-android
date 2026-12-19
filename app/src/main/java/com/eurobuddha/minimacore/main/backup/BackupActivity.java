@@ -72,6 +72,11 @@ public class BackupActivity extends AppCompatActivity {
         addRow(Language.msg(l10n_backup_private_keys),
                 Language.msg(l10n_backup_private_help),
                 v -> startActivity(new Intent(this, VaultActivity.class)));
+
+        // 2.2.162, PandaMinima only: KeyUses (always present there) as the Backup & Recovery key audit.
+        if (com.eurobuddha.minimacore.BuildConfig.PANDAMINIMA) addRow(Language.msg(l10n_future_key_audit),
+                Language.msg(l10n_keyuses_subtitle),
+                v -> startActivity(new Intent().setClassName(this, "com.eurobuddha.keyreuses.MainActivity")));
     }
 
     private void addRow(CharSequence title, CharSequence subtitle, View.OnClickListener onClick) {
