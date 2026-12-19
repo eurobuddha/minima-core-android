@@ -466,8 +466,9 @@ android {
         // 2.2.158: PandaMinima (owner, 19 Dec 2026): one app for the three bears, new id ltd.pickledigital.pandaminima and a
         // NEW signing key (the family key is lost). This version adds the flavour, its own signing slot (never the family
         // key), a per-flavour update-certificate pin and the in-process host id; onboarding comes next.
-        versionCode 428
-        versionName "2.2.158"
+        // 2.2.159: PandaMinima's texts name it (the shared texts' "Pandamonium" is replaced by SHELL_BRAND, PandaMinima only).
+        versionCode 429
+        versionName "2.2.159"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.

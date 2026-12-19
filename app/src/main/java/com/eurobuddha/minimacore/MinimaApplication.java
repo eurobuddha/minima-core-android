@@ -62,6 +62,8 @@ public class MinimaApplication extends Application {
         com.eurobuddha.minimacore.i18n.Language.initialize(this,
                 () -> !com.eurobuddha.minimacore.lock.AppLock.isEnabled(this)
                         || com.eurobuddha.minimacore.lock.AppLock.get().isUnlocked());
+        // 2.2.159: PandaMinima shares Pandamonium's texts; they name the host, so they say PandaMinima here.
+        if (BuildConfig.PANDAMINIMA) com.eurobuddha.minimacore.i18n.Language.setHostBrand(BuildConfig.SHELL_BRAND);
         com.eurobuddha.minimacore.integrated.PandamoniumHooks.initialize(this);
     }
 

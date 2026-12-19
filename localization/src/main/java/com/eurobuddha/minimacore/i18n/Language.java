@@ -121,11 +121,25 @@ public final class Language {
     }
     public static String text(Context context, int resource, Object... arguments) {
         Resources resources = resources(context);
-        return arguments.length == 0 ? resources.getString(resource) : resources.getString(resource, arguments);
+        String host = hostBrand;
+        if (host == null)
+            return arguments.length == 0 ? resources.getString(resource) : resources.getString(resource, arguments);
+        String pattern = branded(resources.getString(resource), host);
+        return arguments.length == 0 ? pattern : String.format(resources.getConfiguration().getLocales().get(0), pattern, arguments);
     }
     public static String quantity(Context context, int resource, int count, Object... arguments) {
-        return resources(context).getQuantityString(resource, count, arguments);
+        Resources resources = resources(context);
+        String host = hostBrand;
+        if (host == null) return resources.getQuantityString(resource, count, arguments);
+        return String.format(resources.getConfiguration().getLocales().get(0),
+                branded(resources.getQuantityString(resource, count), host), arguments);
     }
+    /** 2.2.158+: the host app's own name. The shared texts name the host "Pandamonium" (every language writes it in Latin
+     *  letters); PandaMinima sets its name here at start so the same texts name it. Null (every bear) = texts unchanged.
+     *  Only the translation pattern is rewritten, never the arguments (user content, addresses, amounts). */
+    private static volatile String hostBrand;
+    public static void setHostBrand(String brand) { hostBrand = brand == null || brand.isEmpty() ? null : brand; }
+    static String branded(String pattern, String host) { return pattern.replace("Pandamonium", host); }
     /** Locale-aware display time; never used for serialized dates or protocol values. */
     public static String shortStamp(long timestamp) {
         String skeleton = System.currentTimeMillis() - timestamp < 20L * 60 * 60 * 1000 ? "Hm" : "MMMd";
