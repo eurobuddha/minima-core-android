@@ -134,6 +134,11 @@ public final class RestoreArchiveCheck {
             else if (r.verdict == KeyAudit.Verdict.OK) parts.add(Language.msg(l10n_future_clear_audit));
             if (block) {
                 parts.add(Language.msg(l10n_keyuses_block_note));
+                // 2.2.168 (emulator): block positions come from the block, but the node still takes no less than
+                // 1000 - fill that in so Proceed is not refused; a higher typed number is never lowered.
+                String typed = keyUses.getText().toString();
+                long shown = raisedFloor(typed, com.eurobuddha.minimacore.main.ResyncJob.MIN_KEY_USES);
+                if (!Long.toString(shown).equals(typed.trim())) keyUses.setText(Long.toString(shown));
             } else {
                 // highest classic spend blocks + 256, never below the node's own floor (2.2.166: an unused phrase gave
                 // 256, which Proceed then refused as out of range)
