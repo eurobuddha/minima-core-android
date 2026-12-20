@@ -21,6 +21,8 @@ public class NodeRoutingTest {
     static final int NODES = MinimaAPIMessages.NODES.length;
 
     @Test public void pandamoniumOnlyReceivesQueuedCommand() throws Exception { route(Collections.singleton(MinimaAPI.PANDAMONIUM_PACKAGE), MinimaAPI.PANDAMONIUM_PACKAGE); }
+    @Test public void pandaminimaOnlyReceivesQueuedCommand() throws Exception { route(Collections.singleton(MinimaAPIMessages.PANDAMINIMA_PACKAGE), MinimaAPIMessages.PANDAMINIMA_PACKAGE); }
+    @Test public void pandaminimaAndPandamoniumRefuseCommand() throws Exception { route(new HashSet<>(Arrays.asList(MinimaAPIMessages.PANDAMINIMA_PACKAGE, MinimaAPI.PANDAMONIUM_PACKAGE)), null); }
     @Test public void pandamoniumAndClassicRefuseCommand() throws Exception { route(new HashSet<>(Arrays.asList(CLASSIC, MinimaAPI.PANDAMONIUM_PACKAGE)), null); }
     @Test public void allThreeRefuseCommand() throws Exception { route(new HashSet<>(Arrays.asList(CLASSIC, BLOCK, MinimaAPI.PANDAMONIUM_PACKAGE)), null); }
     @Test public void blockOnlyReceivesQueuedCommand() throws Exception { route(Collections.singleton(BLOCK), BLOCK); }
@@ -34,6 +36,7 @@ public class NodeRoutingTest {
     @Test public void dialects() {
         assertEquals("com.eurobuddha.minimacore", MinimaAPIMessages.prefixOf(BLOCK));
         assertEquals("com.eurobuddha.minimacore", MinimaAPIMessages.prefixOf(MinimaAPI.PANDAMONIUM_PACKAGE));
+        assertEquals("com.eurobuddha.minimacore", MinimaAPIMessages.prefixOf(MinimaAPIMessages.PANDAMINIMA_PACKAGE));
         assertEquals("org.minima.core", MinimaAPIMessages.prefixOf(OFFICIAL));
         assertEquals("org.minimarex.minimacore", MinimaAPIMessages.prefixOf(LEGACY));
         assertEquals("org.minima.core", MinimaAPIMessages.prefixOfAction("org.minima.core.RESPONSE"));

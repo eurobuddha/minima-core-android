@@ -193,7 +193,7 @@ public final class DexiconPools {
             android.content.pm.PackageManager pm = c.getPackageManager();
             android.content.pm.ProviderInfo info = pm.resolveContentProvider(CUSTODY_AUTHORITY, 0);
             if (info == null || !pp.equals(info.packageName)) return null;   // an older PandaPools, or someone else's provider
-            if (pm.checkSignatures(pp, c.getPackageName()) != android.content.pm.PackageManager.SIGNATURE_MATCH) return null;
+            if (!com.eurobuddha.minimaapi.FamilySigner.isFamily(c, pp)) return null;   // own key or the old family key (2.2.177)
             try (android.database.Cursor cur = c.getContentResolver().query(CUSTODY_URI, null, null, null, null)) {
                 if (cur == null) return null;
                 int a = cur.getColumnIndex("address"), s = cur.getColumnIndex("state");

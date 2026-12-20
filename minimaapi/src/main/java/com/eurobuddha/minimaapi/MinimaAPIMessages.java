@@ -61,7 +61,9 @@ public class MinimaAPIMessages {
      */
     public static final String BLOCK_PACKAGE        = "com.eurobuddha.minimablock";
     public static final String PANDAMONIUM_PACKAGE  = "com.eurobuddha.pandamonium";
-    /** 2.2.158: the one-app build (new key). In-process only: NOT in NODES, so no old-key companion connects to it. */
+    /** 2.2.158: the one-app build (new key). Its bundled apps run in-process (DirectNodeApi). 2.2.177 (owner, 20 Dec 2026:
+     *  full backwards compatibility with the old family): it is a node like the bears, so a companion app built with this
+     *  list finds it and pairs with it. Companions built before 2.2.177 carry the older list and cannot see it. */
     public static final String PANDAMINIMA_PACKAGE  = "ltd.pickledigital.pandaminima";
     public static final String OFFICIAL_PACKAGE     = "org.minima.core";
     public static final String LEGACY_PACKAGE       = "org.minimarex.minimacore";
@@ -70,6 +72,7 @@ public class MinimaAPIMessages {
             {MINIMA_BASE_CLASS,   MINIMA_BASE_CLASS},
             {BLOCK_PACKAGE,       MINIMA_BASE_CLASS},
             {PANDAMONIUM_PACKAGE, MINIMA_BASE_CLASS},
+            {PANDAMINIMA_PACKAGE, MINIMA_BASE_CLASS},
             {OFFICIAL_PACKAGE,    OFFICIAL_PACKAGE},
             {LEGACY_PACKAGE,      LEGACY_PACKAGE},
     };

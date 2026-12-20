@@ -151,10 +151,11 @@ public final class TradingGate {
                 && pkg.equals(d.getStringExtra("app")) && d.getIntExtra("version", -1) == installedVersion;
     }
 
-    /** The answering app is signed with Dexicon's own key (a same-named impostor is never believed). */
+    /** The answering app is family: signed with this app's own key, or with the old family key (a same-named impostor
+     *  is never believed). Owner, 20 Dec 2026: full backwards compatibility with the old family, whose key is lost -
+     *  inside PandaMinima (new key) the installed AtomiX / PandaPools are still the old-key ones. */
     static boolean sameSigner(Context c, String pkg) {
-        try { return pkg != null && c.getPackageManager().checkSignatures(pkg, c.getPackageName()) == PackageManager.SIGNATURE_MATCH; }
-        catch (RuntimeException e) { return false; }
+        return com.eurobuddha.minimaapi.FamilySigner.isFamily(c, pkg);
     }
 
     /** The last answer, for the card only (never a permission): the version that last said yes. */
