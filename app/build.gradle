@@ -480,8 +480,9 @@ android {
         // 2.2.168: emulator finding - the Block restore's archive check fills in the node's 1000 floor too.
         // 2.2.169: Move to block-based keys, step 1 - BlockMoveKeys: the block node's addresses from a phrase (node's own recipe, emulator-proven).
         // 2.2.170: Move to block-based keys, step 2 - Backup & Recovery entry, checks, seed choice and report (nothing is sent yet).
-        versionCode 440
-        versionName "2.2.170"
+        // 2.2.171: Move to block-based keys, step 3 - the sweep: wallet's SweepPlanner batches, node-signed, journalled, chain-confirmed.
+        versionCode 441
+        versionName "2.2.171"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.

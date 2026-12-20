@@ -81,6 +81,27 @@
     <string name="l10n_move_eth_keys" formatted="false">"Show ETH private keys"</string>
     <string name="l10n_move_eth_keys_body">"Current key (address %1$s):\n%2$s\n\nNew key (address %3$s):\n%4$s\n\nAnyone with a key controls its funds. Never share, copy or photograph them."</string>
     <string name="l10n_move_continue" formatted="false">"Continue to the sweep"</string>
-    <string name="l10n_move_next_version" formatted="false">"The sweep comes in the next version. Nothing was sent and nothing changed."</string>
     <string name="l10n_move_cancel" formatted="false">"Cancel"</string>
+    <string name="l10n_move_sweep_title" formatted="false">"Send everything to the new address"</string>
+    <string name="l10n_move_sweep_body">"Send all of this:\n%1$s\n\nto the new block-based address:\n%2$s\n\nThat is %3$s transactions, signed by this node with %4$s of its key uses.\n\nAfter this, only the new block-based node made from your chosen phrase can spend these coins. This wallet shows 0 until the node is rebuilt. Keep your phrase ready."</string>
+    <string name="l10n_move_sweep_send" formatted="false">"Send everything now"</string>
+    <string name="l10n_move_sweep_young" formatted="false">"Some coins arrived less than 3 blocks ago and cannot be sent yet. Try again in a few minutes."</string>
+    <string name="l10n_move_sweep_skipped">"The move cannot send these coins:\n\n%1$s\n\nMove them first (for example with the Wallet\'s Sweep or the NFT wallet), then try again."</string>
+    <string name="l10n_move_sweep_dest_changed" formatted="false">"The destination is not the one worked out on this screen. Start the move again."</string>
+    <string name="l10n_move_sweep_sending">"Sending transaction %1$s of %2$s…"</string>
+    <string name="l10n_move_sweep_stopped">"Stopped: %1$s\n\nNothing more was sent. Coins not sent stay at this node."</string>
+    <string name="l10n_move_follow_title" formatted="false">"Waiting for the chain"</string>
+    <string name="l10n_move_follow_body" formatted="false">"Each transaction needs 3 confirmations. You can leave this screen: the move carries on where it stopped when you come back."</string>
+    <string name="l10n_move_st_posting" formatted="false">"Sent. Waiting for the node\'s receipt."</string>
+    <string name="l10n_move_st_posted" formatted="false">"Waiting for a block."</string>
+    <string name="l10n_move_st_confirmed">"On chain (block %1$s)."</string>
+    <string name="l10n_move_st_refused">"Not sent: %1$s"</string>
+    <string name="l10n_move_st_released" formatted="false">"Released. Its coins can be sent again."</string>
+    <string name="l10n_move_follow_rest" formatted="false">"Send the rest"</string>
+    <string name="l10n_move_follow_release" formatted="false">"Release stuck transactions"</string>
+    <string name="l10n_move_follow_released">"Released: %1$s. Use Send the rest to send their coins again."</string>
+    <string name="l10n_move_follow_release_none" formatted="false">"Nothing can be released yet. A transaction must wait 15 minutes, and its coins must still be unspent."</string>
+    <string name="l10n_move_follow_close" formatted="false">"Close"</string>
+    <string name="l10n_move_more_coins">"Coins still at this node\'s old addresses (some may have arrived after the sweep):\n%1$s"</string>
+    <string name="l10n_move_swept">"Every coin is on chain at:\n%1$s\n\nNext: rebuild this node in block mode from your phrase (coming in the next version)."</string>
 </resources>

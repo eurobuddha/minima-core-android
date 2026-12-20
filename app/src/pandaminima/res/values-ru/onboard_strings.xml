@@ -81,6 +81,27 @@
     <string name="l10n_move_eth_keys" formatted="false">"Показать закрытые ключи ETH"</string>
     <string name="l10n_move_eth_keys_body">"Текущий ключ (адрес %1$s):\n%2$s\n\nНовый ключ (адрес %3$s):\n%4$s\n\nЛюбой, у кого есть ключ, управляет его средствами. Никогда не передавайте, не копируйте и не фотографируйте их."</string>
     <string name="l10n_move_continue" formatted="false">"Продолжить к переводу"</string>
-    <string name="l10n_move_next_version" formatted="false">"Перевод появится в следующей версии. Ничего не отправлено и ничего не изменено."</string>
     <string name="l10n_move_cancel" formatted="false">"Отмена"</string>
+    <string name="l10n_move_sweep_title" formatted="false">"Отправить всё на новый адрес"</string>
+    <string name="l10n_move_sweep_body">"Отправить всё это:\n%1$s\n\nна новый блоковый адрес:\n%2$s\n\nЭто %3$s транзакц., подписанных этим узлом; будет использовано %4$s ключ. подписей.\n\nПосле этого тратить эти монеты сможет только новый блоковый узел, созданный из выбранной фразы. До пересборки узла этот кошелёк показывает 0. Держите фразу под рукой."</string>
+    <string name="l10n_move_sweep_send" formatted="false">"Отправить всё сейчас"</string>
+    <string name="l10n_move_sweep_young" formatted="false">"Некоторые монеты пришли менее 3 блоков назад и пока не могут быть отправлены. Повторите через несколько минут."</string>
+    <string name="l10n_move_sweep_skipped">"Перенос не может отправить эти монеты:\n\n%1$s\n\nСначала переместите их (например, через «Перевод всего» в Кошельке или NFT-кошелёк), затем повторите."</string>
+    <string name="l10n_move_sweep_dest_changed" formatted="false">"Адрес назначения не тот, что рассчитан на этом экране. Начните перенос заново."</string>
+    <string name="l10n_move_sweep_sending">"Отправка транзакции %1$s из %2$s…"</string>
+    <string name="l10n_move_sweep_stopped">"Остановлено: %1$s\n\nБольше ничего не отправлено. Неотправленные монеты остаются на этом узле."</string>
+    <string name="l10n_move_follow_title" formatted="false">"Ожидание подтверждения в сети"</string>
+    <string name="l10n_move_follow_body" formatted="false">"Каждой транзакции нужно 3 подтверждения. Можно уйти с этого экрана: при возвращении перенос продолжится с того же места."</string>
+    <string name="l10n_move_st_posting" formatted="false">"Отправлено. Ждём квитанцию узла."</string>
+    <string name="l10n_move_st_posted" formatted="false">"Ждём блок."</string>
+    <string name="l10n_move_st_confirmed">"В цепочке (блок %1$s)."</string>
+    <string name="l10n_move_st_refused">"Не отправлено: %1$s"</string>
+    <string name="l10n_move_st_released" formatted="false">"Освобождено. Её монеты можно отправить снова."</string>
+    <string name="l10n_move_follow_rest" formatted="false">"Отправить остаток"</string>
+    <string name="l10n_move_follow_release" formatted="false">"Освободить зависшие транзакции"</string>
+    <string name="l10n_move_follow_released">"Освобождено: %1$s. Нажмите «Отправить остаток», чтобы отправить их монеты снова."</string>
+    <string name="l10n_move_follow_release_none" formatted="false">"Пока нечего освобождать. Транзакция должна прождать 15 минут, а её монеты — оставаться непотраченными."</string>
+    <string name="l10n_move_follow_close" formatted="false">"Закрыть"</string>
+    <string name="l10n_move_more_coins">"На старых адресах узла ещё есть монеты (некоторые могли прийти после переноса):\n%1$s"</string>
+    <string name="l10n_move_swept">"Все монеты в цепочке по адресу:\n%1$s\n\nДалее: пересобрать этот узел в блоковом режиме из вашей фразы (в следующей версии)."</string>
 </resources>

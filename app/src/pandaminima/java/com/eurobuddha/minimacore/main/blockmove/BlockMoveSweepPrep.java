@@ -1,0 +1,72 @@
+package com.eurobuddha.minimacore.main.blockmove;
+
+import com.eurobuddha.wallet.BlockMoveSweepBridge;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+/**
+ * 2.2.171 (step 3): a fresh read of the node right before the one-tap confirm (and after the batches confirm, to find
+ * coins that arrived later). Coins already held by an unfinished batch of the journal are left out: they are on their
+ * way. Pure apart from the {@link BlockMoveSweep.Node} it reads, so it is unit-tested.
+ */
+final class BlockMoveSweepPrep {
+    static final int OK = 0, NOT_SYNCED = 1, SCRIPT_COINS = 2, YOUNG = 3, SKIPPED = 4;
+    /** Coins need this many confirmations before the node's wallet will spend them (GlobalParams.MINIMA_CONFIRM_DEPTH). */
+    static final long MIN_DEPTH = 3;
+
+    int stopReason = OK;
+    String detail = "";
+    long tipMillis;
+    /** Exact totals and coins not at a simple address (BlockMovePlan). */
+    BlockMovePlan totals;
+    /** The wallet planner's batches. */
+    BlockMoveSweepBridge.Plan plan;
+
+    static BlockMoveSweepPrep read(BlockMoveSweep.Node node, JSONArray journal) throws Exception {
+        BlockMoveSweepPrep p = new BlockMoveSweepPrep();
+        JSONObject block = response(node, "block");
+        p.tipMillis = block.optLong("timemilli", 0);
+        long tip = Long.parseLong(block.optString("block", "0"));
+        if (tip <= 0 || !BlockMovePlan.synced(p.tipMillis, System.currentTimeMillis())) { p.stopReason = NOT_SYNCED; return p; }
+        JSONObject coinsReply = node.run("coins relevant:true"), scriptsReply = node.run("scripts");
+        JSONArray coins = coinsReply == null ? null : coinsReply.optJSONArray("response");
+        JSONArray scripts = scriptsReply == null ? null : scriptsReply.optJSONArray("response");
+        if (!BlockMoveSweep.truthy(coinsReply, "status") || !BlockMoveSweep.truthy(scriptsReply, "status") || coins == null || scripts == null)
+            throw new IllegalStateException("the node did not list its coins");
+        Set<String> active = BlockMoveSweep.activeCoins(journal);
+        JSONArray open = new JSONArray();
+        for (int i = 0; i < coins.length(); i++) {
+            JSONObject c = coins.getJSONObject(i);
+            if (!active.contains(c.optString("coinid").toLowerCase(Locale.ROOT))) open.put(c);
+        }
+        p.totals = BlockMovePlan.of(open, scripts);
+        if (!p.totals.notMovable.isEmpty()) { p.stopReason = SCRIPT_COINS; p.detail = p.totals.notMovableText(); return p; }
+        for (int i = 0; i < open.length(); i++) {
+            JSONObject c = open.getJSONObject(i);
+            long created = Long.parseLong(c.optString("created", "0"));
+            if (created <= 0 || tip - created < MIN_DEPTH) { p.stopReason = YOUNG; return p; }
+        }
+        Set<String> simple = new HashSet<>();
+        for (int i = 0; i < scripts.length(); i++) {
+            JSONObject s = scripts.getJSONObject(i);
+            if (BlockMovePlan.truthy(s.opt("simple"))) simple.add(s.optString("address"));
+        }
+        org.minima.utils.json.JSONArray raw = (org.minima.utils.json.JSONArray) new org.minima.utils.json.parser.JSONParser().parse(open.toString());
+        p.plan = BlockMoveSweepBridge.plan(raw, simple, active);
+        List<String> skipped = p.plan.skipped;
+        if (!skipped.isEmpty()) { p.stopReason = SKIPPED; p.detail = String.join("\n\n", skipped); }
+        return p;
+    }
+
+    private static JSONObject response(BlockMoveSweep.Node node, String command) {
+        JSONObject r = node.run(command);
+        if (!BlockMoveSweep.truthy(r, "status") || r.optJSONObject("response") == null) throw new IllegalStateException(command + " failed");
+        return r.optJSONObject("response");
+    }
+}

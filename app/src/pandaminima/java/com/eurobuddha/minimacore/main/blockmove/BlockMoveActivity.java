@@ -30,8 +30,9 @@ import org.minima.objects.base.MiniData;
 
 /**
  * 2.2.170 (PandaMinima, Move to block-based keys, step 2): Backup &amp; Recovery → checks → seed choice → report.
- * NOTHING is sent and nothing on the node changes here (the sweep is step 3, the rebuild step 4). The only thing kept
- * is {@link BlockMoveState}: the choice kind and the destination address - never a phrase, seed or key.
+ * 2.2.171 (step 3): report → fresh read → one-tap confirm → node-signed batches to the destination → chain watcher
+ * (resumes here after process death; never re-plans a journalled batch). The rebuild is step 4. What is kept is
+ * {@link BlockMoveState}: the choice kind, the destination address and the sweep journal - never a phrase, seed or key.
  *
  * Checks, all before any phrase is chosen: classic mode; node started with its keys; tip block recent (synced); no open
  * Dexicon trade (owner: refuse, no "continue anyway"); the node's stored phrase hashes to its stored seed and its first
@@ -48,7 +49,9 @@ public class BlockMoveActivity extends AppCompatActivity {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private TextView title, body, note;
     private LinearLayout options;
-    private boolean busy;
+    private boolean busy, resumed, following;
+    /** The destination derived on this screen from the chosen phrase (the sweep refuses any other). */
+    private String reportDest;
 
     // Held in memory only, for this screen's life.
     private BlockMovePlan plan;
@@ -70,8 +73,14 @@ public class BlockMoveActivity extends AppCompatActivity {
         body = findViewById(R.id.onboard_body);
         note = findViewById(R.id.onboard_note);
         options = findViewById(R.id.onboard_options);
-        intro();
+        String stage = BlockMoveState.stage(this);
+        // 2.2.171: once a batch is journalled the move resumes at the watcher; it is never planned again.
+        if (BlockMoveState.SWEEPING.equals(stage) || BlockMoveState.SWEPT.equals(stage)) follow();
+        else intro();
     }
+
+    @Override protected void onResume() { super.onResume(); resumed = true; if (following) ui.post(poll); }
+    @Override protected void onPause() { super.onPause(); resumed = false; ui.removeCallbacks(poll); }
 
     @Override protected void onDestroy() {
         super.onDestroy();
@@ -265,7 +274,8 @@ public class BlockMoveActivity extends AppCompatActivity {
         text.setPadding(0, 0, 0, dp(16));
         options.addView(text);
         BlockMoveState.save(this, kind, r.dest.address, r.dest.mx);
-        button(true, R.string.l10n_move_continue, v -> Language.setText(note, Language.msg(R.string.l10n_move_next_version)));
+        reportDest = r.dest.address;
+        button(true, R.string.l10n_move_continue, v -> prepareSweep());
         if (!ethImported && !r.sameSeed) button(false, R.string.l10n_move_eth_keys, v -> revealEth());
         button(false, R.string.l10n_move_cancel, v -> { BlockMoveState.clear(this); finish(); });
     }
@@ -289,6 +299,209 @@ public class BlockMoveActivity extends AppCompatActivity {
         // A dialog is its own window: FLAG_SECURE before it shows (as VaultActivity's phrase dialog).
         d.getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
         d.show();
+    }
+
+    // ---- 4. the sweep (2.2.171, step 3) ------------------------------------------------------------------------
+
+    /** The node as {@link BlockMoveSweep} sees it: full replies as org.json; never throws. */
+    static final BlockMoveSweep.Node NODE = command -> {
+        try { return cmd(command); } catch (RuntimeException e) { return null; }
+    };
+
+    private BlockMoveSweepPrep prep;
+
+    /** Fresh read of the node, then the one-tap confirm. */
+    private void prepareSweep() {
+        if (busy) return;
+        String trading = com.eurobuddha.minimacore.integrated.PandamoniumHooks.tradingInFlight(this);
+        if (trading != null) { stop(Language.msg(R.string.l10n_move_trading, trading)); return; }
+        final String dest = BlockMoveState.destination(this);
+        if (reportDest == null || !reportDest.equalsIgnoreCase(dest)) { stop(Language.msg(R.string.l10n_move_sweep_dest_changed)); return; }
+        busy = true;
+        show(R.string.l10n_move_sweep_title, Language.msg(R.string.l10n_move_checking));
+        final BlockMoveSweep.Store store = BlockMoveState.store(this);
+        work.execute(() -> {
+            BlockMoveSweepPrep p; CharSequence why = null;
+            try { p = BlockMoveSweepPrep.read(NODE, store.jobs()); }
+            catch (Exception e) { p = null; why = Language.msg(R.string.l10n_move_error, String.valueOf(e.getMessage())); }
+            final BlockMoveSweepPrep fp = p; final CharSequence fw = why;
+            ui.post(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                busy = false;
+                if (fp == null) { stop(fw); return; }
+                confirmSweep(fp);
+            });
+        });
+    }
+
+    private void confirmSweep(BlockMoveSweepPrep p) {
+        if (p.stopReason == BlockMoveSweepPrep.NOT_SYNCED) { stop(Language.msg(R.string.l10n_move_not_synced, Language.stamp(p.tipMillis, "yMMMdHms"))); return; }
+        if (p.stopReason == BlockMoveSweepPrep.SCRIPT_COINS) { stop(Language.msg(R.string.l10n_move_script_coins, p.detail)); return; }
+        if (p.stopReason == BlockMoveSweepPrep.YOUNG) { stop(Language.msg(R.string.l10n_move_sweep_young)); return; }
+        if (p.stopReason == BlockMoveSweepPrep.SKIPPED) { stop(Language.msg(R.string.l10n_move_sweep_skipped, p.detail)); return; }
+        if (p.plan.batches.isEmpty()) {
+            if (BlockMoveSweep.allConfirmed(BlockMoveState.store(this).jobs()) || BlockMoveState.store(this).jobs().length() == 0) {
+                BlockMoveState.stage(this, BlockMoveState.SWEPT);
+                follow();
+            } else follow();
+            return;
+        }
+        prep = p;
+        show(R.string.l10n_move_sweep_title, null);
+        TextView text = new TextView(this);
+        Language.setText(text, Language.msg(R.string.l10n_move_sweep_body, p.totals.totalsText(), BlockMoveState.destinationMx(this),
+                String.valueOf(p.plan.batches.size()), String.valueOf(p.plan.signatures)));
+        text.setTextIsSelectable(false);
+        text.setTextColor(getColor(R.color.core_text));
+        text.setPadding(0, 0, 0, dp(16));
+        options.addView(text);
+        button(true, R.string.l10n_move_sweep_send, v -> sendAll());
+        button(false, R.string.l10n_move_cancel, v -> {
+            if (BlockMoveState.store(this).jobs().length() == 0) BlockMoveState.clear(this);
+            finish();
+        });
+    }
+
+    /** One tap: every batch, in order; stops at the first one that is not posted cleanly. */
+    private void sendAll() {
+        if (busy || prep == null) return;
+        busy = true;
+        final BlockMoveSweepPrep p = prep;
+        prep = null;
+        final String dest = BlockMoveState.destination(this);
+        final BlockMoveSweep.Store store = BlockMoveState.store(this);
+        BlockMoveState.stage(this, BlockMoveState.SWEEPING);
+        show(R.string.l10n_move_sweep_title, Language.msg(R.string.l10n_move_sweep_sending, "1", String.valueOf(p.plan.batches.size())));
+        work.execute(() -> {
+            String stopped = null;
+            long stamp = System.currentTimeMillis();
+            for (int i = 0; i < p.plan.batches.size(); i++) {
+                final int n = i + 1;
+                ui.post(() -> Language.setText(body, Language.msg(R.string.l10n_move_sweep_sending, String.valueOf(n), String.valueOf(p.plan.batches.size()))));
+                BlockMoveSweep.Result r;
+                try { r = BlockMoveSweep.send(NODE, store, p.plan.batches.get(i), "blockmove_" + stamp + "_" + n, dest, System.currentTimeMillis()); }
+                catch (RuntimeException e) { stopped = String.valueOf(e.getMessage()); break; }
+                if (!BlockMoveSweep.POSTED.equals(r.status)) { stopped = p.plan.batches.get(i).label + ": " + r.problem; break; }
+            }
+            final String fs = stopped;
+            ui.post(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                busy = false;
+                follow();
+                if (fs != null) Language.setText(note, Language.msg(R.string.l10n_move_sweep_stopped, fs));
+            });
+        });
+    }
+
+    private final Runnable poll = new Runnable() { @Override public void run() { refreshFollow(); } };
+
+    /** The watcher: every batch with its full txpow id and status; polls the chain every 20 s while visible. */
+    private void follow() {
+        following = true;
+        show(R.string.l10n_move_follow_title, null);
+        renderFollow(BlockMoveState.store(this).jobs(), null);
+        ui.removeCallbacks(poll);
+        if (resumed) ui.post(poll);
+    }
+
+    private void refreshFollow() {
+        if (busy || !following) return;
+        busy = true;
+        final BlockMoveSweep.Store store = BlockMoveState.store(this);
+        final boolean swept = BlockMoveState.SWEPT.equals(BlockMoveState.stage(this));
+        work.execute(() -> {
+            BlockMoveSweepPrep rest = null;
+            try {
+                BlockMoveSweep.follow(NODE, store);
+                if (BlockMoveSweep.allConfirmed(store.jobs()) || swept) rest = BlockMoveSweepPrep.read(NODE, store.jobs());
+            } catch (Exception ignored) { }
+            final BlockMoveSweepPrep fr = rest;
+            ui.post(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                busy = false;
+                JSONArray jobs = store.jobs();
+                if (fr != null && fr.stopReason == BlockMoveSweepPrep.OK && fr.plan.batches.isEmpty()
+                        && fr.totals.notMovable.isEmpty()) BlockMoveState.stage(this, BlockMoveState.SWEPT);
+                renderFollow(jobs, fr);
+                ui.removeCallbacks(poll);
+                if (resumed && following && !BlockMoveState.SWEPT.equals(BlockMoveState.stage(this))) ui.postDelayed(poll, 20_000);
+            });
+        });
+    }
+
+    private void renderFollow(JSONArray jobs, BlockMoveSweepPrep rest) {
+        options.removeAllViews();
+        boolean swept = BlockMoveState.SWEPT.equals(BlockMoveState.stage(this));
+        List<Object> lines = new ArrayList<>();
+        boolean waiting = false;
+        for (int i = 0; i < jobs.length(); i++) {
+            JSONObject j = jobs.optJSONObject(i);
+            if (j == null) continue;
+            String st = j.optString("status");
+            CharSequence what;
+            if (BlockMoveSweep.CONFIRMED.equals(st)) what = Language.msg(R.string.l10n_move_st_confirmed, j.optString("block"));
+            else if (BlockMoveSweep.POSTED.equals(st)) { what = Language.msg(R.string.l10n_move_st_posted); waiting = true; }
+            else if (BlockMoveSweep.POSTING.equals(st) || BlockMoveSweep.RESERVED.equals(st)) { what = Language.msg(R.string.l10n_move_st_posting); waiting = true; }
+            else if (BlockMoveSweep.REFUSED.equals(st)) what = Language.msg(R.string.l10n_move_st_refused, j.optString("why"));
+            else what = Language.msg(R.string.l10n_move_st_released);
+            if (!lines.isEmpty()) lines.add("\n\n");
+            lines.add(j.optString("label") + "\n");
+            lines.add(what);
+            String txpow = j.optString("txpow");
+            if (!txpow.isEmpty()) lines.add("\n" + txpow);
+        }
+        if (swept) Language.setText(body, Language.msg(R.string.l10n_move_swept, BlockMoveState.destinationMx(this)));
+        else Language.setText(body, Language.msg(R.string.l10n_move_follow_body));
+        body.setVisibility(View.VISIBLE);
+        TextView t = new TextView(this);
+        Language.setText(t, lines.isEmpty() ? "" : Language.join(lines.toArray()));
+        t.setTextIsSelectable(true);
+        t.setTextColor(getColor(R.color.core_text));
+        t.setPadding(0, 0, 0, dp(16));
+        options.addView(t);
+        if (!swept && !waiting && rest != null && rest.stopReason == BlockMoveSweepPrep.OK && !rest.plan.batches.isEmpty()) {
+            TextView more = new TextView(this);
+            Language.setText(more, Language.msg(R.string.l10n_move_more_coins, rest.totals.totalsText()));
+            more.setTextColor(getColor(R.color.core_text));
+            more.setPadding(0, 0, 0, dp(16));
+            options.addView(more);
+            final BlockMoveSweepPrep fr = rest;
+            button(true, R.string.l10n_move_follow_rest, v -> { reportDest = BlockMoveState.destination(this); confirmSweep(fr); });
+        } else if (!swept && !waiting && hasRefused(jobs)) {
+            button(true, R.string.l10n_move_follow_rest, v -> { reportDest = BlockMoveState.destination(this); prepareSweep(); });
+        }
+        if (waiting) button(false, R.string.l10n_move_follow_release, v -> releaseStuck());
+        button(!hasButtons(), R.string.l10n_move_follow_close, v -> finish());
+    }
+
+    private boolean hasButtons() { return options.getChildCount() > 1; }
+
+    private static boolean hasRefused(JSONArray jobs) {
+        for (int i = 0; i < jobs.length(); i++)
+            if (jobs.optJSONObject(i) != null && BlockMoveSweep.REFUSED.equals(jobs.optJSONObject(i).optString("status"))) return true;
+        return false;
+    }
+
+    private void releaseStuck() {
+        if (busy) return;
+        busy = true;
+        final BlockMoveSweep.Store store = BlockMoveState.store(this);
+        work.execute(() -> {
+            List<String> released = new ArrayList<>();
+            JSONArray jobs = store.jobs();
+            for (int i = 0; i < jobs.length(); i++) {
+                JSONObject j = jobs.optJSONObject(i);
+                if (j != null && BlockMoveSweep.release(NODE, store, j.optString("id"), System.currentTimeMillis()) == null)
+                    released.add(j.optString("label"));
+            }
+            ui.post(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                busy = false;
+                follow();
+                Language.setText(note, released.isEmpty() ? Language.msg(R.string.l10n_move_follow_release_none)
+                        : Language.msg(R.string.l10n_move_follow_released, String.join(", ", released)));
+            });
+        });
     }
 
     // ---- view helpers (as OnboardingActivity) ------------------------------------------------------------------

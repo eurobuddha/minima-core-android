@@ -81,6 +81,27 @@
     <string name="l10n_move_eth_keys" formatted="false">"显示 ETH 私钥"</string>
     <string name="l10n_move_eth_keys_body">"当前密钥（地址 %1$s）：\n%2$s\n\n新密钥（地址 %3$s）：\n%4$s\n\n任何拥有密钥的人都能控制其资金。切勿分享、复制或拍照。"</string>
     <string name="l10n_move_continue" formatted="false">"继续进行转移"</string>
-    <string name="l10n_move_next_version" formatted="false">"转移功能将在下一个版本中提供。未发送任何东西，也未做任何更改。"</string>
     <string name="l10n_move_cancel" formatted="false">"取消"</string>
+    <string name="l10n_move_sweep_title" formatted="false">"全部发送到新地址"</string>
+    <string name="l10n_move_sweep_body">"将以下全部：\n%1$s\n\n发送到新的区块型地址：\n%2$s\n\n共 %3$s 笔交易，由本节点签名，使用 %4$s 次密钥。\n\n此后，只有用您所选助记词重建的新区块型节点才能花费这些币。节点重建之前，本钱包显示 0。请备好您的助记词。"</string>
+    <string name="l10n_move_sweep_send" formatted="false">"立即全部发送"</string>
+    <string name="l10n_move_sweep_young" formatted="false">"有些币到账不足 3 个区块，暂时不能发送。请几分钟后再试。"</string>
+    <string name="l10n_move_sweep_skipped">"迁移无法发送这些币：\n\n%1$s\n\n请先转移它们（例如用钱包的“清扫”或 NFT 钱包），然后再试。"</string>
+    <string name="l10n_move_sweep_dest_changed" formatted="false">"目标地址不是本页面算出的地址。请重新开始迁移。"</string>
+    <string name="l10n_move_sweep_sending">"正在发送第 %1$s 笔，共 %2$s 笔…"</string>
+    <string name="l10n_move_sweep_stopped">"已停止：%1$s\n\n没有再发送任何交易。未发送的币仍在本节点。"</string>
+    <string name="l10n_move_follow_title" formatted="false">"等待链上确认"</string>
+    <string name="l10n_move_follow_body" formatted="false">"每笔交易需要 3 次确认。您可以离开此页面：回来时迁移会从停下的地方继续。"</string>
+    <string name="l10n_move_st_posting" formatted="false">"已发送，等待节点回执。"</string>
+    <string name="l10n_move_st_posted" formatted="false">"等待出块。"</string>
+    <string name="l10n_move_st_confirmed">"已上链（区块 %1$s）。"</string>
+    <string name="l10n_move_st_refused">"未发送：%1$s"</string>
+    <string name="l10n_move_st_released" formatted="false">"已释放，其币可以重新发送。"</string>
+    <string name="l10n_move_follow_rest" formatted="false">"发送剩余的币"</string>
+    <string name="l10n_move_follow_release" formatted="false">"释放卡住的交易"</string>
+    <string name="l10n_move_follow_released">"已释放：%1$s。请用“发送剩余的币”重新发送。"</string>
+    <string name="l10n_move_follow_release_none" formatted="false">"暂时没有可释放的交易。交易须等待 15 分钟，且其币仍未花费。"</string>
+    <string name="l10n_move_follow_close" formatted="false">"关闭"</string>
+    <string name="l10n_move_more_coins">"本节点旧地址上仍有币（可能是清扫后才到账的）：\n%1$s"</string>
+    <string name="l10n_move_swept">"所有币都已上链，位于：\n%1$s\n\n下一步：用您的助记词以区块模式重建本节点（将在下一版本提供）。"</string>
 </resources>

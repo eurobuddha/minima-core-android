@@ -81,6 +81,27 @@
     <string name="l10n_move_eth_keys" formatted="false">"Показати закриті ключі ETH"</string>
     <string name="l10n_move_eth_keys_body">"Поточний ключ (адреса %1$s):\n%2$s\n\nНовий ключ (адреса %3$s):\n%4$s\n\nБудь-хто, хто має ключ, керує його коштами. Ніколи не передавайте, не копіюйте й не фотографуйте їх."</string>
     <string name="l10n_move_continue" formatted="false">"Продовжити до переведення"</string>
-    <string name="l10n_move_next_version" formatted="false">"Переведення з’явиться в наступній версії. Нічого не надіслано й нічого не змінено."</string>
     <string name="l10n_move_cancel" formatted="false">"Скасувати"</string>
+    <string name="l10n_move_sweep_title" formatted="false">"Надіслати все на нову адресу"</string>
+    <string name="l10n_move_sweep_body">"Надіслати все це:\n%1$s\n\nна нову блокову адресу:\n%2$s\n\nЦе %3$s транзакц., підписаних цим вузлом; буде використано %4$s ключ. підписів.\n\nПісля цього витрачати ці монети зможе лише новий блоковий вузол, створений із вибраної фрази. До перебудови вузла цей гаманець показує 0. Тримайте фразу напоготові."</string>
+    <string name="l10n_move_sweep_send" formatted="false">"Надіслати все зараз"</string>
+    <string name="l10n_move_sweep_young" formatted="false">"Деякі монети надійшли менше ніж 3 блоки тому й поки не можуть бути надіслані. Спробуйте за кілька хвилин."</string>
+    <string name="l10n_move_sweep_skipped">"Перенесення не може надіслати ці монети:\n\n%1$s\n\nСпочатку перемістіть їх (наприклад, через «Переказ усього» в Гаманці або NFT-гаманець), потім спробуйте ще раз."</string>
+    <string name="l10n_move_sweep_dest_changed" formatted="false">"Адреса призначення не та, що обчислена на цьому екрані. Почніть перенесення знову."</string>
+    <string name="l10n_move_sweep_sending">"Надсилання транзакції %1$s з %2$s…"</string>
+    <string name="l10n_move_sweep_stopped">"Зупинено: %1$s\n\nБільше нічого не надіслано. Ненадіслані монети лишаються на цьому вузлі."</string>
+    <string name="l10n_move_follow_title" formatted="false">"Очікування підтвердження в мережі"</string>
+    <string name="l10n_move_follow_body" formatted="false">"Кожній транзакції потрібно 3 підтвердження. Можна піти з цього екрана: коли повернетеся, перенесення продовжиться з того самого місця."</string>
+    <string name="l10n_move_st_posting" formatted="false">"Надіслано. Чекаємо квитанцію вузла."</string>
+    <string name="l10n_move_st_posted" formatted="false">"Чекаємо блок."</string>
+    <string name="l10n_move_st_confirmed">"У ланцюжку (блок %1$s)."</string>
+    <string name="l10n_move_st_refused">"Не надіслано: %1$s"</string>
+    <string name="l10n_move_st_released" formatted="false">"Звільнено. Її монети можна надіслати знову."</string>
+    <string name="l10n_move_follow_rest" formatted="false">"Надіслати решту"</string>
+    <string name="l10n_move_follow_release" formatted="false">"Звільнити завислі транзакції"</string>
+    <string name="l10n_move_follow_released">"Звільнено: %1$s. Натисніть «Надіслати решту», щоб надіслати їхні монети знову."</string>
+    <string name="l10n_move_follow_release_none" formatted="false">"Поки нічого звільняти. Транзакція має прочекати 15 хвилин, а її монети — лишатися невитраченими."</string>
+    <string name="l10n_move_follow_close" formatted="false">"Закрити"</string>
+    <string name="l10n_move_more_coins">"На старих адресах вузла ще є монети (деякі могли надійти після перенесення):\n%1$s"</string>
+    <string name="l10n_move_swept">"Усі монети в ланцюжку за адресою:\n%1$s\n\nДалі: перебудувати цей вузол у блоковому режимі з вашої фрази (у наступній версії)."</string>
 </resources>
