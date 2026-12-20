@@ -38,6 +38,8 @@ public class MinimaApplication extends Application {
                 // seed boxes (review L4, 13 Nov 2026): never capturable, whatever the screenshot setting
                 || activity instanceof com.eurobuddha.minimacore.launcher.restore.RestoreWalletSyncActivity
                 || activity instanceof com.eurobuddha.minimacore.launcher.newwallet.NewWalletRestoreActivity
+                // 2.2.180 (PandaMinima): the screen that SHOWS the new wallet's 24 words was capturable when screenshots were on
+                || (BuildConfig.PANDAMINIMA && activity instanceof com.eurobuddha.minimacore.launcher.newwallet.NewWalletActivity)
                 || com.eurobuddha.minimacore.integrated.PandamoniumHooks.requiresSecureScreen(activity)
                 // 2.2.170 (PandaMinima): Move to block-based keys shows new words, phrases and ETH private keys
                 || "com.eurobuddha.minimacore.main.blockmove.BlockMoveActivity".equals(activity.getClass().getName());

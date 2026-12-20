@@ -353,7 +353,9 @@ public class MainActivity extends AppCompatActivity implements NodeApi.PairingLi
                 })
                 .setNegativeButton(Language.msg(l10n_eth_wallet_back), (d, w) -> { modalOpen = false; sourcePicker(); })
                 .setOnCancelListener(d -> { modalOpen = false; sourcePicker(); })
-                .show();
+                .show()
+                // 2.2.180: a private key is typed here - this window is never captured, whatever the screenshot setting.
+                .getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
     }
 
     // ---- balances ----

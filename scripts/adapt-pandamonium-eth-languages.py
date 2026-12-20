@@ -108,6 +108,8 @@ def adapt(root):
  change('scan.setOnClickListener(v ->','scan.setMinimumHeight(dp(48));\n        scan.setOnClickListener(v ->',1)
  change('max.setOnClickListener(v ->','max.setMinimumHeight(dp(48));\n        max.setOnClickListener(v ->',1)
  change('p.setOnClickListener(v -> { tier[0]','p.setMinimumHeight(dp(48));\n            p.setOnClickListener(v -> { tier[0]',1)
+ # 2.2.180: the "Import private key" dialog is never captured (FLAG_SECURE on its own window).
+ change(".setOnCancelListener(d -> { modalOpen = false; sourcePicker(); })\n                .show();",".setOnCancelListener(d -> { modalOpen = false; sourcePicker(); })\n                .show()\n                // 2.2.180: a private key is typed here - this window is never captured, whatever the screenshot setting.\n                .getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);",1)
  p.write_text(s)
  loader=importlib.util.spec_from_file_location('eth_message_builder',Path(__file__).with_name('adapt-pandamonium-wallet-error-languages.py'))
  module=importlib.util.module_from_spec(loader);loader.loader.exec_module(module)
