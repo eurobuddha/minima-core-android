@@ -57,4 +57,31 @@ public class BatteryPolicyTest {
             }
     }
 
+
+    // 2.2.181: what the battery screen says a choice does with the screen off
+    @Test public void theScreenSaysWhatAChoiceReallyDoes() {
+        BatteryPolicy.Profile I = BatteryPolicy.Profile.INSTANT, B = BatteryPolicy.Profile.BALANCED, S = BatteryPolicy.Profile.SAVER;
+        BatteryPolicy.DhtRelay always = BatteryPolicy.DhtRelay.ALWAYS, wifi = BatteryPolicy.DhtRelay.WIFI_OR_PLUGGED, plug = BatteryPolicy.DhtRelay.PLUGGED;
+        assertEquals(BatteryPolicy.OFF_AWAKE_INSTANT, BatteryPolicy.screenOffState(I, false, plug, true, false, false));
+        assertEquals("Balanced with relay always never sleeps", BatteryPolicy.OFF_AWAKE_RELAYING, BatteryPolicy.screenOffState(B, true, always, true, false, false));
+        assertEquals(BatteryPolicy.OFF_AWAKE_RELAYING, BatteryPolicy.screenOffState(S, true, always, true, false, true));
+        assertEquals("on Wi-Fi the Wi-Fi relay keeps it awake", BatteryPolicy.OFF_AWAKE_RELAYING, BatteryPolicy.screenOffState(B, true, wifi, true, false, true));
+        assertEquals("on mobile data it sleeps", BatteryPolicy.OFF_SLEEPS, BatteryPolicy.screenOffState(B, true, wifi, true, false, false));
+        assertEquals(BatteryPolicy.OFF_SLEEPS, BatteryPolicy.screenOffState(S, true, plug, true, false, true));
+        assertEquals("charging with full speed on", BatteryPolicy.OFF_AWAKE_CHARGING, BatteryPolicy.screenOffState(S, true, plug, true, true, true));
+        assertEquals("charging with full speed off: the plugged relay holds it", BatteryPolicy.OFF_AWAKE_RELAYING, BatteryPolicy.screenOffState(S, false, plug, true, true, true));
+        assertEquals("no keets, nothing relays", BatteryPolicy.OFF_SLEEPS, BatteryPolicy.screenOffState(B, true, always, false, false, true));
+        // it always agrees with the decision the service makes
+        for (BatteryPolicy.Profile p : BatteryPolicy.Profile.values()) for (BatteryPolicy.DhtRelay r : BatteryPolicy.DhtRelay.values())
+            for (int m = 0; m < 16; m++) {
+                boolean full = (m & 1) != 0, keets = (m & 2) != 0, plugged = (m & 4) != 0, onWifi = (m & 8) != 0;
+                boolean awake = BatteryPolicy.nodeAwake(BatteryPolicy.effective(p, full, plugged), false, BatteryPolicy.dhtMode(keets, r, plugged, onWifi));
+                assertEquals(awake, BatteryPolicy.screenOffState(p, full, r, keets, plugged, onWifi) != BatteryPolicy.OFF_SLEEPS);
+            }
+        assertEquals(always, BatteryPolicy.relayFor(I));
+        assertEquals(wifi, BatteryPolicy.relayFor(B));
+        assertEquals(plug, BatteryPolicy.relayFor(S));
+        assertEquals(10, BatteryPolicy.windowMinutes(B));
+        assertEquals(20, BatteryPolicy.windowMinutes(S));
+    }
 }

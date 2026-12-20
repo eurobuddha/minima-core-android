@@ -91,6 +91,31 @@ public final class BatteryPolicy {
         return zEffective == Profile.INSTANT || zScreenOn || "routing".equals(zDhtMode);
     }
 
+    // ---- 2.2.181: what a choice really does, for the battery screen (pure; changes no behaviour) -----------------
+    /** With the screen off the node: stays awake at the Instant level / stays awake because the phone is charging /
+     *  stays awake because the DHT is relaying / sleeps between catch-up windows. */
+    public static final int OFF_AWAKE_INSTANT = 0, OFF_AWAKE_CHARGING = 1, OFF_AWAKE_RELAYING = 2, OFF_SLEEPS = 3;
+
+    /** What {@link #nodeAwake} will decide once the screen is off, and why, for a choice that may not be saved yet. */
+    public static int screenOffState(Profile zChosen, boolean zFullOnCharger, DhtRelay zRelay) {
+        return screenOffState(zChosen, zFullOnCharger, zRelay, sKeets, sPlugged, sWifi);
+    }
+
+    static int screenOffState(Profile zChosen, boolean zFullOnCharger, DhtRelay zRelay, boolean zKeets, boolean zPlugged, boolean zWifi) {
+        if (zChosen == Profile.INSTANT) return OFF_AWAKE_INSTANT;
+        if (effective(zChosen, zFullOnCharger, zPlugged) == Profile.INSTANT) return OFF_AWAKE_CHARGING;
+        return nodeAwake(zChosen, false, dhtMode(zKeets, zRelay, zPlugged, zWifi)) ? OFF_AWAKE_RELAYING : OFF_SLEEPS;
+    }
+
+    /** Minutes between catch-up windows at a level (see {@link #nodeWindowEveryMs}). */
+    public static int windowMinutes(Profile zChosen) { return zChosen == Profile.SAVER ? 20 : 10; }
+
+    /** The relay choice that lets a level do its work: a relaying phone never sleeps, so Balanced relays on Wi-Fi or
+     *  power and Saver only on power. Instant relays always. */
+    public static DhtRelay relayFor(Profile zChosen) {
+        return zChosen == Profile.SAVER ? DhtRelay.PLUGGED : zChosen == Profile.BALANCED ? DhtRelay.WIFI_OR_PLUGGED : DhtRelay.ALWAYS;
+    }
+
     /** While the wakelock is released, how often the node is woken for a catch-up window. */
     public static long nodeWindowEveryMs() { return sProfile == Profile.SAVER ? 20 * 60_000L : 10 * 60_000L; }
 

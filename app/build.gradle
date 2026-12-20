@@ -490,8 +490,9 @@ android {
         // 2.2.178: the move keeps the current phrase only while every classic key's uses is below 4096 x floor(tip / 2,097,152) (the two key modes share their top-level one-time keys); checked again before the wipe.
         // 2.2.179: the move re-reads the old addresses right before the wipe; the key mode changes only after the wipe; a wipe cut short is finished on the restore screens; the restore takes only the destination's phrase and never fewer key uses.
         // 2.2.180: never captured, whatever the screenshot setting: the screen that shows a new wallet's 24 words (PandaMinima) and the ETH "Import private key" dialog.
-        versionCode 450
-        versionName "2.2.180"
+        // 2.2.181: PandaMinima's battery screen says what the choice really does with the screen off, picking a level picks the relay that lets it work, and it shows whether Android may stop the node.
+        versionCode 451
+        versionName "2.2.181"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.

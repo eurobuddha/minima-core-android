@@ -139,4 +139,10 @@
     <string name="l10n_move_done_bad" formatted="false">"有内容不一致（上方 ✗）。没有任何损失：你的币在新地址上链。请保持此界面打开并寻求帮助。"</string>
     <string name="l10n_move_done_finish" formatted="false">"完成"</string>
     <string name="l10n_move_done_none" formatted="false">"暂无"</string>
+    <string name="l10n_battery_now_instant">"屏幕关闭时：节点保持完全唤醒。此级别最耗电。"</string>
+    <string name="l10n_battery_now_charging">"屏幕关闭时：目前保持完全唤醒，因为这部手机正在充电。"</string>
+    <string name="l10n_battery_now_relaying">"屏幕关闭时：节点保持唤醒，因为这部手机正在为 keets 网络中继。在更改下面的 DHT 中继之前，此级别省电很少。"</string>
+    <string name="l10n_battery_now_sleeps">"屏幕关闭时：节点休眠，每 %1$s 分钟唤醒一次以追上区块链。"</string>
+    <string name="l10n_battery_exempt_ok">"Android 的电池限制对 PandaMinima 已关闭：Android 不会停止节点。"</string>
+    <string name="l10n_battery_exempt_no">"Android 的电池限制对 PandaMinima 处于开启状态：Android 可能在后台停止节点。点按此处将其关闭。"</string>
 </resources>

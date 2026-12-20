@@ -598,6 +598,7 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
         note.setText(Language.text(this, l10n_battery_chain_note));
         note.setPadding(0, pad / 2, 0, 0);
         box.addView(note);
+        if (BuildConfig.PANDAMINIMA) batteryTruth(box, pad, group, dhtAlways, dhtWifi, dhtPlugged, charger);
         AlertDialog.Builder b = new AlertDialog.Builder(this)
                 .setTitle(Language.text(this, l10n_battery_title))
                 .setView(box)
@@ -616,6 +617,71 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
             b.setNeutralButton(Language.text(this, l10n_battery_never_sleep), (d, w) -> openSamsungNeverSleep());
         }
         b.show();
+    }
+
+    /** 2.2.181, PandaMinima: the battery screen says what the choice on it really does with the screen off (a phone
+     *  that relays for the keets network never sleeps, so Balanced and Saver saved nothing with "Always on"), picking a
+     *  level picks the relay that lets it work (the user can still change it), and it shows whether Android itself
+     *  may stop the node. The texts are PandaMinima's own resources, found by name. */
+    private void batteryTruth(android.widget.LinearLayout box, int pad, android.widget.RadioGroup group,
+                              android.widget.RadioButton dhtAlways, android.widget.RadioButton dhtWifi,
+                              android.widget.RadioButton dhtPlugged, android.widget.CheckBox charger) {
+        final int[] texts = new int[6];
+        String[] names = {"l10n_battery_now_instant", "l10n_battery_now_charging", "l10n_battery_now_relaying",
+                "l10n_battery_now_sleeps", "l10n_battery_exempt_ok", "l10n_battery_exempt_no"};
+        for (int i = 0; i < names.length; i++) {
+            texts[i] = getResources().getIdentifier(names[i], "string", getPackageName());
+            if (texts[i] == 0) return;
+        }
+        android.widget.TextView now = new android.widget.TextView(this);
+        now.setTypeface(null, android.graphics.Typeface.BOLD);
+        now.setPadding(0, 0, 0, pad / 2);
+        box.addView(now, 0);
+        final Runnable show = () -> {
+            android.view.View sel = group.findViewById(group.getCheckedRadioButtonId());
+            com.eurobuddha.minimacore.service.BatteryPolicy.Profile p = sel == null
+                    ? com.eurobuddha.minimacore.service.BatteryPolicy.profile()
+                    : (com.eurobuddha.minimacore.service.BatteryPolicy.Profile) sel.getTag();
+            com.eurobuddha.minimacore.service.BatteryPolicy.DhtRelay relay = dhtPlugged.isChecked()
+                    ? com.eurobuddha.minimacore.service.BatteryPolicy.DhtRelay.PLUGGED
+                    : dhtWifi.isChecked() ? com.eurobuddha.minimacore.service.BatteryPolicy.DhtRelay.WIFI_OR_PLUGGED
+                    : com.eurobuddha.minimacore.service.BatteryPolicy.DhtRelay.ALWAYS;
+            int state = com.eurobuddha.minimacore.service.BatteryPolicy.screenOffState(p, charger.isChecked(), relay);
+            Language.setText(now, Language.msg(texts[state],
+                    String.valueOf(com.eurobuddha.minimacore.service.BatteryPolicy.windowMinutes(p))));
+        };
+        group.setOnCheckedChangeListener((g, id) -> {
+            android.view.View sel = g.findViewById(id);
+            if (sel != null) {   // every change here is the user's: the saved choice was set before this listener
+                com.eurobuddha.minimacore.service.BatteryPolicy.DhtRelay r = com.eurobuddha.minimacore.service.BatteryPolicy
+                        .relayFor((com.eurobuddha.minimacore.service.BatteryPolicy.Profile) sel.getTag());
+                (r == com.eurobuddha.minimacore.service.BatteryPolicy.DhtRelay.PLUGGED ? dhtPlugged
+                        : r == com.eurobuddha.minimacore.service.BatteryPolicy.DhtRelay.WIFI_OR_PLUGGED ? dhtWifi : dhtAlways).setChecked(true);
+            }
+            show.run();
+        });
+        ((android.widget.RadioGroup) dhtAlways.getParent()).setOnCheckedChangeListener((g, id) -> show.run());
+        charger.setOnCheckedChangeListener((v, on) -> show.run());
+        show.run();
+
+        PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+        boolean exempt = pm != null && pm.isIgnoringBatteryOptimizations(getPackageName());
+        android.widget.TextView limits = new android.widget.TextView(this);
+        Language.setText(limits, Language.msg(texts[exempt ? 4 : 5]));
+        limits.setPadding(0, pad / 2, 0, 0);
+        if (!exempt) {
+            limits.setTextColor(0xFFD32F2F);
+            limits.setOnClickListener(v -> {
+                try {
+                    startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+                            .setData(Uri.parse("package:" + getPackageName())));
+                } catch (RuntimeException e) {
+                    try { startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); }
+                    catch (RuntimeException ignored) { }
+                }
+            });
+        }
+        box.addView(limits);
     }
 
     /** Samsung's "Never sleeping apps" list; falls back to this app's battery settings. */

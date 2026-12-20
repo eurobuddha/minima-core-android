@@ -139,4 +139,10 @@
     <string name="l10n_move_done_bad" formatted="false">"Something does not match (✗ above). Nothing is lost: your coins are on chain at the new address. Keep this screen open and ask for help."</string>
     <string name="l10n_move_done_finish" formatted="false">"Done"</string>
     <string name="l10n_move_done_none" formatted="false">"none yet"</string>
+    <string name="l10n_battery_now_instant">"With the screen off: the node stays fully awake. This level uses the most battery."</string>
+    <string name="l10n_battery_now_charging">"With the screen off: fully awake for now, because this phone is charging."</string>
+    <string name="l10n_battery_now_relaying">"With the screen off: the node stays awake, because this phone is relaying for the keets network. This level saves little until DHT relay below is changed."</string>
+    <string name="l10n_battery_now_sleeps">"With the screen off: the node sleeps and wakes every %1$s minutes to catch up with the chain."</string>
+    <string name="l10n_battery_exempt_ok">"Android battery limits are off for PandaMinima: Android will not stop the node."</string>
+    <string name="l10n_battery_exempt_no">"Android battery limits are ON for PandaMinima: Android may stop the node in the background. Tap here to turn them off."</string>
 </resources>
