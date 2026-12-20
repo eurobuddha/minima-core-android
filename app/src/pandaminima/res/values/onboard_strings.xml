@@ -65,6 +65,9 @@
     <string name="l10n_move_any_title" formatted="false">"Enter the new phrase"</string>
     <string name="l10n_move_any_help" formatted="false">"Use the word boxes, or \"My phrase is not 24 list words\" for your own phrase. Write it down exactly: capitals and spaces count. Anyone who guesses a short or well-known phrase can take your funds."</string>
     <string name="l10n_move_any_same" formatted="false">"That is this node's current phrase. Choose \"Keep my current phrase\" instead."</string>
+    <string name="l10n_move_seed_same_unsafe">"This phrase cannot be kept. One of this node's keys has signed %1$s times, and a phrase can be kept only while every key is well below %2$s. Past that, block-based keys would sign with one-time keys this node has already used, and that can expose your funds. Choose a new phrase: your funds move to it."</string>
+    <string name="l10n_move_any_classic">"Use a phrase that never ran a classic node, or one whose classic keys each signed fewer than %1$s times. A phrase used more than that is not safe with block-based keys. If you are not sure, choose new words."</string>
+    <string name="l10n_move_seed_same_late">"The phrase cannot be kept after all: one of this node's keys has now signed %1$s times and the limit is %2$s. Nothing was wiped. Your funds are at %3$s, which only this phrase opens in block mode. Do not rebuild on this phone. Ask for help before doing anything else."</string>
     <string name="l10n_move_deriving" formatted="false">"Working out the new wallet's address…"</string>
     <string name="l10n_move_report_title" formatted="false">"What will happen"</string>
     <string name="l10n_move_report_dest">"Every coin goes to the new wallet's first address:\n%1$s"</string>

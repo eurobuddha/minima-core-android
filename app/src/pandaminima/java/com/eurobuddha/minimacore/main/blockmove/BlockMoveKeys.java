@@ -109,6 +109,50 @@ public final class BlockMoveKeys {
         return w;
     }
 
+    // ---- 2.2.178: keeping one phrase across the two key modes ---------------------------------------------------
+    /** Signatures under one top-level one-time key of a classic key (64 keys a level, 3 levels: 64 * 64). */
+    public static final long CLASSIC_TOP_SPAN = 64L * 64L;
+    /** Blocks under one top-level one-time key of a block key (128 keys a level, 4 levels: 128^3). */
+    public static final long BLOCK_TOP_SPAN = 128L * 128L * 128L;
+    /** Signatures kept free below the limit, on top of the sweep's own (a classic node signs while it sweeps). */
+    public static final long SAME_PHRASE_MARGIN = 256;
+
+    /**
+     * Key i of a classic node and key i of a block node on the SAME phrase are two trees grown from one seed, and
+     * their top levels are the same one-time keys (proved against minima.jar: BlockMoveKeysTest). A classic key that
+     * has signed n times has used top-level keys 0 .. n/4096; a block node at block b signs with top-level key
+     * b/2,097,152. The same top-level key signing in both modes is one-time-key reuse, which can expose the funds.
+     * So a phrase may be kept only while EVERY classic key's uses is below this figure. 0 = never (below block
+     * 2,097,152 a block node signs with top-level key 0, which every classic key uses first).
+     */
+    public static long classicUsesLimit(long tipBlock) {
+        return tipBlock < BLOCK_TOP_SPAN ? 0 : CLASSIC_TOP_SPAN * (tipBlock / BLOCK_TOP_SPAN);
+    }
+
+    /** True when a classic wallet whose busiest key signed {@code maxUses} times, with {@code stillToSign} more to
+     *  come, may keep its phrase in block mode at {@code tipBlock}. Unknown figures (negative) are never safe. */
+    public static boolean samePhraseSafe(long maxUses, long stillToSign, long tipBlock) {
+        if (maxUses < 0 || stillToSign < 0 || tipBlock <= 0) return false;
+        return maxUses + stillToSign < classicUsesLimit(tipBlock);
+    }
+
+    /** The highest "uses" in a `keys` reply's key list, or -1 when the list is empty or any key has no readable
+     *  figure (fail closed: an unreadable key is not a key that never signed). */
+    public static long maxUses(org.json.JSONArray keys) {
+        if (keys == null || keys.length() == 0) return -1;
+        long max = 0;
+        for (int i = 0; i < keys.length(); i++) {
+            org.json.JSONObject k = keys.optJSONObject(i);
+            Object u = k == null ? null : k.opt("uses");
+            long uses;
+            try { uses = u == null ? -1 : new java.math.BigDecimal(String.valueOf(u)).longValueExact(); }
+            catch (RuntimeException e) { uses = -1; }
+            if (uses < 0) return -1;
+            max = Math.max(max, uses);
+        }
+        return max;
+    }
+
     /**
      * Guard 1b, on the phone before any send: the running classic node's own stored phrase must hash to its stored
      * seed, and its first {@code check} classic keys must be exactly what this class derives from that seed. Proves

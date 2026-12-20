@@ -59,6 +59,8 @@ public class BlockMoveActivity extends AppCompatActivity {
     private String chosenPhrase;
     private boolean chosenAny;
     private String kind;
+    /** 2.2.178: the busiest classic key's uses and the tip block, read in the checks (see BlockMoveKeys.classicUsesLimit). */
+    private long maxClassicUses = -1, tipBlock;
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -136,6 +138,8 @@ public class BlockMoveActivity extends AppCompatActivity {
         JSONArray keys = response("keys").optJSONArray("keys");
         List<String> pks = new ArrayList<>();
         for (int i = 0; keys != null && i < keys.length(); i++) pks.add(keys.getJSONObject(i).optString("publickey"));
+        maxClassicUses = BlockMoveKeys.maxUses(keys);
+        try { tipBlock = Long.parseLong(block.optString("block", "0")); } catch (NumberFormatException e) { tipBlock = 0; }
         if (!BlockMoveKeys.matchesNode(vault.optString("phrase"), vault.optString("seed"), pks, NODE_CHECK_KEYS))
             return Language.msg(R.string.l10n_move_keys_mismatch);
         currentBase = new MiniData(vault.optString("seed"));
@@ -165,11 +169,24 @@ public class BlockMoveActivity extends AppCompatActivity {
     // ---- 2. seed choice --------------------------------------------------------------------------------------
 
     private void seedChoice() {
-        show(R.string.l10n_move_seed_title, Language.msg(R.string.l10n_move_seed_help));
-        button(true, R.string.l10n_move_seed_same, v -> { kind = BlockMoveState.SAME; chosenPhrase = null; derive(); });
-        button(false, R.string.l10n_move_seed_new, v -> newWords());
+        // 2.2.178: the phrase may be kept only while no classic key has reached the one-time keys block mode signs with.
+        boolean keep = samePhraseAllowed();
+        show(R.string.l10n_move_seed_title, keep ? Language.msg(R.string.l10n_move_seed_help)
+                : Language.join(Language.msg(R.string.l10n_move_seed_help), "\n\n", samePhraseRefusal()));
+        if (keep) button(true, R.string.l10n_move_seed_same, v -> { kind = BlockMoveState.SAME; chosenPhrase = null; derive(); });
+        button(!keep, R.string.l10n_move_seed_new, v -> newWords());
         button(false, R.string.l10n_move_seed_any, v -> ownPhrase());
         button(false, R.string.l10n_move_cancel, v -> finish());
+    }
+
+    /** Every sweepable coin may cost its key one more signature before the wipe. */
+    private boolean samePhraseAllowed() {
+        return BlockMoveKeys.samePhraseSafe(maxClassicUses, (plan == null ? 0 : plan.sweepable.size()) + BlockMoveKeys.SAME_PHRASE_MARGIN, tipBlock);
+    }
+
+    private CharSequence samePhraseRefusal() {
+        return Language.msg(R.string.l10n_move_seed_same_unsafe, maxClassicUses < 0 ? "?" : String.valueOf(maxClassicUses),
+                String.valueOf(BlockMoveKeys.classicUsesLimit(tipBlock)));
     }
 
     private void newWords() {
@@ -207,7 +224,8 @@ public class BlockMoveActivity extends AppCompatActivity {
     }
 
     private void ownPhrase() {
-        show(R.string.l10n_move_any_title, Language.msg(R.string.l10n_move_any_help));
+        show(R.string.l10n_move_any_title, Language.join(Language.msg(R.string.l10n_move_any_help), "\n\n",
+                Language.msg(R.string.l10n_move_any_classic, String.valueOf(BlockMoveKeys.classicUsesLimit(tipBlock)))));
         WordEntry w = SeedEntry.create(this);
         options.addView(w.view);
         button(true, R.string.l10n_onboard_continue, v -> SeedEntry.resolve(this, w, (phrase, asTyped) -> {
@@ -230,6 +248,7 @@ public class BlockMoveActivity extends AppCompatActivity {
         final String phrase = chosenPhrase;
         final boolean any = chosenAny;
         final MiniData current = currentBase;
+        if (phrase == null && !samePhraseAllowed()) { busy = false; stop(samePhraseRefusal()); return; }
         work.execute(() -> {
             Report r = null; String error = null;
             try {
@@ -566,11 +585,23 @@ public class BlockMoveActivity extends AppCompatActivity {
         work.execute(() -> {
             long tip = 0;
             try { tip = Long.parseLong(response("block").optString("block", "0")); } catch (Exception ignored) { }
-            final long ft = tip;
+            // 2.2.178: the sweep signed with the classic keys. Keeping the phrase is checked again on the figures as
+            // they are now, with nothing left to sign: a key that reached the limit must not go on in block mode.
+            long uses = 0; boolean same = BlockMoveState.SAME.equals(BlockMoveState.kind(this));
+            if (same && tip > 0) {
+                try { uses = BlockMoveKeys.maxUses(response("keys").optJSONArray("keys")); } catch (Exception e) { uses = -1; }
+            }
+            final long ft = tip, fu = uses;
+            final boolean unsafe = same && !BlockMoveKeys.samePhraseSafe(uses, 0, tip);
             ui.post(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 busy = false;
                 if (ft <= 0) { stop(Language.msg(R.string.l10n_move_not_ready)); return; }
+                if (unsafe) {
+                    stop(Language.msg(R.string.l10n_move_seed_same_late, fu < 0 ? "?" : String.valueOf(fu),
+                            String.valueOf(BlockMoveKeys.classicUsesLimit(ft)), BlockMoveState.destinationMx(this)));
+                    return;
+                }
                 show(R.string.l10n_move_rebuild_confirm_title, Language.msg(R.string.l10n_move_rebuild_confirm,
                         String.valueOf(ft + BlockMoveState.KEYUSES_MARGIN), BlockMoveState.destinationMx(this)));
                 button(true, R.string.l10n_move_rebuild_go, v -> wipeAndRebuild(ethExpected, ft));
