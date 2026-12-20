@@ -82,6 +82,10 @@ public class ParamsActivity extends AppCompatActivity {
         Language.toolbarTitle(tb, Language.msg(l10n_menu_params));
         setSupportActionBar(tb);
         KeyboardInsets.install(this, findViewById(R.id.params_main), tb);
+        // 2.2.182, PandaMinima: a visible way back (the setup wizard opens this screen; Save is below the fold and the
+        // only other exit was the system Back key). It leaves without saving, exactly as Back does.
+        if (com.eurobuddha.minimacore.BuildConfig.PANDAMINIMA && getSupportActionBar() != null)
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
         mServerSwitch = findViewById(R.id.params_switch_server);
         mMegaSwitch   = findViewById(R.id.params_switch_megammr);
@@ -235,5 +239,10 @@ public class ParamsActivity extends AppCompatActivity {
                     public void onClick(DialogInterface dialog, int whichButton) {
 
                     }}).show();
+    }
+
+    @Override public boolean onSupportNavigateUp() {
+        getOnBackPressedDispatcher().onBackPressed();
+        return true;
     }
 }

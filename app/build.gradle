@@ -491,8 +491,9 @@ android {
         // 2.2.179: the move re-reads the old addresses right before the wipe; the key mode changes only after the wipe; a wipe cut short is finished on the restore screens; the restore takes only the destination's phrase and never fewer key uses.
         // 2.2.180: never captured, whatever the screenshot setting: the screen that shows a new wallet's 24 words (PandaMinima) and the ETH "Import private key" dialog.
         // 2.2.181: PandaMinima's battery screen says what the choice really does with the screen off, picking a level picks the relay that lets it work, and it shows whether Android may stop the node.
-        versionCode 451
-        versionName "2.2.181"
+        // 2.2.182: PandaMinima's Startup Params has a back arrow (the setup wizard opens it; Save is below the fold).
+        versionCode 452
+        versionName "2.2.182"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.
