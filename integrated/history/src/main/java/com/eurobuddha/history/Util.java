@@ -21,11 +21,10 @@ public final class Util {
         return Math.max(0, bd.stripTrailingZeros().scale());
     }
 
-    /** Shorten a long hex id/address for display: 0x1234…ABCD */
+    /** 2.2.184 (owner: never truncate an address, token id or hash): the full value, always. The name is kept so
+     *  every caller shows the whole id. */
     public static String shorten(String s) {
-        if (s == null) return "";
-        if (s.length() <= 16) return s;
-        return s.substring(0, 8) + "…" + s.substring(s.length() - 6);
+        return s == null ? "" : s;
     }
 
     public static boolean isMinima(String tokenid) {

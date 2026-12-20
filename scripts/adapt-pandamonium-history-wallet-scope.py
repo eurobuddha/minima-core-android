@@ -16,6 +16,8 @@ def adapt(root):
     s=s.replace(marker,'''                o.put("amount", c.optString("tokenamount", c.optString("amount", "")));
                 o.put("displayUnits", Util.isMinima(c.optString("tokenid", "0x00")) || c.has("tokenamount"));
                 o.put("name", Util.tokenName(c.opt("token"), c.optString("tokenid", "0x00")));''');p.write_text(s)
+    # 2.2.184 (owner: never truncate an address, token id or hash): History shows every id in full.
+    p=base/'Util.java';s=p.read_text();old='    /** Shorten a long hex id/address for display: 0x1234…ABCD */\n    public static String shorten(String s) {\n        if (s == null) return "";\n        if (s.length() <= 16) return s;\n        return s.substring(0, 8) + "…" + s.substring(s.length() - 6);\n    }';assert s.count(old)==1;p.write_text(s.replace(old,'    /** 2.2.184 (owner: never truncate an address, token id or hash): the full value, always. The name is kept so\n     *  every caller shows the whole id. */\n    public static String shorten(String s) {\n        return s == null ? "" : s;\n    }'))
     p=base/'HistoryDb.java';s=p.read_text()
     marker='    /** Insert a row; returns true if it was NEW, false if this txpowid was already stored. Idempotent. */'
     assert s.count(marker)==1

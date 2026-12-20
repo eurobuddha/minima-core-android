@@ -493,8 +493,9 @@ android {
         // 2.2.181: PandaMinima's battery screen says what the choice really does with the screen off, picking a level picks the relay that lets it work, and it shows whether Android may stop the node.
         // 2.2.182: PandaMinima's Startup Params has a back arrow (the setup wizard opens it; Save is below the fold).
         // 2.2.183: PandaMinima - a catch-up window delivers waiting chat and stays open (up to 4 more minutes) until the tip block is fresh.
-        versionCode 453
-        versionName "2.2.183"
+        // 2.2.184: History shows every address and token id in full (owner: never truncate).
+        versionCode 454
+        versionName "2.2.184"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.
