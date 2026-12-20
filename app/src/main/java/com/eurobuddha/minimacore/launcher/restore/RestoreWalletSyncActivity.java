@@ -73,9 +73,49 @@ public class RestoreWalletSyncActivity extends AppCompatActivity {
             public void onClick(View v) {
                 // Boxes -> Minima's own form; any-phrase -> as typed; list words typed in any-phrase -> the user chooses
                 // (SeedEntry.resolve). The node starts with -anyseed, so this exact string is what it hashes.
-                com.eurobuddha.minimacore.main.SeedEntry.resolve(RestoreWalletSyncActivity.this, mWords, (seed, asTyped) -> checkThenProceed(seed));
+                com.eurobuddha.minimacore.main.SeedEntry.resolve(RestoreWalletSyncActivity.this, mWords, (seed, asTyped) -> moveCheck(seed, asTyped));
             }
         });
+    }
+
+    /** 2.2.179, PandaMinima only: the restore after Move to block-based keys takes only the phrase that makes the
+     *  move's destination, and key uses not below the move's figure (BlockMoveState.restoreCheck, by name). */
+    private boolean mMoveChecking;
+    private void moveCheck(String seed, boolean asTyped) {
+        if (!com.eurobuddha.minimacore.BuildConfig.PANDAMINIMA
+                || !"converting".equals(getSharedPreferences("pandaminima_blockmove", MODE_PRIVATE).getString("stage", null))) {
+            checkThenProceed(seed); return;
+        }
+        if (mMoveChecking) return;
+        final int keyuses;
+        try { keyuses = Integer.parseInt(mKeyUsesInput.getText().toString().trim()); }
+        catch (NumberFormatException e) { proceed(seed); return; }   // proceed() says so
+        mMoveChecking = true;
+        new Thread(() -> {
+            int result = 1;
+            try {
+                result = (Integer) Class.forName("com.eurobuddha.minimacore.main.blockmove.BlockMoveState")
+                        .getMethod("restoreCheck", android.content.Context.class, String.class, boolean.class, int.class)
+                        .invoke(null, getApplicationContext(), seed, asTyped, keyuses);
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                logger.log("Move restore check failed: " + e);   // fails closed: treated as the wrong phrase
+            }
+            final int r = result;
+            runOnUiThread(() -> {
+                mMoveChecking = false;
+                if (isFinishing() || isDestroyed()) return;
+                android.content.SharedPreferences move = getSharedPreferences("pandaminima_blockmove", MODE_PRIVATE);
+                // The move's texts are PandaMinima's own resources: found by name, no other bear carries them.
+                int wrong = getResources().getIdentifier("l10n_move_rebuild_wrong", "string", getPackageName());
+                int low = getResources().getIdentifier("l10n_move_restore_keyuses", "string", getPackageName());
+                if (wrong == 0 || low == 0) return;
+                if (r == 1) showDialog(Language.msg(l10n_restore_key_uses), Language.msg(wrong, move.getString("destMx", "")));
+                else if (r == 2) {
+                    mKeyUsesInput.setText(String.valueOf(move.getInt("keyuses", 0)));
+                    showDialog(Language.msg(l10n_restore_key_uses), Language.msg(low, String.valueOf(move.getInt("keyuses", 0))));
+                } else checkThenProceed(seed);
+            });
+        }, "move-restore-check").start();
     }
 
     /** 2.2.162, PandaMinima only: a number below the archive's safe one asks first (KeyHealth, by name). */

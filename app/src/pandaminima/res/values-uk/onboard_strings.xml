@@ -119,6 +119,8 @@
     <string name="l10n_move_rebuild_phrase_title" formatted="false">"Введіть фразу нового вузла"</string>
     <string name="l10n_move_rebuild_checking" formatted="false">"Перевірка фрази…"</string>
     <string name="l10n_move_rebuild_wrong">"Ця фраза не дає %1$s. Нічого не змінено. Перевірте слова (і те, чи це власна фраза, чи 24 слова зі списку) та спробуйте знову."</string>
+    <string name="l10n_move_restore_keyuses">"Кількість використань ключів для цього відновлення не може бути нижчою за %1$s — значення, зафіксоване під час перенесення. Його повернуто."</string>
+    <string name="l10n_move_rebuild_leftover">"Після переказу на старі адреси надійшли нові монети. Спершу переказуються вони."</string>
     <string name="l10n_move_rebuild_confirm_title" formatted="false">"Стерти й перебудувати?"</string>
     <string name="l10n_move_rebuild_confirm">"Фраза дає нову адресу. Далі дані вузла стираються (ланцюжок, гаманець, ключі, встановлені MiniDapp і власні контакти Maxima вузла), а застосунок перезапускається в блоковому режимі.\n\nНа екрані відновлення введіть ту саму фразу ще раз. Використань ключів буде %1$s (вище за поточний блок).\n\nВаші монети лишаються в ланцюжку за адресою %2$s."</string>
     <string name="l10n_move_rebuild_go" formatted="false">"Стерти й перебудувати"</string>

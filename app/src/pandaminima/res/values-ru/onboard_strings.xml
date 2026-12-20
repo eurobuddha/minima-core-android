@@ -119,6 +119,8 @@
     <string name="l10n_move_rebuild_phrase_title" formatted="false">"Введите фразу нового узла"</string>
     <string name="l10n_move_rebuild_checking" formatted="false">"Проверка фразы…"</string>
     <string name="l10n_move_rebuild_wrong">"Эта фраза не даёт %1$s. Ничего не изменено. Проверьте слова (и то, своя ли это фраза или 24 слова из списка) и попробуйте снова."</string>
+    <string name="l10n_move_restore_keyuses">"Число использований ключей для этого восстановления не может быть ниже %1$s — значения, зафиксированного при переносе. Оно возвращено."</string>
+    <string name="l10n_move_rebuild_leftover">"После перевода на старые адреса пришли новые монеты. Сначала переводятся они."</string>
     <string name="l10n_move_rebuild_confirm_title" formatted="false">"Стереть и пересобрать?"</string>
     <string name="l10n_move_rebuild_confirm">"Фраза даёт новый адрес. Далее данные узла стираются (цепочка, кошелёк, ключи, установленные MiniDapp и собственные контакты Maxima узла), и приложение перезапускается в блоковом режиме.\n\nНа экране восстановления введите ту же фразу ещё раз. Использований ключей будет %1$s (выше текущего блока).\n\nВаши монеты остаются в цепочке по адресу %2$s."</string>
     <string name="l10n_move_rebuild_go" formatted="false">"Стереть и пересобрать"</string>

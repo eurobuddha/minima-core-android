@@ -60,4 +60,29 @@ public class BlockMoveRebuildTest {
         assertEquals("", BlockMoveActivity.maxIdentity(null));
         assertEquals(false, BlockMoveActivity.maxIdentity("MAX#0xAA#Mx@h").equals(BlockMoveActivity.maxIdentity("MAX#0xBB#Mx@h")));
     }
+
+    // ---- 2.2.179: the restore after the wipe takes only the move's phrase and never fewer key uses ---------------
+
+    @Test public void theRestoreTakesOnlyThePhraseThatMakesTheDestination() throws Exception {
+        String json = new String(BlockMoveRebuildTest.class.getResourceAsStream("/keyuses-derive-vectors.json").readAllBytes(),
+                java.nio.charset.StandardCharsets.UTF_8);
+        JSONArray vs = new JSONObject(json).getJSONArray("vectors");
+        int checked = 0;
+        for (int i = 0; i < vs.length(); i++) {
+            JSONObject v = vs.getJSONObject(i);
+            if (v.getInt("keysPerLevel") != 128 || v.getInt("index") != 0) continue;
+            String phrase = v.getString("phrase"), dest = v.getString("address");
+            boolean any = v.getBoolean("anyphrase");
+            assertEquals(BlockMoveState.RESTORE_OK, BlockMoveState.restoreCheck(dest, 2485494, phrase, any, 2485494));
+            assertEquals(BlockMoveState.RESTORE_OK, BlockMoveState.restoreCheck(dest.toLowerCase(), 2485494, phrase, any, 2490000));
+            assertEquals("one below the move's figure", BlockMoveState.RESTORE_LOW_KEYUSES, BlockMoveState.restoreCheck(dest, 2485494, phrase, any, 2485493));
+            assertEquals("no figure recorded", BlockMoveState.RESTORE_LOW_KEYUSES, BlockMoveState.restoreCheck(dest, 0, phrase, any, 2485494));
+            assertEquals("another phrase", BlockMoveState.RESTORE_WRONG_PHRASE, BlockMoveState.restoreCheck(dest, 2485494, phrase + " X", true, 2485494));
+            assertEquals("another address", BlockMoveState.RESTORE_WRONG_PHRASE, BlockMoveState.restoreCheck(DEST, 2485494, phrase, any, 2485494));
+            assertEquals(BlockMoveState.RESTORE_WRONG_PHRASE, BlockMoveState.restoreCheck(null, 2485494, phrase, any, 2485494));
+            assertEquals(BlockMoveState.RESTORE_WRONG_PHRASE, BlockMoveState.restoreCheck(dest, 2485494, null, any, 2485494));
+            checked++;
+        }
+        org.junit.Assert.assertTrue("block key 0 vectors", checked >= 1);
+    }
 }

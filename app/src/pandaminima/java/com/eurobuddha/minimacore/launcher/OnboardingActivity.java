@@ -92,6 +92,12 @@ public class OnboardingActivity extends AppCompatActivity {
         button(true, R.string.l10n_onboard_continue, v -> {
             if (continuing) return;
             continuing = true;
+            // 2.2.179: a wipe that was cut short (the app stopped while it deleted) is finished here, before any node
+            // starts: the node folder is the app's files folder (MinimaService "-data").
+            if (!com.eurobuddha.minimacore.main.blockmove.BlockMoveState.wipeFinished(this)) {
+                org.minima.utils.MiniFile.deleteFileOrFolder(getFilesDir().getAbsolutePath(), getFilesDir());
+                com.eurobuddha.minimacore.main.blockmove.BlockMoveState.wipeFinishedNow(this);
+            }
             getSharedPreferences("main_prefs", MODE_PRIVATE).edit().putBoolean(StartupMode.PREF_CLASSIC_MODE, false).commit();
             startActivity(new Intent(this, RestoreWalletSyncActivity.class));
         });

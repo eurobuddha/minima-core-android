@@ -306,8 +306,14 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
 
     /** After the restore: once per process, the move's post-check opens by itself. */
     private void blockMoveCheckAfterRestore() {
-        if (sBlockMoveChecked || sBlockMoveWiping || !blockMoveConverting() || !getSharedPreferences("main_prefs", MODE_PRIVATE).getBoolean("SEED_SET", false)
-                || !StartupMode.usesBlockKeys(getSharedPreferences("main_prefs", MODE_PRIVATE))) return;
+        if (sBlockMoveChecked || sBlockMoveWiping || !blockMoveConverting() || !getSharedPreferences("main_prefs", MODE_PRIVATE).getBoolean("SEED_SET", false)) return;
+        if (!StartupMode.usesBlockKeys(getSharedPreferences("main_prefs", MODE_PRIVATE))) {
+            // 2.2.179: converting, yet this is still the classic node - the app stopped before the wipe. Nothing was
+            // wiped: the move goes back to "swept" and the rebuild is offered again from Backup & Recovery.
+            android.content.SharedPreferences move = getSharedPreferences(BLOCKMOVE_PREFS, MODE_PRIVATE);
+            if (move.getString("wipe", "").isEmpty()) move.edit().putString("stage", "swept").commit();
+            return;
+        }
         sBlockMoveChecked = true;
         startActivity(new android.content.Intent().setClassName(this, "com.eurobuddha.minimacore.main.blockmove.BlockMoveActivity"));
     }
@@ -866,6 +872,14 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
     public void wipeData(){
         logger.log("WIPING BASE FOLDER");
 
+        // 2.2.179, PandaMinima's move: say the wipe began and forget the old wallet FIRST, so an app that stops in the
+        // middle comes back on the restore screens (which finish the wipe) and never starts a node on half a folder.
+        boolean move = blockMoveConverting();
+        if (move) {
+            getSharedPreferences(BLOCKMOVE_PREFS, MODE_PRIVATE).edit().putString("wipe", "started").commit();
+            getSharedPreferences("main_prefs", MODE_PRIVATE).edit().putBoolean("SEED_SET", false).commit();
+        }
+
         MiniFile.deleteFileOrFolder(GeneralParams.BASE_FILE_FOLDER, new File(GeneralParams.BASE_FILE_FOLDER));
 
         //Companion pairings live in receive.db, not the node folder. A reset is a new wallet and
@@ -889,6 +903,7 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
         editor.putBoolean(ParamsActivity.PREF_PARAM_RPC, false);
         editor.putString(ParamsActivity.PREF_EXTRA_PARAMS, "");
         editor.commit();
+        if (move) getSharedPreferences(BLOCKMOVE_PREFS, MODE_PRIVATE).edit().putString("wipe", "done").commit();
     }
 
     @Override

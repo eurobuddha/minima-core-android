@@ -488,8 +488,9 @@ android {
         // 2.2.176: emulator finding on 2.2.175 - the post-check compared whole MAX# addresses; the relay part changes, the identity key is what must match.
         // 2.2.177: owner, 20 Dec 2026 - full backwards compatibility with the old family: PandaMinima is in the companion node list; Dexicon's two signer checks accept the old family key as well as the own key.
         // 2.2.178: the move keeps the current phrase only while every classic key's uses is below 4096 x floor(tip / 2,097,152) (the two key modes share their top-level one-time keys); checked again before the wipe.
-        versionCode 448
-        versionName "2.2.178"
+        // 2.2.179: the move re-reads the old addresses right before the wipe; the key mode changes only after the wipe; a wipe cut short is finished on the restore screens; the restore takes only the destination's phrase and never fewer key uses.
+        versionCode 449
+        versionName "2.2.179"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.

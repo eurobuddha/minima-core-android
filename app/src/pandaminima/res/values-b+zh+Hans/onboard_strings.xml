@@ -119,6 +119,8 @@
     <string name="l10n_move_rebuild_phrase_title" formatted="false">"输入新节点的助记词"</string>
     <string name="l10n_move_rebuild_checking" formatted="false">"正在检查助记词…"</string>
     <string name="l10n_move_rebuild_wrong">"此助记词不能生成 %1$s。未做任何更改。请核对单词（以及它是你自己的助记词还是 24 个列表单词）后再试。"</string>
+    <string name="l10n_move_restore_keyuses">"此次恢复的密钥使用次数不能低于 %1$s，即转移时确定的数值。已将其改回。"</string>
+    <string name="l10n_move_rebuild_leftover">"清扫之后旧地址又收到了新的币。先转移它们。"</string>
     <string name="l10n_move_rebuild_confirm_title" formatted="false">"清除并重建？"</string>
     <string name="l10n_move_rebuild_confirm">"该助记词能生成新地址。接下来本节点的数据将被清除（链、钱包、密钥、已安装的 MiniDapp 以及节点自己的 Maxima 联系人），应用以区块模式重新启动。\n\n在恢复界面再次输入同一助记词。密钥使用次数将为 %1$s（高于当前区块）。\n\n你的币仍在链上，位于 %2$s。"</string>
     <string name="l10n_move_rebuild_go" formatted="false">"立即清除并重建"</string>

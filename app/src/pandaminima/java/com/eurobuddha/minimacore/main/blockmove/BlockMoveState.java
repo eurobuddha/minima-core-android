@@ -72,7 +72,7 @@ public final class BlockMoveState {
         if (tip <= 0 || tip + KEYUSES_MARGIN > com.eurobuddha.minimacore.main.ResyncJob.maxKeyUses(true)) throw new IllegalArgumentException("tip");
         if (!prefs(c).edit().putString("keets", keets == null ? "" : keets).putString("max", max == null ? "" : max)
                 .putString("eth", eth == null ? "" : eth).putInt("keyuses", (int) tip + KEYUSES_MARGIN)
-                .putString("stage", CONVERTING).putLong("convertedAt", System.currentTimeMillis()).commit())
+                .putString("stage", CONVERTING).putString("wipe", "").putLong("convertedAt", System.currentTimeMillis()).commit())
             throw new IllegalStateException("Could not save the move");
     }
 
@@ -83,6 +83,36 @@ public final class BlockMoveState {
 
     /** The key uses for the block restore, or 0 when no rebuild is in progress. */
     public static int restoreKeyUses(Context c) { return isConverting(c) ? prefs(c).getInt("keyuses", 0) : 0; }
+
+    // ---- 2.2.179: the wipe and the restore are tied to the move -------------------------------------------------
+    /** MainActivity.wipeData writes "wipe" = "started" before it deletes anything and "done" after (by name). */
+    public static boolean wipeFinished(Context c) { return "done".equals(prefs(c).getString("wipe", "")); }
+
+    public static void wipeFinishedNow(Context c) {
+        if (!prefs(c).edit().putString("wipe", "done").commit()) throw new IllegalStateException("Could not save the move");
+    }
+
+    public static final int RESTORE_OK = 0, RESTORE_WRONG_PHRASE = 1, RESTORE_LOW_KEYUSES = 2;
+
+    /**
+     * The restore that follows the wipe (RestoreWalletSyncActivity, by name; off the UI thread - it derives a key).
+     * The funds are at the move's destination, so only the phrase that makes that address may be restored, and its
+     * key uses may not go below the figure the move fixed (a block key signs at the chain tip, never under it).
+     * RESTORE_OK when no rebuild is in progress.
+     */
+    public static int restoreCheck(Context c, String phrase, boolean asTyped, int keyUses) {
+        if (!isConverting(c)) return RESTORE_OK;
+        return restoreCheck(destination(c), prefs(c).getInt("keyuses", 0), phrase, asTyped, keyUses);
+    }
+
+    /** Pure: the journalled destination and key uses against what was typed. */
+    static int restoreCheck(String dest, int fixedKeyUses, String phrase, boolean asTyped, int keyUses) {
+        boolean match;
+        try { match = dest != null && phrase != null && dest.equalsIgnoreCase(BlockMoveKeys.destination(BlockMoveKeys.baseSeed(phrase, asTyped)).address); }
+        catch (RuntimeException e) { match = false; }
+        if (!match) return RESTORE_WRONG_PHRASE;
+        return fixedKeyUses <= 0 || keyUses < fixedKeyUses ? RESTORE_LOW_KEYUSES : RESTORE_OK;
+    }
 
     private static SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
 }

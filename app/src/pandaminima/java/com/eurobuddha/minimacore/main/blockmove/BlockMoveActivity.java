@@ -591,12 +591,25 @@ public class BlockMoveActivity extends AppCompatActivity {
             if (same && tip > 0) {
                 try { uses = BlockMoveKeys.maxUses(response("keys").optJSONArray("keys")); } catch (Exception e) { uses = -1; }
             }
+            // 2.2.179: "swept" can be old. Anything that arrived at the old addresses since is swept first.
+            boolean left = true;
+            try {
+                BlockMoveSweepPrep rest = BlockMoveSweepPrep.read(NODE, BlockMoveState.store(this).jobs());
+                left = !(rest.stopReason == BlockMoveSweepPrep.OK && rest.plan.batches.isEmpty() && rest.totals.notMovable.isEmpty());
+            } catch (Exception e) { left = true; }
+            final boolean leftover = left;
             final long ft = tip, fu = uses;
             final boolean unsafe = same && !BlockMoveKeys.samePhraseSafe(uses, 0, tip);
             ui.post(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 busy = false;
                 if (ft <= 0) { stop(Language.msg(R.string.l10n_move_not_ready)); return; }
+                if (leftover) {
+                    BlockMoveState.stage(this, BlockMoveState.SWEEPING);
+                    android.widget.Toast.makeText(this, Language.msg(R.string.l10n_move_rebuild_leftover), android.widget.Toast.LENGTH_LONG).show();
+                    follow();
+                    return;
+                }
                 if (unsafe) {
                     stop(Language.msg(R.string.l10n_move_seed_same_late, fu < 0 ? "?" : String.valueOf(fu),
                             String.valueOf(BlockMoveKeys.classicUsesLimit(ft)), BlockMoveState.destinationMx(this)));
@@ -619,8 +632,8 @@ public class BlockMoveActivity extends AppCompatActivity {
         boolean nodeEth = "node".equals(getSharedPreferences("ethwallet", MODE_PRIVATE).getString("source", "node"));
         BlockMoveState.converting(this, com.eurobuddha.minimacore.main.backup.ChatBackup.currentKeetsPubkey(),
                 com.eurobuddha.minimacore.maxchat.MaxChat.permanentAddress(), nodeEth ? ethExpected : "", tip);
-        if (!getSharedPreferences("main_prefs", MODE_PRIVATE).edit().putBoolean(StartupMode.PREF_CLASSIC_MODE, false).commit())
-            throw new IllegalStateException("Could not save the key mode");
+        // 2.2.179: the key mode is NOT changed here. It changes after the wipe, on the restore screens (OnboardingActivity
+        // moveRestore), so an app that stops before the wipe still starts its classic node on its classic data.
         startActivity(new android.content.Intent(this, com.eurobuddha.minimacore.main.MainActivity.class)
                 .putExtra(WIPE_EXTRA, true)
                 .addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP));

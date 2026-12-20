@@ -119,6 +119,8 @@
     <string name="l10n_move_rebuild_phrase_title" formatted="false">"Type the new node\'s phrase"</string>
     <string name="l10n_move_rebuild_checking" formatted="false">"Checking the phrase…"</string>
     <string name="l10n_move_rebuild_wrong">"This phrase does not make %1$s. Nothing was changed. Check the words (and whether it is your own phrase or 24 list words) and try again."</string>
+    <string name="l10n_move_restore_keyuses">"The key uses for this restore cannot be lower than %1$s, the figure the move fixed. It has been put back."</string>
+    <string name="l10n_move_rebuild_leftover">"New coins have arrived at the old addresses since the sweep. They are moved first."</string>
     <string name="l10n_move_rebuild_confirm_title" formatted="false">"Wipe and rebuild?"</string>
     <string name="l10n_move_rebuild_confirm">"The phrase makes the new address. Next, this node\'s data is wiped (chain, wallet, keys, installed MiniDapps and the node\'s own Maxima contacts) and the app restarts in block mode.\n\nOn the restore screen type the same phrase again. Key uses will be %1$s (above the current block).\n\nYour coins stay on chain at %2$s."</string>
     <string name="l10n_move_rebuild_go" formatted="false">"Wipe and rebuild now"</string>
