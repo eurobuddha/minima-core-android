@@ -59,6 +59,13 @@ public class RestoreWalletSyncActivity extends AppCompatActivity {
                 findViewById(R.id.restorewallet_button_check));
 
         if (com.eurobuddha.minimacore.BuildConfig.PANDAMINIMA) addArchiveCheck(block);
+        // 2.2.174, PandaMinima: the restore after Move to block-based keys - key uses = the tip when the wipe was decided
+        // plus a margin (BlockMoveState.restoreKeyUses, kept in "pandaminima_blockmove" across the wipe).
+        if (com.eurobuddha.minimacore.BuildConfig.PANDAMINIMA) {
+            android.content.SharedPreferences move = getSharedPreferences("pandaminima_blockmove", MODE_PRIVATE);
+            if ("converting".equals(move.getString("stage", null)) && move.getInt("keyuses", 0) > 0)
+                mKeyUsesInput.setText(String.valueOf(move.getInt("keyuses", 0)));
+        }
 
         Button proceedbutton = findViewById(R.id.restorewallet_button_proceed);
         proceedbutton.setOnClickListener(new View.OnClickListener() {

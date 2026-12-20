@@ -103,8 +103,35 @@
     <string name="l10n_move_follow_release_none" formatted="false">"暂时没有可释放的交易。交易须等待 15 分钟，且其币仍未花费。"</string>
     <string name="l10n_move_follow_close" formatted="false">"关闭"</string>
     <string name="l10n_move_more_coins">"本节点旧地址上仍有币（可能是清扫后才到账的）：\n%1$s"</string>
-    <string name="l10n_move_swept">"所有币都已上链，位于：\n%1$s\n\n下一步：用您的助记词以区块模式重建本节点（将在下一版本提供）。"</string>
+    <string name="l10n_move_swept">"所有币都已上链，位于：\n%1$s\n\n下一步：用你选择的助记词以区块模式重建本节点。"</string>
     <string name="l10n_move_swept_title" formatted="false">"全部已上链"</string>
     <string name="l10n_move_follow_tx">"交易 %1$s"</string>
     <string name="l10n_move_follow_coin">"新币 %1$s"</string>
+    <string name="l10n_move_rebuild" formatted="false">"立即重建本节点"</string>
+    <string name="l10n_move_rebuild_title" formatted="false">"以区块模式重建"</string>
+    <string name="l10n_move_rebuild_body">"所有币都已在新地址上链。现在用基于区块的密钥重建本节点：\n\n1. 保存聊天备份和节点备份（建议；无论如何你的聊天地址都会留在这部手机上）。\n2. 输入你为新节点选择的助记词。它必须准确生成 %1$s。\n3. 本节点的数据将被清除，应用以区块模式重新启动。\n4. 在恢复界面再次输入同一助记词。节点同步后会找到你的币。\n\n旧助记词仍掌管旧的经典地址：以后发到那里的任何东西都需要 minimaWallet。"</string>
+    <string name="l10n_move_rebuild_chat" formatted="false">"保存聊天备份"</string>
+    <string name="l10n_move_rebuild_node" formatted="false">"保存节点备份"</string>
+    <string name="l10n_move_rebuild_next" formatted="false">"输入我的助记词"</string>
+    <string name="l10n_move_rebuild_phrase_title" formatted="false">"输入新节点的助记词"</string>
+    <string name="l10n_move_rebuild_checking" formatted="false">"正在检查助记词…"</string>
+    <string name="l10n_move_rebuild_wrong">"此助记词不能生成 %1$s。未做任何更改。请核对单词（以及它是你自己的助记词还是 24 个列表单词）后再试。"</string>
+    <string name="l10n_move_rebuild_confirm_title" formatted="false">"清除并重建？"</string>
+    <string name="l10n_move_rebuild_confirm">"该助记词能生成新地址。接下来本节点的数据将被清除（链、钱包、密钥、已安装的 MiniDapp 以及节点自己的 Maxima 联系人），应用以区块模式重新启动。\n\n在恢复界面再次输入同一助记词。密钥使用次数将为 %1$s（高于当前区块）。\n\n你的币仍在链上，位于 %2$s。"</string>
+    <string name="l10n_move_rebuild_go" formatted="false">"立即清除并重建"</string>
+    <string name="l10n_move_rebuild_onboard_title" formatted="false">"完成迁移到基于区块的密钥"</string>
+    <string name="l10n_move_rebuild_onboard">"本节点已被清除，以便用基于区块的密钥重建。在下一屏输入你在清除前输入的同一助记词；密钥使用次数 %1$s 已自动填好。\n\n你的应用选择保持不变。"</string>
+    <string name="l10n_move_done_title" formatted="false">"迁移之后"</string>
+    <string name="l10n_move_done_checking" formatted="false">"正在检查重建后的节点…"</string>
+    <string name="l10n_move_done_dest">"本节点拥有 %1$s"</string>
+    <string name="l10n_move_done_balance">"新地址上的币：%1$s"</string>
+    <string name="l10n_move_done_keets">"keets 地址：%1$s"</string>
+    <string name="l10n_move_done_max">"MAX# 地址：%1$s"</string>
+    <string name="l10n_move_done_eth">"ETH 地址：%1$s"</string>
+    <string name="l10n_move_done_changed">"之前 %1$s，现在 %2$s"</string>
+    <string name="l10n_move_done_syncing" formatted="false">"节点仍在同步：到达链顶后才会显示币。每 20 秒再检查一次。"</string>
+    <string name="l10n_move_done_ok" formatted="false">"迁移已完成。"</string>
+    <string name="l10n_move_done_bad" formatted="false">"有内容不一致（上方 ✗）。没有任何损失：你的币在新地址上链。请保持此界面打开并寻求帮助。"</string>
+    <string name="l10n_move_done_finish" formatted="false">"完成"</string>
+    <string name="l10n_move_done_none" formatted="false">"暂无"</string>
 </resources>

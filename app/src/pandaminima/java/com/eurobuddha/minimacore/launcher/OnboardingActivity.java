@@ -75,7 +75,26 @@ public class OnboardingActivity extends AppCompatActivity {
         route = saved != null ? saved.getString(KEY_ROUTE) : null;
         String apps = saved != null ? saved.getString(KEY_APPS) : p.getString(KEY_APPS, null);
         if (apps != null) for (String c : apps.split(",")) if (!c.isEmpty()) picked.add(c);
+        if (com.eurobuddha.minimacore.main.blockmove.BlockMoveState.isConverting(this)) { moveRestore(); return; }
         if (route == null) welcome(); else apps();
+    }
+
+    /** 2.2.174: the node was wiped by Move to block-based keys. No questions: block mode, the app choice kept, straight
+     *  to the restore screen (key uses filled in there from the move). */
+    private void moveRestore() {
+        route = BLOCK;
+        step = null;
+        options.removeAllViews();
+        Language.setText(title, Language.msg(R.string.l10n_move_rebuild_onboard_title));
+        body.setVisibility(View.VISIBLE);
+        Language.setText(body, Language.msg(R.string.l10n_move_rebuild_onboard,
+                String.valueOf(com.eurobuddha.minimacore.main.blockmove.BlockMoveState.restoreKeyUses(this))));
+        button(true, R.string.l10n_onboard_continue, v -> {
+            if (continuing) return;
+            continuing = true;
+            getSharedPreferences("main_prefs", MODE_PRIVATE).edit().putBoolean(StartupMode.PREF_CLASSIC_MODE, false).commit();
+            startActivity(new Intent(this, RestoreWalletSyncActivity.class));
+        });
     }
 
     @Override protected void onSaveInstanceState(Bundle out) {

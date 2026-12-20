@@ -103,8 +103,35 @@
     <string name="l10n_move_follow_release_none" formatted="false">"Поки нічого звільняти. Транзакція має прочекати 15 хвилин, а її монети — лишатися невитраченими."</string>
     <string name="l10n_move_follow_close" formatted="false">"Закрити"</string>
     <string name="l10n_move_more_coins">"На старих адресах вузла ще є монети (деякі могли надійти після перенесення):\n%1$s"</string>
-    <string name="l10n_move_swept">"Усі монети в ланцюжку за адресою:\n%1$s\n\nДалі: перебудувати цей вузол у блоковому режимі з вашої фрази (у наступній версії)."</string>
+    <string name="l10n_move_swept">"Усі монети в ланцюжку за адресою:\n%1$s\n\nДалі: перебудуйте цей вузол у блоковому режимі з обраної фрази."</string>
     <string name="l10n_move_swept_title" formatted="false">"Усе в ланцюжку"</string>
     <string name="l10n_move_follow_tx">"транзакція %1$s"</string>
     <string name="l10n_move_follow_coin">"нова монета %1$s"</string>
+    <string name="l10n_move_rebuild" formatted="false">"Перебудувати вузол зараз"</string>
+    <string name="l10n_move_rebuild_title" formatted="false">"Перебудова в блоковому режимі"</string>
+    <string name="l10n_move_rebuild_body">"Усі монети в ланцюжку на новій адресі. Тепер вузол перебудовується з блоковими ключами:\n\n1. Збережіть резервну копію чату та вузла (рекомендовано; адреси чату в будь-якому разі лишаються на цьому телефоні).\n2. Введіть фразу, обрану для нового вузла. Вона має давати рівно %1$s.\n3. Дані вузла стираються, застосунок перезапускається в блоковому режимі.\n4. Введіть ту саму фразу на екрані відновлення. Вузол синхронізується і знайде ваші монети.\n\nСтара фраза й далі керує старими класичними адресами: усе, що надійде туди пізніше, потребуватиме minimaWallet."</string>
+    <string name="l10n_move_rebuild_chat" formatted="false">"Зберегти копію чату"</string>
+    <string name="l10n_move_rebuild_node" formatted="false">"Зберегти копію вузла"</string>
+    <string name="l10n_move_rebuild_next" formatted="false">"Ввести мою фразу"</string>
+    <string name="l10n_move_rebuild_phrase_title" formatted="false">"Введіть фразу нового вузла"</string>
+    <string name="l10n_move_rebuild_checking" formatted="false">"Перевірка фрази…"</string>
+    <string name="l10n_move_rebuild_wrong">"Ця фраза не дає %1$s. Нічого не змінено. Перевірте слова (і те, чи це власна фраза, чи 24 слова зі списку) та спробуйте знову."</string>
+    <string name="l10n_move_rebuild_confirm_title" formatted="false">"Стерти й перебудувати?"</string>
+    <string name="l10n_move_rebuild_confirm">"Фраза дає нову адресу. Далі дані вузла стираються (ланцюжок, гаманець, ключі, встановлені MiniDapp і власні контакти Maxima вузла), а застосунок перезапускається в блоковому режимі.\n\nНа екрані відновлення введіть ту саму фразу ще раз. Використань ключів буде %1$s (вище за поточний блок).\n\nВаші монети лишаються в ланцюжку за адресою %2$s."</string>
+    <string name="l10n_move_rebuild_go" formatted="false">"Стерти й перебудувати"</string>
+    <string name="l10n_move_rebuild_onboard_title" formatted="false">"Завершіть перехід на блокові ключі"</string>
+    <string name="l10n_move_rebuild_onboard">"Вузол стерто для перебудови з блоковими ключами. На наступному екрані введіть ту саму фразу, що й перед стиранням; кількість використань ключів %1$s уже заповнено.\n\nВибір застосунків збережено."</string>
+    <string name="l10n_move_done_title" formatted="false">"Після переходу"</string>
+    <string name="l10n_move_done_checking" formatted="false">"Перевірка перебудованого вузла…"</string>
+    <string name="l10n_move_done_dest">"Цей вузол володіє %1$s"</string>
+    <string name="l10n_move_done_balance">"Монети на новій адресі: %1$s"</string>
+    <string name="l10n_move_done_keets">"Адреса keets: %1$s"</string>
+    <string name="l10n_move_done_max">"Адреса MAX#: %1$s"</string>
+    <string name="l10n_move_done_eth">"Адреса ETH: %1$s"</string>
+    <string name="l10n_move_done_changed">"було %1$s, зараз %2$s"</string>
+    <string name="l10n_move_done_syncing" formatted="false">"Вузол ще синхронізується: монети з\'являться, коли він дійде до вершини ланцюжка. Повторна перевірка кожні 20 секунд."</string>
+    <string name="l10n_move_done_ok" formatted="false">"Перехід завершено."</string>
+    <string name="l10n_move_done_bad" formatted="false">"Щось не збігається (✗ вище). Нічого не втрачено: монети в ланцюжку на новій адресі. Не закривайте цей екран і зверніться по допомогу."</string>
+    <string name="l10n_move_done_finish" formatted="false">"Готово"</string>
+    <string name="l10n_move_done_none" formatted="false">"поки немає"</string>
 </resources>

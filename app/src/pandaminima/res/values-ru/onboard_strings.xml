@@ -103,8 +103,35 @@
     <string name="l10n_move_follow_release_none" formatted="false">"Пока нечего освобождать. Транзакция должна прождать 15 минут, а её монеты — оставаться непотраченными."</string>
     <string name="l10n_move_follow_close" formatted="false">"Закрыть"</string>
     <string name="l10n_move_more_coins">"На старых адресах узла ещё есть монеты (некоторые могли прийти после переноса):\n%1$s"</string>
-    <string name="l10n_move_swept">"Все монеты в цепочке по адресу:\n%1$s\n\nДалее: пересобрать этот узел в блоковом режиме из вашей фразы (в следующей версии)."</string>
+    <string name="l10n_move_swept">"Все монеты в цепочке по адресу:\n%1$s\n\nДалее: пересоберите этот узел в блоковом режиме из выбранной фразы."</string>
     <string name="l10n_move_swept_title" formatted="false">"Всё в цепочке"</string>
     <string name="l10n_move_follow_tx">"транзакция %1$s"</string>
     <string name="l10n_move_follow_coin">"новая монета %1$s"</string>
+    <string name="l10n_move_rebuild" formatted="false">"Пересобрать узел сейчас"</string>
+    <string name="l10n_move_rebuild_title" formatted="false">"Пересборка в блоковом режиме"</string>
+    <string name="l10n_move_rebuild_body">"Все монеты в цепочке на новом адресе. Теперь узел пересобирается с блоковыми ключами:\n\n1. Сохраните резервную копию чата и узла (рекомендуется; адреса чата в любом случае остаются на этом телефоне).\n2. Введите фразу, выбранную для нового узла. Она должна давать ровно %1$s.\n3. Данные узла стираются, приложение перезапускается в блоковом режиме.\n4. Введите ту же фразу на экране восстановления. Узел синхронизируется и найдёт ваши монеты.\n\nСтарая фраза по-прежнему управляет старыми классическими адресами: всё, что придёт туда позже, потребует minimaWallet."</string>
+    <string name="l10n_move_rebuild_chat" formatted="false">"Сохранить копию чата"</string>
+    <string name="l10n_move_rebuild_node" formatted="false">"Сохранить копию узла"</string>
+    <string name="l10n_move_rebuild_next" formatted="false">"Ввести мою фразу"</string>
+    <string name="l10n_move_rebuild_phrase_title" formatted="false">"Введите фразу нового узла"</string>
+    <string name="l10n_move_rebuild_checking" formatted="false">"Проверка фразы…"</string>
+    <string name="l10n_move_rebuild_wrong">"Эта фраза не даёт %1$s. Ничего не изменено. Проверьте слова (и то, своя ли это фраза или 24 слова из списка) и попробуйте снова."</string>
+    <string name="l10n_move_rebuild_confirm_title" formatted="false">"Стереть и пересобрать?"</string>
+    <string name="l10n_move_rebuild_confirm">"Фраза даёт новый адрес. Далее данные узла стираются (цепочка, кошелёк, ключи, установленные MiniDapp и собственные контакты Maxima узла), и приложение перезапускается в блоковом режиме.\n\nНа экране восстановления введите ту же фразу ещё раз. Использований ключей будет %1$s (выше текущего блока).\n\nВаши монеты остаются в цепочке по адресу %2$s."</string>
+    <string name="l10n_move_rebuild_go" formatted="false">"Стереть и пересобрать"</string>
+    <string name="l10n_move_rebuild_onboard_title" formatted="false">"Завершите переход на блоковые ключи"</string>
+    <string name="l10n_move_rebuild_onboard">"Узел стёрт для пересборки с блоковыми ключами. На следующем экране введите ту же фразу, что и перед стиранием; число использований ключей %1$s уже заполнено.\n\nВыбор приложений сохранён."</string>
+    <string name="l10n_move_done_title" formatted="false">"После перехода"</string>
+    <string name="l10n_move_done_checking" formatted="false">"Проверка пересобранного узла…"</string>
+    <string name="l10n_move_done_dest">"Этот узел владеет %1$s"</string>
+    <string name="l10n_move_done_balance">"Монеты на новом адресе: %1$s"</string>
+    <string name="l10n_move_done_keets">"Адрес keets: %1$s"</string>
+    <string name="l10n_move_done_max">"Адрес MAX#: %1$s"</string>
+    <string name="l10n_move_done_eth">"Адрес ETH: %1$s"</string>
+    <string name="l10n_move_done_changed">"было %1$s, сейчас %2$s"</string>
+    <string name="l10n_move_done_syncing" formatted="false">"Узел ещё синхронизируется: монеты появятся, когда он дойдёт до вершины цепочки. Повторная проверка каждые 20 секунд."</string>
+    <string name="l10n_move_done_ok" formatted="false">"Переход завершён."</string>
+    <string name="l10n_move_done_bad" formatted="false">"Что-то не совпадает (✗ выше). Ничего не потеряно: монеты в цепочке на новом адресе. Не закрывайте этот экран и обратитесь за помощью."</string>
+    <string name="l10n_move_done_finish" formatted="false">"Готово"</string>
+    <string name="l10n_move_done_none" formatted="false">"пока нет"</string>
 </resources>

@@ -79,8 +79,10 @@ public class BackupActivity extends AppCompatActivity {
                 v -> startActivity(new Intent().setClassName(this, "com.eurobuddha.keyreuses.MainActivity")));
 
         // 2.2.170, PandaMinima in classic mode only: remake the node with block-based keys, sweeping every coin to it.
-        if (com.eurobuddha.minimacore.BuildConfig.PANDAMINIMA && !com.eurobuddha.minimacore.main.StartupMode.usesBlockKeys(
-                getSharedPreferences("main_prefs", MODE_PRIVATE))) addRow(
+        // 2.2.174: also while a rebuild is converting (the node is in block mode by then), to reach the post-check.
+        if (com.eurobuddha.minimacore.BuildConfig.PANDAMINIMA && (!com.eurobuddha.minimacore.main.StartupMode.usesBlockKeys(
+                getSharedPreferences("main_prefs", MODE_PRIVATE)) || "converting".equals(getSharedPreferences(
+                "pandaminima_blockmove", MODE_PRIVATE).getString("stage", null)))) addRow(
                 Language.msg(getResources().getIdentifier("l10n_move_entry", "string", getPackageName())),
                 Language.msg(getResources().getIdentifier("l10n_move_entry_help", "string", getPackageName())),
                 v -> startActivity(new Intent().setClassName(this, "com.eurobuddha.minimacore.main.blockmove.BlockMoveActivity")));

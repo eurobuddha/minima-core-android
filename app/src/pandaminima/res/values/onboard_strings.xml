@@ -103,8 +103,35 @@
     <string name="l10n_move_follow_release_none" formatted="false">"Nothing can be released yet. A transaction must wait 15 minutes, and its coins must still be unspent."</string>
     <string name="l10n_move_follow_close" formatted="false">"Close"</string>
     <string name="l10n_move_more_coins">"Coins still at this node\'s old addresses (some may have arrived after the sweep):\n%1$s"</string>
-    <string name="l10n_move_swept">"Every coin is on chain at:\n%1$s\n\nNext: rebuild this node in block mode from your phrase (coming in the next version)."</string>
+    <string name="l10n_move_swept">"Every coin is on chain at:\n%1$s\n\nNext: rebuild this node in block mode from the phrase you chose."</string>
     <string name="l10n_move_swept_title" formatted="false">"Everything is on chain"</string>
     <string name="l10n_move_follow_tx">"transaction %1$s"</string>
     <string name="l10n_move_follow_coin">"new coin %1$s"</string>
+    <string name="l10n_move_rebuild" formatted="false">"Rebuild this node now"</string>
+    <string name="l10n_move_rebuild_title" formatted="false">"Rebuild in block mode"</string>
+    <string name="l10n_move_rebuild_body">"Every coin is on chain at the new address. Now this node is rebuilt with block-based keys:\n\n1. Save a chat backup and a node backup (recommended; your chat addresses stay on this phone either way).\n2. Type the phrase you chose for the new node. It must make %1$s exactly.\n3. This node\'s data is wiped and the app restarts in block mode.\n4. Type the same phrase on the restore screen. The node syncs and finds your coins.\n\nThe old phrase still controls the old classic addresses: anything sent there later needs minimaWallet."</string>
+    <string name="l10n_move_rebuild_chat" formatted="false">"Save a chat backup"</string>
+    <string name="l10n_move_rebuild_node" formatted="false">"Save a node backup"</string>
+    <string name="l10n_move_rebuild_next" formatted="false">"Type my phrase"</string>
+    <string name="l10n_move_rebuild_phrase_title" formatted="false">"Type the new node\'s phrase"</string>
+    <string name="l10n_move_rebuild_checking" formatted="false">"Checking the phrase…"</string>
+    <string name="l10n_move_rebuild_wrong">"This phrase does not make %1$s. Nothing was changed. Check the words (and whether it is your own phrase or 24 list words) and try again."</string>
+    <string name="l10n_move_rebuild_confirm_title" formatted="false">"Wipe and rebuild?"</string>
+    <string name="l10n_move_rebuild_confirm">"The phrase makes the new address. Next, this node\'s data is wiped (chain, wallet, keys, installed MiniDapps and the node\'s own Maxima contacts) and the app restarts in block mode.\n\nOn the restore screen type the same phrase again. Key uses will be %1$s (above the current block).\n\nYour coins stay on chain at %2$s."</string>
+    <string name="l10n_move_rebuild_go" formatted="false">"Wipe and rebuild now"</string>
+    <string name="l10n_move_rebuild_onboard_title" formatted="false">"Finish moving to block-based keys"</string>
+    <string name="l10n_move_rebuild_onboard">"This node was wiped to rebuild it with block-based keys. On the next screen type the same phrase you typed before the wipe; key uses %1$s are filled in.\n\nYour app choices are kept."</string>
+    <string name="l10n_move_done_title" formatted="false">"After the move"</string>
+    <string name="l10n_move_done_checking" formatted="false">"Checking the rebuilt node…"</string>
+    <string name="l10n_move_done_dest">"This node owns %1$s"</string>
+    <string name="l10n_move_done_balance">"Coins at the new address: %1$s"</string>
+    <string name="l10n_move_done_keets">"keets address: %1$s"</string>
+    <string name="l10n_move_done_max">"MAX# address: %1$s"</string>
+    <string name="l10n_move_done_eth">"ETH address: %1$s"</string>
+    <string name="l10n_move_done_changed">"before %1$s, now %2$s"</string>
+    <string name="l10n_move_done_syncing" formatted="false">"The node is still syncing: coins show once it reaches the chain tip. Checking again every 20 seconds."</string>
+    <string name="l10n_move_done_ok" formatted="false">"The move is complete."</string>
+    <string name="l10n_move_done_bad" formatted="false">"Something does not match (✗ above). Nothing is lost: your coins are on chain at the new address. Keep this screen open and ask for help."</string>
+    <string name="l10n_move_done_finish" formatted="false">"Done"</string>
+    <string name="l10n_move_done_none" formatted="false">"none yet"</string>
 </resources>

@@ -64,6 +64,18 @@ final class BlockMoveSweepPrep {
         return p;
     }
 
+    /** 2.2.174, the post-check: what the rebuilt node holds at {@code destHex} (unspent coins, totals as the plan
+     *  writes them), or "" when it holds nothing there yet. Never throws. */
+    static String balanceAt(BlockMoveSweep.Node node, String destHex) {
+        try {
+            if (destHex == null || !destHex.matches("0x[0-9A-Fa-f]{64}")) return "";
+            JSONObject c = node.run("coins relevant:true address:" + destHex), s = node.run("scripts");
+            if (!BlockMoveSweep.truthy(c, "status") || !BlockMoveSweep.truthy(s, "status")) return "";
+            BlockMovePlan held = BlockMovePlan.of(c.optJSONArray("response"), s.optJSONArray("response"));
+            return held.nothingToSweep() ? "" : held.totalsText();
+        } catch (RuntimeException e) { return ""; }
+    }
+
     private static JSONObject response(BlockMoveSweep.Node node, String command) {
         JSONObject r = node.run(command);
         if (!BlockMoveSweep.truthy(r, "status") || r.optJSONObject("response") == null) throw new IllegalStateException(command + " failed");

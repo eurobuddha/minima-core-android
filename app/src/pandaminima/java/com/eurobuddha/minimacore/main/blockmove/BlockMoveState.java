@@ -59,5 +59,30 @@ public final class BlockMoveState {
         };
     }
 
+    // ---- 2.2.174: the rebuild (step 4) ----------------------------------------------------------------------
+    /** swept → converting (phrase proven against the destination, identities recorded, about to wipe; the restore
+     *  screens and the post-check follow) → done (post-check passed). */
+    public static final String CONVERTING = "converting", DONE = "done";
+    /** Key uses for the block restore: the tip when the wipe was decided plus a day of blocks (block keys track the
+     *  chain tip; never lower than the tip - minima skill rule 29). */
+    static final int KEYUSES_MARGIN = 1728;
+
+    /** Recorded just before the wipe: public identities to compare after the rebuild, and the restore's key uses. */
+    public static void converting(Context c, String keets, String max, String eth, long tip) {
+        if (tip <= 0 || tip + KEYUSES_MARGIN > com.eurobuddha.minimacore.main.ResyncJob.maxKeyUses(true)) throw new IllegalArgumentException("tip");
+        if (!prefs(c).edit().putString("keets", keets == null ? "" : keets).putString("max", max == null ? "" : max)
+                .putString("eth", eth == null ? "" : eth).putInt("keyuses", (int) tip + KEYUSES_MARGIN)
+                .putString("stage", CONVERTING).putLong("convertedAt", System.currentTimeMillis()).commit())
+            throw new IllegalStateException("Could not save the move");
+    }
+
+    public static String before(Context c, String what) { return prefs(c).getString(what, ""); }
+
+    /** True while a rebuild is in progress (read by name from main code: prefs "pandaminima_blockmove", "stage"). */
+    public static boolean isConverting(Context c) { return CONVERTING.equals(stage(c)); }
+
+    /** The key uses for the block restore, or 0 when no rebuild is in progress. */
+    public static int restoreKeyUses(Context c) { return isConverting(c) ? prefs(c).getInt("keyuses", 0) : 0; }
+
     private static SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
 }

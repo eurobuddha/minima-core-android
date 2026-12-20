@@ -261,6 +261,55 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
         });
         // Only on a fresh start: a recreated Activity keeps its launch intent and must not re-follow an old notification.
         if (savedInstanceState == null) openTradingTabFor(getIntent());
+        if (savedInstanceState == null) blockMoveWipeFor(getIntent());
+    }
+
+    // ---- PandaMinima 2.2.174: Move to block-based keys, step 4 (the rebuild). BlockMoveActivity (PandaMinima's source
+    //      set) records the move as "converting" and asks for the wipe with an extra; this Activity owns the node, so it
+    //      runs Reset Minima's own path. Read by name: no other bear has the move. ----
+    private static final String BLOCKMOVE_PREFS = "pandaminima_blockmove";
+    private static boolean sBlockMoveChecked;
+    /** Set when the wipe is asked for, cleared after it: the post-check must not fire on the old node (2.2.174 emulator). */
+    private static boolean sBlockMoveWiping;
+
+    private boolean blockMoveConverting() {
+        return BuildConfig.PANDAMINIMA && "converting".equals(getSharedPreferences(BLOCKMOVE_PREFS, MODE_PRIVATE).getString("stage", null));
+    }
+
+    private void blockMoveWipeFor(android.content.Intent intent) {
+        if (intent == null || !intent.getBooleanExtra("pandaminima_blockmove_wipe", false)) return;
+        intent.removeExtra("pandaminima_blockmove_wipe");
+        if (!blockMoveConverting() || !getSharedPreferences("main_prefs", MODE_PRIVATE).getBoolean("SEED_SET", false)) return;
+        // Owner: open Dexicon trades REFUSE the move (no "continue anyway", unlike Reset's TradingGuard). Checked again
+        // here, the moment before the wipe; a refusal puts the move back to "swept" with nothing wiped.
+        String open = com.eurobuddha.minimacore.integrated.PandamoniumHooks.tradingInFlight(this);
+        if (open != null) {
+            getSharedPreferences(BLOCKMOVE_PREFS, MODE_PRIVATE).edit().putString("stage", "swept").commit();
+            getSharedPreferences("main_prefs", MODE_PRIVATE).edit().putBoolean(StartupMode.PREF_CLASSIC_MODE, true).commit();
+            Toast.makeText(this, open, Toast.LENGTH_LONG).show();
+            return;
+        }
+        sBlockMoveWiping = true;
+        logger.log("Move to block-based keys: WIPE STARTED");
+        WIPE_ON_SHUTDOWN = true;
+        shutdownMinima();
+    }
+
+    /** After the wipe: straight back to the first-run screens (PandaMinima), where the move's restore continues. */
+    private void restartAfterWipe() {
+        if (!BuildConfig.PANDAMINIMA) return;
+        sBlockMoveWiping = false;
+        sBlockMoveChecked = false;
+        startActivity(new android.content.Intent(this, com.eurobuddha.minimacore.launcher.LauncherActivity.class)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK));
+    }
+
+    /** After the restore: once per process, the move's post-check opens by itself. */
+    private void blockMoveCheckAfterRestore() {
+        if (sBlockMoveChecked || sBlockMoveWiping || !blockMoveConverting() || !getSharedPreferences("main_prefs", MODE_PRIVATE).getBoolean("SEED_SET", false)
+                || !StartupMode.usesBlockKeys(getSharedPreferences("main_prefs", MODE_PRIVATE))) return;
+        sBlockMoveChecked = true;
+        startActivity(new android.content.Intent().setClassName(this, "com.eurobuddha.minimacore.main.blockmove.BlockMoveActivity"));
     }
 
     // ---- Pandamonium 2.2.34: the Dexicon tab is a whole screen; it gets this Activity's results, permission answers,
@@ -306,6 +355,7 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
         super.onNewIntent(intent);
         setIntent(intent);
         openTradingTabFor(intent);
+        blockMoveWipeFor(intent);
     }
 
     @Override protected void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
@@ -406,6 +456,7 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
     @Override protected void onResume() {
         super.onResume();
         refreshTradingTab();   // Dexicon may have been switched Off / On in the Apps tab
+        blockMoveCheckAfterRestore();
         // ViewPager restores its selected page after onStart during recreation.
         if (BuildConfig.INTEGRATED && mMainAdapter != null) {
             mMainAdapter.setHostVisible(hostVisible, mMainPager.getCurrentItem());
@@ -752,6 +803,7 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
             //Are we WIPING..
             if(WIPE_ON_SHUTDOWN){
                 wipeData();
+                if (BuildConfig.PANDAMINIMA) { restartAfterWipe(); finish(); }
             }
 
             return;
@@ -843,6 +895,7 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
     public void MinimaServiceShutdown(){
 
         //Are we WIPING..
+        boolean wiped = WIPE_ON_SHUTDOWN;
         if(WIPE_ON_SHUTDOWN){
             wipeData();
         }
@@ -883,7 +936,8 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
             return;
         }
 
-        //And shutdown..
+        //And shutdown.. (PandaMinima: a wipe goes back to the first-run screens instead of leaving the app closed)
+        if (wiped) restartAfterWipe();
         finish();
     }
 

@@ -75,12 +75,17 @@ public class BlockMoveActivity extends AppCompatActivity {
         options = findViewById(R.id.onboard_options);
         String stage = BlockMoveState.stage(this);
         // 2.2.171: once a batch is journalled the move resumes at the watcher; it is never planned again.
-        if (BlockMoveState.SWEEPING.equals(stage) || BlockMoveState.SWEPT.equals(stage)) follow();
+        if (BlockMoveState.CONVERTING.equals(stage) || BlockMoveState.DONE.equals(stage)) afterRebuild();
+        else if (BlockMoveState.SWEEPING.equals(stage) || BlockMoveState.SWEPT.equals(stage)) follow();
         else intro();
     }
 
-    @Override protected void onResume() { super.onResume(); resumed = true; if (following) ui.post(poll); }
-    @Override protected void onPause() { super.onPause(); resumed = false; ui.removeCallbacks(poll); }
+    @Override protected void onResume() {
+        super.onResume(); resumed = true;
+        if (following) ui.post(poll);
+        if (checkingDone) ui.post(donePoll);
+    }
+    @Override protected void onPause() { super.onPause(); resumed = false; ui.removeCallbacks(poll); ui.removeCallbacks(donePoll); }
 
     @Override protected void onDestroy() {
         super.onDestroy();
@@ -475,6 +480,7 @@ public class BlockMoveActivity extends AppCompatActivity {
             button(true, R.string.l10n_move_follow_rest, v -> { reportDest = BlockMoveState.destination(this); prepareSweep(); });
         }
         if (waiting) button(false, R.string.l10n_move_follow_release, v -> releaseStuck());
+        if (swept) button(true, R.string.l10n_move_rebuild, v -> rebuildIntro());
         button(!hasButtons(), R.string.l10n_move_follow_close, v -> finish());
     }
 
@@ -506,6 +512,178 @@ public class BlockMoveActivity extends AppCompatActivity {
                         : Language.msg(R.string.l10n_move_follow_released, String.join(", ", released)));
             });
         });
+    }
+
+    // ---- 5. the rebuild (2.2.174, step 4) ---------------------------------------------------------------------
+
+    /** Backups first (recommended), then the phrase. Only reachable once every batch is on chain (stage swept). */
+    private void rebuildIntro() {
+        if (!BlockMoveState.SWEPT.equals(BlockMoveState.stage(this))) { follow(); return; }
+        following = false;
+        ui.removeCallbacks(poll);
+        show(R.string.l10n_move_rebuild_title, Language.msg(R.string.l10n_move_rebuild_body, BlockMoveState.destinationMx(this)));
+        button(false, R.string.l10n_move_rebuild_chat, v -> startActivity(new android.content.Intent(this,
+                com.eurobuddha.minimacore.main.backup.ChatBackupActivity.class)));
+        button(false, R.string.l10n_move_rebuild_node, v -> startActivity(new android.content.Intent(this,
+                com.eurobuddha.minimacore.main.backup.BackupCreateActivity.class)));
+        button(true, R.string.l10n_move_rebuild_next, v -> rebuildPhrase());
+        button(false, R.string.l10n_onboard_back, v -> follow());
+    }
+
+    /** The phrase must make the journalled destination before anything is wiped (guard 2). */
+    private void rebuildPhrase() {
+        show(R.string.l10n_move_rebuild_phrase_title, null);
+        WordEntry w = SeedEntry.create(this);
+        options.addView(w.view);
+        button(true, R.string.l10n_onboard_continue, v -> SeedEntry.resolve(this, w, (phrase, asTyped) -> {
+            if (busy) return;
+            busy = true;
+            Language.setText(note, Language.msg(R.string.l10n_move_rebuild_checking));
+            final String dest = BlockMoveState.destination(this);
+            work.execute(() -> {
+                String eth = null; boolean match = false; String problem = null;
+                try {
+                    MiniData base = BlockMoveKeys.baseSeed(phrase, asTyped);
+                    match = dest != null && dest.equalsIgnoreCase(BlockMoveKeys.destination(base).address);
+                    if (match) eth = BlockMoveKeys.eth(base).address();
+                } catch (Exception e) { problem = String.valueOf(e.getMessage()); }
+                final boolean fm = match; final String fe = eth, fp = problem;
+                ui.post(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    busy = false;
+                    if (fp != null) { Language.setText(note, Language.msg(R.string.l10n_move_error, fp)); return; }
+                    if (!fm) { Language.setText(note, Language.msg(R.string.l10n_move_rebuild_wrong, BlockMoveState.destinationMx(this))); return; }
+                    rebuildConfirm(fe);
+                });
+            });
+        }));
+        button(false, R.string.l10n_onboard_back, v -> rebuildIntro());
+    }
+
+    private void rebuildConfirm(String ethExpected) {
+        if (busy) return;
+        busy = true;
+        work.execute(() -> {
+            long tip = 0;
+            try { tip = Long.parseLong(response("block").optString("block", "0")); } catch (Exception ignored) { }
+            final long ft = tip;
+            ui.post(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                busy = false;
+                if (ft <= 0) { stop(Language.msg(R.string.l10n_move_not_ready)); return; }
+                show(R.string.l10n_move_rebuild_confirm_title, Language.msg(R.string.l10n_move_rebuild_confirm,
+                        String.valueOf(ft + BlockMoveState.KEYUSES_MARGIN), BlockMoveState.destinationMx(this)));
+                button(true, R.string.l10n_move_rebuild_go, v -> wipeAndRebuild(ethExpected, ft));
+                button(false, R.string.l10n_move_cancel, v -> rebuildIntro());
+            });
+        });
+    }
+
+    /** Record the public identities, fix block mode, then MainActivity's own wipe (Reset Minima's path, no second
+     *  question) restarts the app into the restore screens. Open Dexicon trades refuse here too. */
+    private void wipeAndRebuild(String ethExpected, long tip) {
+        String trading = com.eurobuddha.minimacore.integrated.PandamoniumHooks.tradingInFlight(this);
+        if (trading != null) { stop(Language.msg(R.string.l10n_move_trading, trading)); return; }
+        if (!BlockMoveState.SWEPT.equals(BlockMoveState.stage(this))) { follow(); return; }
+        boolean nodeEth = "node".equals(getSharedPreferences("ethwallet", MODE_PRIVATE).getString("source", "node"));
+        BlockMoveState.converting(this, com.eurobuddha.minimacore.main.backup.ChatBackup.currentKeetsPubkey(),
+                com.eurobuddha.minimacore.maxchat.MaxChat.permanentAddress(), nodeEth ? ethExpected : "", tip);
+        if (!getSharedPreferences("main_prefs", MODE_PRIVATE).edit().putBoolean(StartupMode.PREF_CLASSIC_MODE, false).commit())
+            throw new IllegalStateException("Could not save the key mode");
+        startActivity(new android.content.Intent(this, com.eurobuddha.minimacore.main.MainActivity.class)
+                .putExtra(WIPE_EXTRA, true)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP));
+        finish();
+    }
+
+    /** MainActivity (main source) reads this extra by name; it wipes only while the move is converting. */
+    public static final String WIPE_EXTRA = "pandaminima_blockmove_wipe";
+
+    // ---- 6. after the rebuild: the post-check ----------------------------------------------------------------
+
+    private boolean checkingDone;
+    private final Runnable donePoll = new Runnable() { @Override public void run() { refreshDone(); } };
+
+    private void afterRebuild() {
+        checkingDone = true;
+        show(R.string.l10n_move_done_title, Language.msg(R.string.l10n_move_done_checking));
+        if (resumed) ui.post(donePoll);
+    }
+
+    /** A MAX# address is MAX#&lt;identity public key&gt;#&lt;relay's Mx address&gt;@&lt;relay host&gt;: the relay part changes
+     *  whenever the node picks another relay (emulator, 2.2.175), the identity is what must survive the move. */
+    static String maxIdentity(String address) {
+        if (address == null) return "";
+        int second = address.startsWith("MAX#") ? address.indexOf('#', 4) : -1;
+        return second > 0 ? address.substring(0, second) : address;
+    }
+
+    static final class Done { boolean ready, owned, keetsOk, maxOk, ethOk; String balance = "", keets = "", max = "", eth = ""; }
+
+    private void refreshDone() {
+        if (busy || !checkingDone) return;
+        busy = true;
+        final String dest = BlockMoveState.destination(this);
+        final String keetsBefore = BlockMoveState.before(this, "keets"), maxBefore = BlockMoveState.before(this, "max"),
+                ethBefore = BlockMoveState.before(this, "eth");
+        work.execute(() -> {
+            Done d = new Done();
+            try {
+                d.ready = com.eurobuddha.minimacore.main.backup.NodeKeys.read().ready
+                        && BlockMovePlan.synced(response("block").optLong("timemilli", 0), System.currentTimeMillis());
+                if (d.ready) {
+                    JSONObject ca = response("checkaddress address:" + dest);
+                    d.owned = BlockMovePlan.truthy(ca.opt("relevant")) && BlockMovePlan.truthy(ca.opt("simple"));
+                    d.balance = BlockMoveSweepPrep.balanceAt(NODE, dest);
+                    d.keets = com.eurobuddha.minimacore.main.backup.ChatBackup.currentKeetsPubkey();
+                    d.max = com.eurobuddha.minimacore.maxchat.MaxChat.permanentAddress();
+                    d.keetsOk = keetsBefore.isEmpty() || keetsBefore.equals(d.keets);
+                    d.maxOk = maxBefore.isEmpty() || maxIdentity(maxBefore).equals(maxIdentity(d.max));
+                    if (ethBefore.isEmpty()) d.ethOk = true;
+                    else {
+                        JSONObject vault = response("vault");
+                        if (!vault.optString("seed").isEmpty()) d.eth = BlockMoveKeys.eth(new MiniData(vault.optString("seed"))).address();
+                        d.ethOk = ethBefore.equalsIgnoreCase(d.eth);
+                    }
+                }
+            } catch (Exception e) { d.ready = false; }
+            final Done fd = d;
+            ui.post(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                busy = false;
+                renderDone(fd, keetsBefore, maxBefore, ethBefore);
+                ui.removeCallbacks(donePoll);
+                boolean ok = fd.ready && fd.owned && !fd.balance.isEmpty() && fd.keetsOk && fd.maxOk && fd.ethOk;
+                if (ok && !BlockMoveState.DONE.equals(BlockMoveState.stage(this))) BlockMoveState.stage(this, BlockMoveState.DONE);
+                if (!ok && resumed && checkingDone) ui.postDelayed(donePoll, 20_000);
+            });
+        });
+    }
+
+    private void renderDone(Done d, String keetsBefore, String maxBefore, String ethBefore) {
+        options.removeAllViews();
+        Language.setText(title, Language.msg(R.string.l10n_move_done_title));
+        body.setVisibility(View.VISIBLE);
+        if (!d.ready) { Language.setText(body, Language.msg(R.string.l10n_move_done_syncing)); button(false, R.string.l10n_move_follow_close, v -> finish()); return; }
+        List<Object> lines = new ArrayList<>();
+        lines.add((d.owned ? "✓ " : "✗ ")); lines.add(Language.msg(R.string.l10n_move_done_dest, BlockMoveState.destinationMx(this)));
+        lines.add("\n\n" + (d.balance.isEmpty() ? "✗ " : "✓ "));
+        lines.add(Language.msg(R.string.l10n_move_done_balance, d.balance.isEmpty() ? Language.msg(R.string.l10n_move_done_none) : d.balance));
+        lines.add("\n\n" + (d.keetsOk ? "✓ " : "✗ "));
+        lines.add(Language.msg(R.string.l10n_move_done_keets, d.keetsOk ? (d.keets.isEmpty() ? keetsBefore : d.keets)
+                : Language.msg(R.string.l10n_move_done_changed, keetsBefore, d.keets)));
+        lines.add("\n\n" + (d.maxOk ? "✓ " : "✗ "));
+        lines.add(Language.msg(R.string.l10n_move_done_max, d.maxOk ? (d.max.isEmpty() ? maxBefore : d.max)
+                : Language.msg(R.string.l10n_move_done_changed, maxBefore, d.max)));
+        if (!ethBefore.isEmpty()) {
+            lines.add("\n\n" + (d.ethOk ? "✓ " : "✗ "));
+            lines.add(Language.msg(R.string.l10n_move_done_eth, d.ethOk ? d.eth : Language.msg(R.string.l10n_move_done_changed, ethBefore, d.eth)));
+        }
+        boolean ok = d.owned && !d.balance.isEmpty() && d.keetsOk && d.maxOk && d.ethOk;
+        lines.add("\n\n"); lines.add(Language.msg(ok ? R.string.l10n_move_done_ok : R.string.l10n_move_done_bad));
+        Language.setText(body, Language.join(lines.toArray()));
+        if (ok) button(true, R.string.l10n_move_done_finish, v -> finish());
+        else button(false, R.string.l10n_move_follow_close, v -> finish());
     }
 
     // ---- view helpers (as OnboardingActivity) ------------------------------------------------------------------
