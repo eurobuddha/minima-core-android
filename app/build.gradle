@@ -478,8 +478,9 @@ android {
         // 2.2.166: emulator findings - restore archive check shows derivation progress; its floor is never below 1000.
         // 2.2.167: emulator findings - the ETH page reads again on return from the ETH Wallet; its set-up button says "Set up wallet".
         // 2.2.168: emulator finding - the Block restore's archive check fills in the node's 1000 floor too.
-        versionCode 438
-        versionName "2.2.168"
+        // 2.2.169: Move to block-based keys, step 1 - BlockMoveKeys: the block node's addresses from a phrase (node's own recipe, emulator-proven).
+        versionCode 439
+        versionName "2.2.169"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.
