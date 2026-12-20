@@ -239,6 +239,48 @@ public class BlockMoveSweepTest {
         assertEquals("posted", store.jobs().getJSONObject(1).getString("status"));
     }
 
+    /** Emulator, 20 Dec 2026: the mined TxPoW id differed from the one txnpost returned; inclusion then comes from the
+     *  exact output coin (id from the receipt or the node's own mined txpow, destination, token, amount, depth 3). */
+    @Test public void confirmsFromTheOutputCoinWhenTheTxpowIdChanged() throws Exception {
+        final String OUT = "0x" + "57".repeat(32);
+        for (String k : new String[]{"ok", "shallow", "address", "amount", "recover"}) {
+            Mem store = new Mem();
+            JSONObject job = new JSONObject().put("id", "a").put("coins", new JSONArray().put(C1)).put("status", "posted").put("tx", TX)
+                    .put("txpow", TXPOW).put("at", 0).put("dest", DEST).put("token", "0x00").put("amount", "5");
+            if (!"recover".equals(k)) job.put("out", new JSONArray().put(OUT));
+            store.raw = new JSONArray().put(job).toString();
+            final JSONObject notFound = ok(new JSONObject().put("found", false));
+            final JSONObject tip = ok(new JSONObject().put("block", "shallow".equals(k) ? "1001" : "1003"));
+            final JSONObject coin = ok(new JSONArray().put(new JSONObject().put("coinid", OUT).put("address", "address".equals(k) ? ADDR : DEST)
+                    .put("tokenid", "0x00").put("amount", "amount".equals(k) ? "4" : "5").put("spent", false).put("created", "1000")));
+            JSONObject mined = postReceipt().getJSONObject("response");
+            mined.getJSONObject("body").getJSONObject("txn").put("outputs", new JSONArray().put(new JSONObject().put("coinid", OUT)));
+            final JSONObject relevant = ok(new JSONArray().put(mined));
+            Fake node = new Fake();
+            node.answer = c -> c.startsWith("txpow onchain:") ? notFound : c.equals("block") ? tip
+                    : c.equals("coins coinid:" + OUT) ? coin : c.startsWith("txpow relevant:true") ? relevant : null;
+            BlockMoveSweep.follow(node, store);
+            JSONObject after = store.only();
+            boolean want = "ok".equals(k) || "recover".equals(k);
+            assertEquals(k, want ? "confirmed" : "posted", after.getString("status"));
+            if (want) { assertEquals(k, "1000", after.getString("block")); assertEquals(k, "output", after.getString("evidence")); }
+        }
+    }
+
+    @Test public void postReceiptKeepsTheOutputCoinIds() throws Exception {
+        final String OUT = "0x" + "57".repeat(32);
+        Mem store = new Mem();
+        Fake node = happy(list(DEST, "0x00", "1", null, C1));
+        Function<String, JSONObject> base = node.answer;
+        JSONObject receipt = postReceipt();
+        receipt.getJSONObject("response").getJSONObject("body").getJSONObject("txn").put("outputs", new JSONArray().put(new JSONObject().put("coinid", OUT)));
+        node.answer = c -> c.startsWith("txnpost") ? receipt : base.apply(c);
+        assertEquals(BlockMoveSweep.POSTED, BlockMoveSweep.send(node, store, batch(false, "0x00", coin(C1, "0x00", "1", null)), "bm", DEST, 1).status);
+        assertEquals(OUT, store.only().getJSONArray("out").getString(0));
+        assertEquals(DEST, store.only().getString("dest"));
+        assertEquals("1", store.only().getString("amount"));
+    }
+
     @Test public void releaseOnlyWhenLateAndUnspent() throws Exception {
         Mem store = new Mem();
         store.raw = new JSONArray().put(new JSONObject().put("id", "a").put("coins", new JSONArray().put(C1)).put("status", "posted").put("tx", TX).put("txpow", TXPOW).put("at", 0)).toString();

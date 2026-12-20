@@ -104,4 +104,7 @@
     <string name="l10n_move_follow_close" formatted="false">"Close"</string>
     <string name="l10n_move_more_coins">"Coins still at this node\'s old addresses (some may have arrived after the sweep):\n%1$s"</string>
     <string name="l10n_move_swept">"Every coin is on chain at:\n%1$s\n\nNext: rebuild this node in block mode from your phrase (coming in the next version)."</string>
+    <string name="l10n_move_swept_title" formatted="false">"Everything is on chain"</string>
+    <string name="l10n_move_follow_tx">"transaction %1$s"</string>
+    <string name="l10n_move_follow_coin">"new coin %1$s"</string>
 </resources>

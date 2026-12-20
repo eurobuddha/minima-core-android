@@ -175,7 +175,10 @@ public final class BlockMoveSweep {
                 if (busy.contains(id.toLowerCase(Locale.ROOT))) return new Result(REFUSED, null, "coin " + id + " is already in an earlier sweep transaction");
                 ids.put(id);
             }
+            BigDecimal total = BigDecimal.ZERO;
+            for (JSONObject c : b.coins) total = total.add(value(c));
             job.put("id", txnId).put("label", b.label).put("token", b.tokenId).put("coins", ids).put("status", RESERVED)
+                    .put("dest", dest).put("amount", plain(total))
                     .put("tx", "").put("txpow", "").put("at", now);
             jobs.put(job);
         } catch (JSONException e) { return new Result(REFUSED, null, "journal"); }
@@ -204,7 +207,7 @@ public final class BlockMoveSweep {
         String txpow;
         try { txpow = BlockMoveSweepBridge.receiptId(tx, post); }
         catch (RuntimeException e) { return new Result(POSTING, null, "txnpost reply does not match the signed transaction"); }
-        update(store, txnId, POSTED, "txpow", txpow, "postedAt", now);
+        update(store, txnId, POSTED, "txpow", txpow, "postedAt", now, "out", outputCoins(post));
         node.run("txndelete id:" + txnId);
         return new Result(POSTED, txpow, null);
     }
@@ -229,20 +232,24 @@ public final class BlockMoveSweep {
             if (POSTED.equals(status) || (RELEASED.equals(status) && BlockMoveSweepBridge.validId(j.optString("txpow")))) {
                 JSONObject r = node.run("txpow onchain:" + j.optString("txpow"));
                 if (BlockMoveSweepBridge.included(r)) {
-                    update(store, j.optString("id"), CONFIRMED, "block", r.optJSONObject("response").optString("block"));
+                    update(store, j.optString("id"), CONFIRMED, "block", r.optJSONObject("response").optString("block"), "evidence", "txpow");
                     changed = true;
+                } else {
+                    // Emulator, 20 Dec 2026: mining changes the TxPoW id, so the id txnpost returned is never found
+                    // on chain (minima skill rule 26). Then the evidence is the exact expected output coin.
+                    if (j.optJSONArray("out") == null || j.optJSONArray("out").length() == 0) {
+                        JSONObject mined = minedReceipt(node, j.optString("tx"));
+                        if (mined != null) { update(store, j.optString("id"), status, "out", outputCoins(mined)); j = find(store.jobs(), j.optString("id")); }
+                    }
+                    String block = outputDepthBlock(node, j);
+                    if (block != null) { update(store, j.optString("id"), CONFIRMED, "block", block, "evidence", "output"); changed = true; }
                 }
             } else if (POSTING.equals(status) && BlockMoveSweepBridge.validId(j.optString("tx"))) {
-                JSONObject r = node.run("txpow relevant:true max:100");
-                JSONArray list = r == null ? null : r.optJSONArray("response");
-                for (int k = 0; list != null && k < list.length(); k++) {
-                    try {
-                        JSONObject receipt = new JSONObject().put("status", true).put("response", list.getJSONObject(k));
-                        String txpow = BlockMoveSweepBridge.receiptId(j.optString("tx"), receipt);
-                        update(store, j.optString("id"), POSTED, "txpow", txpow, "postedAt", j.optLong("at"));
-                        changed = true;
-                        break;
-                    } catch (Exception otherTransaction) { /* not this one */ }
+                JSONObject receipt = minedReceipt(node, j.optString("tx"));
+                if (receipt != null) {
+                    update(store, j.optString("id"), POSTED, "txpow", BlockMoveSweepBridge.receiptId(j.optString("tx"), receipt),
+                            "postedAt", j.optLong("at"), "out", outputCoins(receipt));
+                    changed = true;
                 }
             }
         }
@@ -288,6 +295,62 @@ public final class BlockMoveSweep {
         }
         update(store, txnId, RELEASED, "releasedAt", now);
         return null;
+    }
+
+    /** The node's own relevant TxPoW carrying this signed transaction id (as a receipt), or null. Read-only. */
+    static JSONObject minedReceipt(Node node, String tx) {
+        if (!BlockMoveSweepBridge.validId(tx)) return null;
+        JSONObject r = node.run("txpow relevant:true max:20");
+        JSONArray list = r == null ? null : r.optJSONArray("response");
+        for (int k = 0; list != null && k < list.length(); k++) {
+            try {
+                JSONObject receipt = new JSONObject().put("status", true).put("response", list.getJSONObject(k));
+                BlockMoveSweepBridge.receiptId(tx, receipt);
+                return receipt;
+            } catch (Exception otherTransaction) { /* not this one */ }
+        }
+        return null;
+    }
+
+    /** The output coin ids a txnpost reply (or a relevant txpow) carries: the node computes the real ids before mining. */
+    static JSONArray outputCoins(JSONObject reply) {
+        JSONArray out = new JSONArray();
+        JSONObject r = reply == null ? null : reply.optJSONObject("response");
+        if (r != null && r.optJSONObject("txpow") != null) r = r.optJSONObject("txpow");
+        JSONObject body = r == null ? null : r.optJSONObject("body"), txn = body == null ? null : body.optJSONObject("txn");
+        JSONArray outs = txn == null ? null : txn.optJSONArray("outputs");
+        for (int i = 0; outs != null && i < outs.length(); i++) {
+            String id = outs.optJSONObject(i) == null ? "" : outs.optJSONObject(i).optString("coinid");
+            if (BlockMoveSweepBridge.validId(id)) out.put(id);
+        }
+        return out;
+    }
+
+    /**
+     * Inclusion from the exact expected output: the batch's single output coin exists unspent at the journalled
+     * destination with the journalled token and amount, created in a block at least 3 below the tip. Returns that block,
+     * or null when the evidence is not complete. (A conflicting transaction with the same first input would give the
+     * same coin id but, being ours, could only pay the same destination; address, token and amount are still checked.)
+     */
+    static String outputDepthBlock(Node node, JSONObject job) {
+        JSONArray out = job.optJSONArray("out");
+        String dest = job.optString("dest"), token = job.optString("token"), amount = job.optString("amount");
+        if (out == null || out.length() != 1 || !HEX64.matcher(out.optString(0)).matches() || !HEX64.matcher(dest).matches()
+                || !TOKEN.matcher(token).matches() || !AMOUNT.matcher(amount).matches()) return null;
+        JSONObject tipReply = node.run("block");
+        JSONObject tip = tipReply == null ? null : tipReply.optJSONObject("response");
+        if (!truthy(tipReply, "status") || tip == null || !tip.optString("block").matches("[0-9]{1,18}")) return null;
+        JSONObject r = node.run("coins coinid:" + out.optString(0));
+        JSONArray list = r == null ? null : r.optJSONArray("response");
+        if (!truthy(r, "status") || list == null || list.length() != 1) return null;
+        JSONObject c = list.optJSONObject(0);
+        if (c == null || truthy(c, "spent") || !out.optString(0).equalsIgnoreCase(c.optString("coinid"))
+                || !dest.equalsIgnoreCase(c.optString("address")) || !token.equalsIgnoreCase(c.optString("tokenid", "0x00"))) return null;
+        String has = "0x00".equalsIgnoreCase(token) ? c.optString("amount") : c.optString("tokenamount");
+        try { if (new BigDecimal(has).compareTo(new BigDecimal(amount)) != 0) return null; } catch (NumberFormatException e) { return null; }
+        String created = c.optString("created");
+        if (!created.matches("[0-9]{1,18}") || Long.parseLong(created) <= 0) return null;
+        return Long.parseLong(tip.optString("block")) - Long.parseLong(created) >= 3 ? created : null;
     }
 
     // ---- journal helpers ------------------------------------------------------------------------------------

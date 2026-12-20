@@ -104,4 +104,7 @@
     <string name="l10n_move_follow_close" formatted="false">"关闭"</string>
     <string name="l10n_move_more_coins">"本节点旧地址上仍有币（可能是清扫后才到账的）：\n%1$s"</string>
     <string name="l10n_move_swept">"所有币都已上链，位于：\n%1$s\n\n下一步：用您的助记词以区块模式重建本节点（将在下一版本提供）。"</string>
+    <string name="l10n_move_swept_title" formatted="false">"全部已上链"</string>
+    <string name="l10n_move_follow_tx">"交易 %1$s"</string>
+    <string name="l10n_move_follow_coin">"新币 %1$s"</string>
 </resources>

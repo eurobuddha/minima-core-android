@@ -104,4 +104,7 @@
     <string name="l10n_move_follow_close" formatted="false">"Закрыть"</string>
     <string name="l10n_move_more_coins">"На старых адресах узла ещё есть монеты (некоторые могли прийти после переноса):\n%1$s"</string>
     <string name="l10n_move_swept">"Все монеты в цепочке по адресу:\n%1$s\n\nДалее: пересобрать этот узел в блоковом режиме из вашей фразы (в следующей версии)."</string>
+    <string name="l10n_move_swept_title" formatted="false">"Всё в цепочке"</string>
+    <string name="l10n_move_follow_tx">"транзакция %1$s"</string>
+    <string name="l10n_move_follow_coin">"новая монета %1$s"</string>
 </resources>

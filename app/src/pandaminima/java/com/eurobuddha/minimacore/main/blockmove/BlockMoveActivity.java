@@ -447,9 +447,13 @@ public class BlockMoveActivity extends AppCompatActivity {
             if (!lines.isEmpty()) lines.add("\n\n");
             lines.add(j.optString("label") + "\n");
             lines.add(what);
-            String txpow = j.optString("txpow");
-            if (!txpow.isEmpty()) lines.add("\n" + txpow);
+            // The transaction id survives mining; the TxPoW id txnpost returned may not (emulator, 20 Dec 2026).
+            String tx = j.optString("tx");
+            if (!tx.isEmpty()) lines.add("\n" + Language.msg(R.string.l10n_move_follow_tx, tx));
+            JSONArray out = j.optJSONArray("out");
+            for (int k = 0; out != null && k < out.length(); k++) lines.add("\n" + Language.msg(R.string.l10n_move_follow_coin, out.optString(k)));
         }
+        Language.setText(title, Language.msg(swept ? R.string.l10n_move_swept_title : R.string.l10n_move_follow_title));
         if (swept) Language.setText(body, Language.msg(R.string.l10n_move_swept, BlockMoveState.destinationMx(this)));
         else Language.setText(body, Language.msg(R.string.l10n_move_follow_body));
         body.setVisibility(View.VISIBLE);
