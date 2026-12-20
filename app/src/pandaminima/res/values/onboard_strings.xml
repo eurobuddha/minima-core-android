@@ -37,4 +37,50 @@
     <string name="l10n_keyhealth_unknown_title" formatted="false">"Safe key uses not known"</string>
     <string name="l10n_keyhealth_unknown_body">"The safe key-uses number could not be worked out yet (the node\'s counters were not read, or the KeyUses archive was not checked). Starting with %1$s can sign again with a one-time key that was already used, which exposes it. Cancel and check first unless you are certain."</string>
     <string name="l10n_eth_tab_note" formatted="false">"This is the address the ETH Wallet last confirmed for this phrase. Before receiving, tap Receive: the ETH Wallet re-checks it."</string>
+    <!-- 2.2.170: Move to block-based keys (step 2) -->
+    <string name="l10n_move_entry" formatted="false">"Move to block-based keys"</string>
+    <string name="l10n_move_entry_help" formatted="false">"Remake this node with 32 block-based keys and move every coin to it."</string>
+    <string name="l10n_move_title" formatted="false">"Move to block-based keys"</string>
+    <string name="l10n_move_intro" formatted="false">"This node moves from 64 classic keys to 32 block-based keys. It sends every coin to the new wallet's first address, waits until the chain shows them there, then rebuilds itself in block mode from the phrase you choose. Your chat addresses stay the same. Nothing is sent until you confirm."</string>
+    <string name="l10n_move_start" formatted="false">"Check this node"</string>
+    <string name="l10n_move_checking" formatted="false">"Checking this node…"</string>
+    <string name="l10n_move_not_classic" formatted="false">"This node already uses block-based keys."</string>
+    <string name="l10n_move_not_ready" formatted="false">"The node is not ready yet. Wait until it has started and created its keys, then try again."</string>
+    <string name="l10n_move_not_synced">"This node is not at the chain tip (its last block is from %1$s). Wait until it is synced, then try again."</string>
+    <string name="l10n_move_trading">"Dexicon still has: %1$s. Finish them first (claim or refund the swaps, withdraw the orders and pools): they can only be settled with this node's current keys."</string>
+    <string name="l10n_move_locked" formatted="false">"The node's recovery phrase is locked with a password. Unlock it in Private keys first, then try again."</string>
+    <string name="l10n_move_keys_mismatch" formatted="false">"This phone does not derive this node's keys exactly. Nothing was sent. Do not move with this version; report it."</string>
+    <string name="l10n_move_script_coins">"These coins are held by scripts (stake, contracts, multisig, swaps) and cannot be swept with your keys:\n\n%1$s\n\nRelease them first, or they stay at the old classic keys."</string>
+    <string name="l10n_move_error">"The check could not finish: %1$s"</string>
+    <string name="l10n_move_seed_title" formatted="false">"Which recovery phrase for the new node?"</string>
+    <string name="l10n_move_seed_help" formatted="false">"Keeping your phrase keeps your ETH address and Dexicon identity. A new phrase gives a fresh wallet: write it down before anything moves."</string>
+    <string name="l10n_move_seed_same" formatted="false">"Keep my current phrase"</string>
+    <string name="l10n_move_seed_new" formatted="false">"New 24 words"</string>
+    <string name="l10n_move_seed_any" formatted="false">"My own phrase"</string>
+    <string name="l10n_move_words_title" formatted="false">"Write down your new 24 words"</string>
+    <string name="l10n_move_words_help" formatted="false">"These words will hold all your funds. Write them on paper, in this order. Next you type them back."</string>
+    <string name="l10n_move_words_done" formatted="false">"I have written them down"</string>
+    <string name="l10n_move_typeback_title" formatted="false">"Type your new words back"</string>
+    <string name="l10n_move_typeback_wrong" formatted="false">"That is not the phrase shown. Check your paper and try again."</string>
+    <string name="l10n_move_any_title" formatted="false">"Enter the new phrase"</string>
+    <string name="l10n_move_any_help" formatted="false">"Use the word boxes, or \"My phrase is not 24 list words\" for your own phrase. Write it down exactly: capitals and spaces count. Anyone who guesses a short or well-known phrase can take your funds."</string>
+    <string name="l10n_move_any_same" formatted="false">"That is this node's current phrase. Choose \"Keep my current phrase\" instead."</string>
+    <string name="l10n_move_deriving" formatted="false">"Working out the new wallet's address…"</string>
+    <string name="l10n_move_report_title" formatted="false">"What will happen"</string>
+    <string name="l10n_move_report_dest">"Every coin goes to the new wallet's first address:\n%1$s"</string>
+    <string name="l10n_move_report_coins">"Coins to move:\n%1$s"</string>
+    <string name="l10n_move_report_nothing" formatted="false">"No coins to move. The node is only rebuilt."</string>
+    <string name="l10n_move_report_chat">"Kept: your chat address %1$s, your MAX# address %2$s, contacts and messages."</string>
+    <string name="l10n_move_report_chat_none" formatted="false">"none"</string>
+    <string name="l10n_move_report_lost" formatted="false">"Not kept: the node's own Maxima contacts and installed MiniDapps (reinstall them from the Apps tab)."</string>
+    <string name="l10n_move_report_eth_same">"ETH: unchanged, %1$s."</string>
+    <string name="l10n_move_report_eth_new">"ETH: your ETH address CHANGES from\n%1$s\nto\n%2$s\nMove your ETH funds to the new address first (for example in MetaMask), or they stay at the old one."</string>
+    <string name="l10n_move_report_eth_imported" formatted="false">"ETH: the ETH Wallet uses an imported key, so it does not change."</string>
+    <string name="l10n_move_report_ids" formatted="false">"Also new with a new phrase: your Dexicon, MinimaMail and shop identities (contacts re-add you)."</string>
+    <string name="l10n_move_report_later" formatted="false">"Anything sent to your old classic addresses later can only be spent with the OLD phrase (in minimaWallet). Keep it."</string>
+    <string name="l10n_move_eth_keys" formatted="false">"Show ETH private keys"</string>
+    <string name="l10n_move_eth_keys_body">"Current key (address %1$s):\n%2$s\n\nNew key (address %3$s):\n%4$s\n\nAnyone with a key controls its funds. Never share, copy or photograph them."</string>
+    <string name="l10n_move_continue" formatted="false">"Continue to the sweep"</string>
+    <string name="l10n_move_next_version" formatted="false">"The sweep comes in the next version. Nothing was sent and nothing changed."</string>
+    <string name="l10n_move_cancel" formatted="false">"Cancel"</string>
 </resources>

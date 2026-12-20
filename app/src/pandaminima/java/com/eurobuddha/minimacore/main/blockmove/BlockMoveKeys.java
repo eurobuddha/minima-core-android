@@ -92,6 +92,24 @@ public final class BlockMoveKeys {
     }
 
     /**
+     * The node's `seedrandom modifier:m` for a base seed, offline (2.2.170): hash(hash(MiniData(m), 0xDEADDEAD), base),
+     * read from minima.jar and pinned against a real node's reply (corsair emulator, 20 Dec 2026). Identical on
+     * classic and block nodes of one phrase (checked there too).
+     */
+    public static MiniData seedRandom(MiniData base, String modifier) {
+        MiniData mod = MiniData.getMiniDataVersion(new org.minima.objects.base.MiniString(modifier));
+        MiniData inner = Crypto.getInstance().hashObjects(mod, new MiniData("0xDEADDEAD"));
+        return Crypto.getInstance().hashObjects(inner, base);
+    }
+
+    /** The ETH Wallet's node-derived key for a base seed (its seedrandom modifier), through its own checks. */
+    public static com.eurobuddha.ethwallet.eth.EthWallet eth(MiniData base) {
+        com.eurobuddha.ethwallet.eth.EthWallet w = new com.eurobuddha.ethwallet.eth.EthWallet();
+        w.importKey(seedRandom(base, "ethbridge").to0xString());
+        return w;
+    }
+
+    /**
      * Guard 1b, on the phone before any send: the running classic node's own stored phrase must hash to its stored
      * seed, and its first {@code check} classic keys must be exactly what this class derives from that seed. Proves
      * base -> private seed -> TreeKey -> public key on THIS device and node build; only the tree shape differs for the

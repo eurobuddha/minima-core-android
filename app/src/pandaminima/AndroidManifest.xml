@@ -12,6 +12,10 @@
         <activity android:name="com.eurobuddha.minimacore.launcher.OnboardingActivity"
             android:exported="false"
             android:configChanges="locale|layoutDirection|screenLayout" />
+        <!-- 2.2.170: Move to block-based keys (Backup & Recovery, classic mode). No recreate: phrases stay in memory only. -->
+        <activity android:name="com.eurobuddha.minimacore.main.blockmove.BlockMoveActivity"
+            android:exported="false"
+            android:configChanges="locale|layoutDirection|screenLayout|orientation|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <activity android:name="com.eurobuddha.minimacore.integrated.MallActivity"
             android:exported="false"
             android:configChanges="locale|layoutDirection|screenLayout" />

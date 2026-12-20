@@ -37,4 +37,50 @@
     <string name="l10n_keyhealth_unknown_title" formatted="false">"Безпечна кількість використань невідома"</string>
     <string name="l10n_keyhealth_unknown_body">"Безпечну кількість використань ключів ще не визначено (лічильники вузла не прочитано або архів KeyUses не перевірено). Під час старту з %1$s одноразовий ключ, який уже використовувався, може підписати знову й бути розкритим. Скасуйте й спершу перевірте, якщо не впевнені повністю."</string>
     <string name="l10n_eth_tab_note" formatted="false">"Це адреса, яку ETH-гаманець востаннє підтвердив для цієї фрази. Перед отриманням натисніть «Отримати»: ETH-гаманець перевірить її знову."</string>
+    <!-- 2.2.170: Move to block-based keys (step 2) -->
+    <string name="l10n_move_entry" formatted="false">"Перейти на блокові ключі"</string>
+    <string name="l10n_move_entry_help" formatted="false">"Перестворити цей вузол із 32 блоковими ключами та перевести на нього всі монети."</string>
+    <string name="l10n_move_title" formatted="false">"Перейти на блокові ключі"</string>
+    <string name="l10n_move_intro" formatted="false">"Цей вузол переходить із 64 класичних ключів на 32 блокові. Він надішле всі монети на першу адресу нового гаманця, дочекається, поки ланцюжок покаже їх там, а потім перестворить себе в блоковому режимі з обраної вами фрази. Ваші адреси в чаті залишаться незмінними. Нічого не надсилається, доки ви не підтвердите."</string>
+    <string name="l10n_move_start" formatted="false">"Перевірити вузол"</string>
+    <string name="l10n_move_checking" formatted="false">"Перевірка вузла…"</string>
+    <string name="l10n_move_not_classic" formatted="false">"Цей вузол уже використовує блокові ключі."</string>
+    <string name="l10n_move_not_ready" formatted="false">"Вузол ще не готовий. Дочекайтеся, поки він запуститься й створить ключі, потім повторіть."</string>
+    <string name="l10n_move_not_synced">"Вузол не на вершині ланцюжка (останній блок від %1$s). Дочекайтеся синхронізації та повторіть."</string>
+    <string name="l10n_move_trading">"У Dexicon ще є: %1$s. Спершу завершіть їх (заберіть або поверніть обміни, відкличте ордери й пули): їх можна закрити лише поточними ключами цього вузла."</string>
+    <string name="l10n_move_locked" formatted="false">"Фразу відновлення вузла заблоковано паролем. Спершу розблокуйте її в розділі «Закриті ключі», потім повторіть."</string>
+    <string name="l10n_move_keys_mismatch" formatted="false">"Цей телефон виводить ключі цього вузла не точно. Нічого не надіслано. Не переходьте з цією версією; повідомте про це."</string>
+    <string name="l10n_move_script_coins">"Ці монети утримуються скриптами (стейкінг, контракти, мультипідпис, обміни) і не можуть бути переведені вашими ключами:\n\n%1$s\n\nСпершу звільніть їх, інакше вони залишаться на старих класичних ключах."</string>
+    <string name="l10n_move_error">"Перевірку не завершено: %1$s"</string>
+    <string name="l10n_move_seed_title" formatted="false">"Яку фразу відновлення використати для нового вузла?"</string>
+    <string name="l10n_move_seed_help" formatted="false">"Зберігши фразу, ви збережете свою ETH-адресу та особу в Dexicon. Нова фраза дає новий гаманець: запишіть її, перш ніж щось переводити."</string>
+    <string name="l10n_move_seed_same" formatted="false">"Залишити поточну фразу"</string>
+    <string name="l10n_move_seed_new" formatted="false">"Нові 24 слова"</string>
+    <string name="l10n_move_seed_any" formatted="false">"Моя власна фраза"</string>
+    <string name="l10n_move_words_title" formatted="false">"Запишіть ваші нові 24 слова"</string>
+    <string name="l10n_move_words_help" formatted="false">"Ці слова зберігатимуть усі ваші кошти. Запишіть їх на папері по порядку. Далі ви введете їх назад."</string>
+    <string name="l10n_move_words_done" formatted="false">"Я їх записав(ла)"</string>
+    <string name="l10n_move_typeback_title" formatted="false">"Введіть нові слова назад"</string>
+    <string name="l10n_move_typeback_wrong" formatted="false">"Це не та фраза, що була показана. Перевірте записи й повторіть."</string>
+    <string name="l10n_move_any_title" formatted="false">"Введіть нову фразу"</string>
+    <string name="l10n_move_any_help" formatted="false">"Використовуйте поля для слів або «Моя фраза — не 24 слова зі списку» для своєї фрази. Запишіть її точно: важать великі літери та пробіли. Будь-хто, хто вгадає коротку чи відому фразу, може забрати ваші кошти."</string>
+    <string name="l10n_move_any_same" formatted="false">"Це поточна фраза цього вузла. Оберіть «Залишити поточну фразу»."</string>
+    <string name="l10n_move_deriving" formatted="false">"Обчислюємо адресу нового гаманця…"</string>
+    <string name="l10n_move_report_title" formatted="false">"Що станеться"</string>
+    <string name="l10n_move_report_dest">"Усі монети буде надіслано на першу адресу нового гаманця:\n%1$s"</string>
+    <string name="l10n_move_report_coins">"Монети до переведення:\n%1$s"</string>
+    <string name="l10n_move_report_nothing" formatted="false">"Немає монет для переведення. Вузол буде лише перестворено."</string>
+    <string name="l10n_move_report_chat">"Зберігається: ваша адреса в чаті %1$s, адреса MAX# %2$s, контакти та повідомлення."</string>
+    <string name="l10n_move_report_chat_none" formatted="false">"немає"</string>
+    <string name="l10n_move_report_lost" formatted="false">"Не зберігається: власні контакти Maxima вузла та встановлені MiniDapps (перевстановіть їх на вкладці «Застосунки»)."</string>
+    <string name="l10n_move_report_eth_same">"ETH: без змін, %1$s."</string>
+    <string name="l10n_move_report_eth_new">"ETH: ваша ETH-адреса ЗМІНЮЄТЬСЯ з\n%1$s\nна\n%2$s\nСпершу переведіть кошти ETH на нову адресу (наприклад, у MetaMask), інакше вони залишаться на старій."</string>
+    <string name="l10n_move_report_eth_imported" formatted="false">"ETH: ETH-гаманець використовує імпортований ключ, тому він не змінюється."</string>
+    <string name="l10n_move_report_ids" formatted="false">"З новою фразою також змінюються: ваші особи в Dexicon, MinimaMail і магазині (контактам потрібно додати вас знову)."</string>
+    <string name="l10n_move_report_later" formatted="false">"Усе, що пізніше надійде на ваші старі класичні адреси, можна витратити лише зі СТАРОЮ фразою (у minimaWallet). Збережіть її."</string>
+    <string name="l10n_move_eth_keys" formatted="false">"Показати закриті ключі ETH"</string>
+    <string name="l10n_move_eth_keys_body">"Поточний ключ (адреса %1$s):\n%2$s\n\nНовий ключ (адреса %3$s):\n%4$s\n\nБудь-хто, хто має ключ, керує його коштами. Ніколи не передавайте, не копіюйте й не фотографуйте їх."</string>
+    <string name="l10n_move_continue" formatted="false">"Продовжити до переведення"</string>
+    <string name="l10n_move_next_version" formatted="false">"Переведення з’явиться в наступній версії. Нічого не надіслано й нічого не змінено."</string>
+    <string name="l10n_move_cancel" formatted="false">"Скасувати"</string>
 </resources>

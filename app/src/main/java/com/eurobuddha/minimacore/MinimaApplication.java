@@ -38,7 +38,9 @@ public class MinimaApplication extends Application {
                 // seed boxes (review L4, 13 Nov 2026): never capturable, whatever the screenshot setting
                 || activity instanceof com.eurobuddha.minimacore.launcher.restore.RestoreWalletSyncActivity
                 || activity instanceof com.eurobuddha.minimacore.launcher.newwallet.NewWalletRestoreActivity
-                || com.eurobuddha.minimacore.integrated.PandamoniumHooks.requiresSecureScreen(activity);
+                || com.eurobuddha.minimacore.integrated.PandamoniumHooks.requiresSecureScreen(activity)
+                // 2.2.170 (PandaMinima): Move to block-based keys shows new words, phrases and ETH private keys
+                || "com.eurobuddha.minimacore.main.blockmove.BlockMoveActivity".equals(activity.getClass().getName());
         boolean allowed = screenshotsAllowed(this);
         if (sensitive || !allowed) activity.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         else activity.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);

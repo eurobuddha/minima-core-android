@@ -37,4 +37,50 @@
     <string name="l10n_keyhealth_unknown_title" formatted="false">"安全密钥使用次数未知"</string>
     <string name="l10n_keyhealth_unknown_body">"尚未算出安全的密钥使用次数（未读取节点计数，或未在 KeyUses 存档中检查）。以 %1$s 开始可能会再次使用已用过的一次性密钥签名，从而暴露该密钥。除非您十分确定，否则请取消并先检查。"</string>
     <string name="l10n_eth_tab_note" formatted="false">"这是 ETH 钱包上次为此恢复词确认的地址。收款前请点按“接收”：ETH 钱包会重新核对。"</string>
+    <!-- 2.2.170: Move to block-based keys (step 2) -->
+    <string name="l10n_move_entry" formatted="false">"迁移到基于区块的密钥"</string>
+    <string name="l10n_move_entry_help" formatted="false">"用 32 个基于区块的密钥重建此节点，并把所有币转入新钱包。"</string>
+    <string name="l10n_move_title" formatted="false">"迁移到基于区块的密钥"</string>
+    <string name="l10n_move_intro" formatted="false">"此节点将从 64 个经典密钥迁移到 32 个基于区块的密钥。它会把所有币发送到新钱包的第一个地址，等链上确认到账后，再用你选择的助记词以区块模式重建自身。你的聊天地址保持不变。在你确认之前不会发送任何东西。"</string>
+    <string name="l10n_move_start" formatted="false">"检查此节点"</string>
+    <string name="l10n_move_checking" formatted="false">"正在检查此节点…"</string>
+    <string name="l10n_move_not_classic" formatted="false">"此节点已在使用基于区块的密钥。"</string>
+    <string name="l10n_move_not_ready" formatted="false">"节点尚未就绪。请等待它启动并创建好密钥后再试。"</string>
+    <string name="l10n_move_not_synced">"此节点未同步到链顶（最后一个区块来自 %1$s）。请等待同步完成后再试。"</string>
+    <string name="l10n_move_trading">"Dexicon 仍有：%1$s。请先完成它们（认领或退款兑换，撤回订单和资金池）：它们只能用此节点当前的密钥结算。"</string>
+    <string name="l10n_move_locked" formatted="false">"节点的助记词已被密码锁定。请先在“私钥”中解锁，然后再试。"</string>
+    <string name="l10n_move_keys_mismatch" formatted="false">"此手机推导出的密钥与此节点不完全一致。未发送任何东西。请不要用此版本迁移，并报告此问题。"</string>
+    <string name="l10n_move_script_coins">"这些币由脚本持有（质押、合约、多签、兑换），无法用你的密钥转移：\n\n%1$s\n\n请先释放它们，否则它们会留在旧的经典密钥上。"</string>
+    <string name="l10n_move_error">"检查未能完成：%1$s"</string>
+    <string name="l10n_move_seed_title" formatted="false">"新节点使用哪个助记词？"</string>
+    <string name="l10n_move_seed_help" formatted="false">"保留助记词会保留你的 ETH 地址和 Dexicon 身份。新的助记词会生成一个全新的钱包：在转移任何东西之前先把它抄下来。"</string>
+    <string name="l10n_move_seed_same" formatted="false">"保留我当前的助记词"</string>
+    <string name="l10n_move_seed_new" formatted="false">"新的 24 个单词"</string>
+    <string name="l10n_move_seed_any" formatted="false">"我自己的助记词"</string>
+    <string name="l10n_move_words_title" formatted="false">"抄下你的 24 个新单词"</string>
+    <string name="l10n_move_words_help" formatted="false">"这些单词将掌管你的全部资金。请按顺序抄在纸上。接下来你需要把它们输入回来。"</string>
+    <string name="l10n_move_words_done" formatted="false">"我已经抄好了"</string>
+    <string name="l10n_move_typeback_title" formatted="false">"输入你的新单词"</string>
+    <string name="l10n_move_typeback_wrong" formatted="false">"这不是显示的助记词。请核对你的纸条后再试。"</string>
+    <string name="l10n_move_any_title" formatted="false">"输入新的助记词"</string>
+    <string name="l10n_move_any_help" formatted="false">"使用单词框，或用“我的助记词不是 24 个列表单词”输入你自己的助记词。请准确抄下：大小写和空格都有区别。任何猜中简短或常见助记词的人都能拿走你的资金。"</string>
+    <string name="l10n_move_any_same" formatted="false">"这就是此节点当前的助记词。请改选“保留我当前的助记词”。"</string>
+    <string name="l10n_move_deriving" formatted="false">"正在计算新钱包的地址…"</string>
+    <string name="l10n_move_report_title" formatted="false">"将会发生什么"</string>
+    <string name="l10n_move_report_dest">"所有币都会发送到新钱包的第一个地址：\n%1$s"</string>
+    <string name="l10n_move_report_coins">"要转移的币：\n%1$s"</string>
+    <string name="l10n_move_report_nothing" formatted="false">"没有需要转移的币。只会重建节点。"</string>
+    <string name="l10n_move_report_chat">"保留：你的聊天地址 %1$s、MAX# 地址 %2$s、联系人和消息。"</string>
+    <string name="l10n_move_report_chat_none" formatted="false">"无"</string>
+    <string name="l10n_move_report_lost" formatted="false">"不保留：节点自身的 Maxima 联系人和已安装的 MiniDapp（可从“应用”标签页重新安装）。"</string>
+    <string name="l10n_move_report_eth_same">"ETH：不变，%1$s。"</string>
+    <string name="l10n_move_report_eth_new">"ETH：你的 ETH 地址将从\n%1$s\n变为\n%2$s\n请先把 ETH 资金转到新地址（例如在 MetaMask 中），否则它们会留在旧地址。"</string>
+    <string name="l10n_move_report_eth_imported" formatted="false">"ETH：ETH 钱包使用的是导入的密钥，因此不会改变。"</string>
+    <string name="l10n_move_report_ids" formatted="false">"使用新助记词时也会改变：你的 Dexicon、MinimaMail 和商店身份（联系人需要重新添加你）。"</string>
+    <string name="l10n_move_report_later" formatted="false">"以后发送到你旧经典地址的任何东西只能用旧助记词（在 minimaWallet 中）花费。请妥善保管。"</string>
+    <string name="l10n_move_eth_keys" formatted="false">"显示 ETH 私钥"</string>
+    <string name="l10n_move_eth_keys_body">"当前密钥（地址 %1$s）：\n%2$s\n\n新密钥（地址 %3$s）：\n%4$s\n\n任何拥有密钥的人都能控制其资金。切勿分享、复制或拍照。"</string>
+    <string name="l10n_move_continue" formatted="false">"继续进行转移"</string>
+    <string name="l10n_move_next_version" formatted="false">"转移功能将在下一个版本中提供。未发送任何东西，也未做任何更改。"</string>
+    <string name="l10n_move_cancel" formatted="false">"取消"</string>
 </resources>
