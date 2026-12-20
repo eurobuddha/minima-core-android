@@ -476,8 +476,9 @@ android {
         // 2.2.164: PandaMinima onboarding "Moving from PandaBear, BlackBear or Pandamonium?" guide.
         // 2.2.165: fund-safety review fixes (never-locked rule restored; key-uses guard fails closed; guide names; ETH note).
         // 2.2.166: emulator findings - restore archive check shows derivation progress; its floor is never below 1000.
-        versionCode 436
-        versionName "2.2.166"
+        // 2.2.167: emulator findings - the ETH page reads again on return from the ETH Wallet; its set-up button says "Set up wallet".
+        versionCode 437
+        versionName "2.2.167"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.

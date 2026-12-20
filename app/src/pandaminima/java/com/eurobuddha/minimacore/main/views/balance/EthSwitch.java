@@ -111,6 +111,10 @@ public final class EthSwitch {
             Language.addListener(relabel);
             if (a instanceof androidx.lifecycle.LifecycleOwner)
                 ((androidx.lifecycle.LifecycleOwner) a).getLifecycle().addObserver(new androidx.lifecycle.DefaultLifecycleObserver() {
+                    // 2.2.167 (emulator): back from the ETH Wallet (first set-up, a new address) the page reads again.
+                    @Override public void onResume(androidx.lifecycle.LifecycleOwner owner) {
+                        if (eth.getVisibility() == View.VISIBLE) refresh();
+                    }
                     @Override public void onDestroy(androidx.lifecycle.LifecycleOwner owner) {
                         Language.removeListener(relabel);
                         generation++;
@@ -170,7 +174,7 @@ public final class EthSwitch {
             eth.addView(text(Language.msg(l10n_eth_wallet_mainnet), 12, 0xFFF7931A, false));
             if (address == null) {
                 eth.addView(text(Language.msg(R.string.l10n_eth_tab_setup), 15, color(R.color.core_text), false));
-                eth.addView(button(Language.msg(l10n_eth_wallet_settings_action), this::openWallet));
+                eth.addView(button(Language.msg(l10n_eth_wallet_setup), this::openWallet));
                 return;
             }
             eth.addView(text(Language.msg(l10n_eth_wallet_your_address), 12, color(R.color.core_text_mid), false));
