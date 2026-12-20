@@ -482,8 +482,9 @@ android {
         // 2.2.170: Move to block-based keys, step 2 - Backup & Recovery entry, checks, seed choice and report (nothing is sent yet).
         // 2.2.171: Move to block-based keys, step 3 - the sweep: wallet's SweepPlanner batches, node-signed, journalled, chain-confirmed.
         // 2.2.172: emulator finding - the mined TxPoW id differs from txnpost's, so the sweep is confirmed from its exact output coin.
-        versionCode 442
-        versionName "2.2.172"
+        // 2.2.173: Wallet Sweep confirms from its exact output coins (ids known from the signed bytes), not only a txpow id that mining can change.
+        versionCode 443
+        versionName "2.2.173"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.

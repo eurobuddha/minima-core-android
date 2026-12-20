@@ -89,4 +89,44 @@ public class SweepPendingTest {
         assertThrows(IllegalStateException.class,()->pending.rejectedSize(built,sizeRefusal(built)));
         assertFalse(pending.coins().isEmpty());
     }
+
+    /** The output coin id is Minima's own calculateCoinID(first input, k): real-node vector from PandaMinima 2.2.172. */
+    @Test public void outputCoinIdMatchesTheRealNodeVector(){
+        assertEquals("0x572A25733E157136F39149336EF16AA58A788CF4AD2E9B91E500FDA2BF470422",new org.minima.objects.Transaction()
+            .calculateCoinID(new MiniData("0x5A6E05A5CBA011E0CDE976BC85E777CD8F491489AC1F2C46F793E6BF5D3F490C"),0).to0xString());
+        TxnFactory.BuiltTxn built=built();List<SweepPending.Expected> out=SweepPending.expectedOutputs(built.getTransaction());
+        assertEquals(1,out.size());
+        assertEquals(built.getTransaction().calculateCoinID(new MiniData("0x"+"12".repeat(32)),0).to0xString(),out.get(0).coinid);
+        assertEquals(built.getTransaction().getAllOutputs().get(0).getAddress().to0xString(),out.get(0).address);
+        assertEquals("0x00",out.get(0).tokenid);assertEquals(0,out.get(0).amount.compareTo(java.math.BigDecimal.ONE));
+    }
+    static JSONObject tip(String block)throws Exception{return new JSONObject().put("status",true).put("response",new JSONObject().put("block",block));}
+    static Map<String,JSONObject> coinReply(SweepPending.Expected e,String created,Object spent,String address,String token,String amount)throws Exception{
+        Map<String,JSONObject> m=new HashMap<>();
+        m.put(e.coinid,new JSONObject().put("status",true).put("response",new org.json.JSONArray().put(new JSONObject()
+            .put("coinid",e.coinid).put("address",address).put("tokenid",token).put("amount",amount).put("created",created).put("spent",spent))));
+        return m;
+    }
+    @Test public void outputEvidenceNeedsTheExactCoinAtDepth()throws Exception{
+        TxnFactory.BuiltTxn built=built();List<SweepPending.Expected> out=SweepPending.expectedOutputs(built.getTransaction());SweepPending.Expected e=out.get(0);
+        assertTrue(SweepPending.outputsIncluded(out,tip("103"),coinReply(e,"100",false,e.address,"0x00","1")));
+        assertFalse("2 deep",SweepPending.outputsIncluded(out,tip("102"),coinReply(e,"100",false,e.address,"0x00","1")));
+        assertFalse("spent",SweepPending.outputsIncluded(out,tip("103"),coinReply(e,"100",true,e.address,"0x00","1")));
+        assertFalse("address",SweepPending.outputsIncluded(out,tip("103"),coinReply(e,"100",false,"0x"+"AB".repeat(32),"0x00","1")));
+        assertFalse("token",SweepPending.outputsIncluded(out,tip("103"),coinReply(e,"100",false,e.address,"0x"+"CD".repeat(32),"1")));
+        assertFalse("amount",SweepPending.outputsIncluded(out,tip("103"),coinReply(e,"100",false,e.address,"0x00","0.9")));
+        assertFalse("created 0",SweepPending.outputsIncluded(out,tip("103"),coinReply(e,"0",false,e.address,"0x00","1")));
+        assertFalse("no coin",SweepPending.outputsIncluded(out,tip("103"),new HashMap<>()));
+        assertFalse("bad tip",SweepPending.outputsIncluded(out,new JSONObject().put("status",false),coinReply(e,"100",false,e.address,"0x00","1")));
+        Map<String,JSONObject> two=coinReply(e,"100",false,e.address,"0x00","1");two.get(e.coinid).getJSONArray("response").put(new JSONObject());
+        assertFalse("two coins",SweepPending.outputsIncluded(out,tip("103"),two));
+    }
+    @Test public void outputEvidenceReleasesWithoutAnyTxpowId()throws Exception{
+        Store store=new Store();SweepPending pending=new SweepPending(store);TxnFactory.BuiltTxn built=built();String id=built.getTransactionID().to0xString();pending.reserve(built);
+        SweepPending.Expected e=pending.expectedOutputs(id).get(0);
+        assertThrows(IllegalStateException.class,()->pending.confirmedByOutputs(id,tip("102"),coinReply(e,"100",false,e.address,"0x00","1")));
+        assertFalse(pending.coins().isEmpty());
+        pending.confirmedByOutputs(id,tip("103"),coinReply(e,"100",false,e.address,"0x00","1"));
+        assertTrue(new SweepPending(store).coins().isEmpty());assertTrue(pending.expectedOutputs(id).isEmpty());
+    }
 }

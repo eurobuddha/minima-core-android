@@ -98,6 +98,58 @@ final class SweepPending {
         if(row==null||!proof.equalsIgnoreCase(row.optString("txpow"))||!validId(proof))throw new IllegalStateException("Sweep receipt changed");
         root.remove(transaction);store.write(root.toString());
     }}
+    /** One coin a saved sweep creates, known before it posts. */
+    static final class Expected {
+        final String coinid,address,tokenid;final java.math.BigDecimal amount;
+        Expected(String coinid,String address,String tokenid,java.math.BigDecimal amount){this.coinid=coinid;this.address=address;this.tokenid=tokenid;this.amount=amount;}
+    }
+    /** The output coins of a signed sweep: Minima's own Transaction.calculateCoinID(first input's coin id, k), the id
+     *  the chain gives output k (checked on a real node, PandaMinima 2.2.172: first input
+     *  0x5A6E05A5CBA011E0CDE976BC85E777CD8F491489AC1F2C46F793E6BF5D3F490C, output 0 →
+     *  0x572A25733E157136F39149336EF16AA58A788CF4AD2E9B91E500FDA2BF470422). Zero-amount outputs are left out. */
+    static List<Expected> expectedOutputs(org.minima.objects.Transaction txn){
+        List<org.minima.objects.Coin> inputs=txn.getAllInputs(),outputs=txn.getAllOutputs();
+        if(inputs.isEmpty()||outputs.isEmpty())throw new IllegalStateException("Sweep has no inputs or outputs");
+        org.minima.objects.base.MiniData first=inputs.get(0).getCoinID();List<Expected> result=new ArrayList<>();
+        for(int k=0;k<outputs.size();k++){
+            org.minima.objects.Coin out=outputs.get(k);java.math.BigDecimal amount=new java.math.BigDecimal(out.getAmount().toString());
+            if(amount.signum()<=0)continue;
+            result.add(new Expected(txn.calculateCoinID(first,k).to0xString(),out.getAddress().to0xString(),out.getTokenID().to0xString(),amount));
+        }
+        if(result.isEmpty())throw new IllegalStateException("Sweep creates no coins");
+        return result;
+    }
+    /** The saved signed transaction's expected outputs (empty if the record is gone). */
+    List<Expected> expectedOutputs(String transaction){synchronized(SweepPending.class){
+        for(TxnFactory.BuiltTxn built:savedTransactions())
+            if(transaction.equalsIgnoreCase(built.getTransactionID().to0xString()))return expectedOutputs(built.getTransaction());
+        return new ArrayList<>();
+    }}
+    /** Inclusion from the exact outputs: every expected coin is returned by `coins coinid:` as exactly one coin, unspent,
+     *  with the same id, address, token and raw amount, created at least 3 blocks below the `block` tip. The txpow id the
+     *  post reply gave can change when the transaction is mined, so this needs no txpow id. */
+    static boolean outputsIncluded(List<Expected> expected,JSONObject blockReply,Map<String,JSONObject> coinReplies){try{
+        if(expected==null||expected.isEmpty()||blockReply==null||!Boolean.TRUE.equals(blockReply.opt("status")))return false;
+        JSONObject tip=blockReply.optJSONObject("response");if(tip==null||!(tip.opt("block") instanceof String)||!tip.getString("block").matches("[0-9]{1,18}"))return false;
+        long top=Long.parseLong(tip.getString("block"));
+        for(Expected e:expected){
+            JSONObject r=coinReplies.get(e.coinid);if(r==null||!Boolean.TRUE.equals(r.opt("status")))return false;
+            JSONArray list=r.optJSONArray("response");if(list==null||list.length()!=1)return false;
+            JSONObject c=list.optJSONObject(0);if(c==null)return false;
+            Object spent=c.opt("spent");if(!(Boolean.FALSE.equals(spent)||"false".equals(spent)))return false;
+            if(!e.coinid.equalsIgnoreCase(c.optString("coinid"))||!e.address.equalsIgnoreCase(c.optString("address"))
+                ||!e.tokenid.equalsIgnoreCase(c.optString("tokenid")))return false;
+            if(new java.math.BigDecimal(c.optString("amount")).compareTo(e.amount)!=0)return false;
+            String created=c.optString("created");if(!created.matches("[0-9]{1,18}")||Long.parseLong(created)<=0||top-Long.parseLong(created)<3)return false;
+        }
+        return true;
+    }catch(RuntimeException|org.json.JSONException invalid){return false;}}
+    /** Release a sweep whose exact outputs are on chain (see outputsIncluded), whether or not a txpow id was kept. */
+    void confirmedByOutputs(String transaction,JSONObject blockReply,Map<String,JSONObject> coinReplies){synchronized(SweepPending.class){
+        if(!outputsIncluded(expectedOutputs(transaction),blockReply,coinReplies))throw new IllegalStateException("Sweep outputs not confirmed");
+        JSONObject root=read();if(!root.has(transaction))throw new IllegalStateException("Sweep record changed");
+        root.remove(transaction);store.write(root.toString());
+    }}
     static boolean validId(String id){return id!=null&&id.matches("0x[0-9a-fA-F]{64}")&&new java.math.BigInteger(id.substring(2),16).signum()>0;}
     /** Reuse NFT wallet's exact transaction identity and strict current-chain depth checks. */
     static String receiptId(String transaction,JSONObject reply){

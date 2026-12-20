@@ -401,6 +401,43 @@ public class SweepFlow {
     private void checkTransactions(List<Map.Entry<String,String>> rows,int index,Runnable done){
         if(!current())return;if(index>=rows.size()){done.run();return;}
         Map.Entry<String,String> row=rows.get(index);Runnable next=()->checkTransactions(rows,index+1,done);
+        // First the exact output coins (their ids are known from the signed bytes): the txpow id a post reply gives can
+        // change when the transaction is mined, so `txpow onchain:` alone can wait forever (PandaMinima 2.2.172).
+        checkOutputs(row.getKey(),confirmed->{if(confirmed)next.run();else checkReceipt(row,next);});
+    }
+    /** Ask the node for the tip and each expected output coin; release the record only when SweepPending.outputsIncluded. */
+    private void checkOutputs(String transaction,java.util.function.Consumer<Boolean> then){
+        final List<SweepPending.Expected> expected;
+        try{expected=pending.expectedOutputs(transaction);}catch(Exception unreadable){then.accept(false);return;}
+        if(expected.isEmpty()){then.accept(false);return;}
+        node.raw("block",new NodeApi.Cb(){
+            final AtomicBoolean once=new AtomicBoolean();
+            public void onResult(org.json.JSONObject tip){
+                if(!once.compareAndSet(false,true)||!current())return;
+                fetchCoins(expected,0,new LinkedHashMap<>(),replies->{
+                    boolean ok=false;
+                    try{if(SweepPending.outputsIncluded(expected,tip,replies)){pending.confirmedByOutputs(transaction,tip,replies);ok=true;}}catch(Exception notYet){}
+                    then.accept(ok);
+                },()->then.accept(false));
+            }
+            public void onError(String error){if(once.compareAndSet(false,true)&&current())then.accept(false);}
+        });
+    }
+    private void fetchCoins(List<SweepPending.Expected> expected,int index,Map<String,org.json.JSONObject> replies,
+            java.util.function.Consumer<Map<String,org.json.JSONObject>> done,Runnable failed){
+        if(!current())return;if(index>=expected.size()){done.accept(replies);return;}
+        String coin=expected.get(index).coinid;
+        if(!SweepPending.validId(coin)){failed.run();return;}
+        node.raw("coins coinid:"+coin,new NodeApi.Cb(){
+            final AtomicBoolean once=new AtomicBoolean();
+            public void onResult(org.json.JSONObject reply){
+                if(!once.compareAndSet(false,true)||!current())return;
+                replies.put(coin,reply);fetchCoins(expected,index+1,replies,done,failed);
+            }
+            public void onError(String error){if(once.compareAndSet(false,true)&&current())failed.run();}
+        });
+    }
+    private void checkReceipt(Map.Entry<String,String> row,Runnable next){
         if(row.getValue().isEmpty()) {
             // Recover a lost post response by matching the signed transaction ID, without signing.
             node.raw("txpow relevant:true max:100",new NodeApi.Cb(){
