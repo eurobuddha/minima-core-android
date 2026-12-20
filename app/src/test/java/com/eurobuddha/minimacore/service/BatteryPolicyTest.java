@@ -84,4 +84,16 @@ public class BatteryPolicyTest {
         assertEquals(10, BatteryPolicy.windowMinutes(B));
         assertEquals(20, BatteryPolicy.windowMinutes(S));
     }
+
+    // 2.2.183: the catch-up window stays open while the tip is stale, with a cap
+    @Test public void theWindowWaitsForAFreshTipButNotForever() {
+        long now = 1_800_000_000_000L;
+        assertTrue("tip 12 minutes old", NodeWake.extend(now, now - 12 * 60_000, 0, false));
+        assertTrue(NodeWake.extend(now, now - 12 * 60_000, NodeWake.MAX_EXTENSIONS - 1, false));
+        assertEquals("capped", false, NodeWake.extend(now, now - 12 * 60_000, NodeWake.MAX_EXTENSIONS, false));
+        assertEquals("caught up", false, NodeWake.extend(now, now - 60_000, 0, false));
+        assertEquals("exactly at the limit is fresh", false, NodeWake.extend(now, now - NodeWake.FRESH_MS, 0, false));
+        assertEquals("the main lock is held anyway", false, NodeWake.extend(now, now - 12 * 60_000, 0, true));
+        assertTrue("no block seen yet", NodeWake.extend(now, 0, 0, false));
+    }
 }

@@ -206,6 +206,11 @@ public class MinimaService extends Service {
 
                         //Get the TxPoW
                         mTxPowJSON = (JSONObject) data.get("txpow");
+                        try {   // 2.2.183: the tip's own time, for NodeWake's catch-up window
+                            Object header = mTxPowJSON == null ? null : mTxPowJSON.get("header");
+                            Object millis = header instanceof JSONObject ? ((JSONObject) header).get("timemilli") : null;
+                            if (millis != null) mNodeWake.block(Long.parseLong(String.valueOf(millis)));
+                        } catch (RuntimeException ignored) { }
 
                         //The node's own heartbeat is the health check's schedule. AlarmManager
                         //is not: setInexactRepeating is subject to Doze and OEM battery

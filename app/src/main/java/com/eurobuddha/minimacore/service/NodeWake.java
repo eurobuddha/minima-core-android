@@ -33,8 +33,43 @@ final class NodeWake implements BatteryPolicy.Listener {
             mWindow.acquire(WINDOW_MS);
             MinimaLogger.log("NODEWAKE catch-up window " + (WINDOW_MS / 1000) + "s");
             apply();
+            if (com.eurobuddha.minimacore.BuildConfig.PANDAMINIMA) windowOpened();
         }
     };
+
+    // ---- 2.2.183 (PandaMinima): a window does its job before the phone sleeps again ---------------------------
+    /** A tip block this recent means the node caught up (blocks are ~50 s apart). */
+    static final long FRESH_MS = 3 * 60_000;
+    /** Extra windows in a row: at most 4 more minutes awake when the node cannot catch up (no network). */
+    static final int MAX_EXTENSIONS = 4;
+    private final android.os.Handler mUi = new android.os.Handler(android.os.Looper.getMainLooper());
+    private volatile long mTipMillis;
+    private int mExtensions;
+    private final Runnable mWindowCheck = this::windowCheck;
+
+    /** From the node's NEWBLOCK event: the block's own time. */
+    void block(long zBlockMillis) { if (zBlockMillis > mTipMillis) mTipMillis = zBlockMillis; }
+
+    /** The window stays open while the tip is stale, up to the cap. */
+    static boolean extend(long zNow, long zTipMillis, int zExtensions, boolean zNodeAwake) {
+        return !zNodeAwake && zExtensions < MAX_EXTENSIONS && zNow - zTipMillis > FRESH_MS;
+    }
+
+    private void windowOpened() {
+        mExtensions = 0;
+        // Chat waits on a 5-minute timer that does not count sleep: a window delivers what the sidecar already holds.
+        com.eurobuddha.minimacore.chat.ChatDrainer.poke();
+        mUi.removeCallbacks(mWindowCheck);
+        mUi.postDelayed(mWindowCheck, WINDOW_MS - 5_000);
+    }
+
+    private void windowCheck() {
+        if (!extend(System.currentTimeMillis(), mTipMillis, mExtensions, BatteryPolicy.nodeAwake())) return;
+        mExtensions++;
+        mWindow.acquire(WINDOW_MS);
+        MinimaLogger.log("NODEWAKE window extended " + mExtensions + "/" + MAX_EXTENSIONS + ": the tip is not fresh yet");
+        mUi.postDelayed(mWindowCheck, WINDOW_MS - 5_000);
+    }
 
     NodeWake(Context zCtx) {
         mCtx = zCtx;
@@ -58,6 +93,7 @@ final class NodeWake implements BatteryPolicy.Listener {
     void stop() {
         BatteryPolicy.removeListener(this);
         try { mCtx.unregisterReceiver(mReceiver); } catch (Exception ignored) { }
+        mUi.removeCallbacks(mWindowCheck);
         alarms().cancel(mWindowIntent);
         if (mLock.isHeld()) mLock.release();
         if (mWindow.isHeld()) mWindow.release();

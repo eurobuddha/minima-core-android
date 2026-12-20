@@ -76,6 +76,9 @@ public class ChatDrainer {
         return zScreenOffMs < SCREEN_OFF_MEDIUM_MS ? POLL_SCREEN_OFF_MS : POLL_IDLE_MS;
     }
 
+    /** 2.2.183: poll now (NodeWake's catch-up window: the wait above does not count the time the phone slept). */
+    public static void poke() { synchronized (WAKE) { WAKE.notifyAll(); } }
+
     private static boolean waitNextPoll() {
         long ms = nextPollMs(com.eurobuddha.minimacore.service.BatteryPolicy.effective(),
                 com.eurobuddha.minimacore.service.BatteryPolicy.appVisible(),
