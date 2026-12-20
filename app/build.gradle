@@ -494,8 +494,9 @@ android {
         // 2.2.182: PandaMinima's Startup Params has a back arrow (the setup wizard opens it; Save is below the fold).
         // 2.2.183: PandaMinima - a catch-up window delivers waiting chat and stays open (up to 4 more minutes) until the tip block is fresh.
         // 2.2.184: History shows every address and token id in full (owner: never truncate).
-        versionCode 454
-        versionName "2.2.184"
+        // 2.2.185: setup wizard - a restored screen never resumes an old wallet route, the key mode is on disk before the wallet screens, one Back button per step; the battery screen says "about every N minutes".
+        versionCode 455
+        versionName "2.2.185"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.

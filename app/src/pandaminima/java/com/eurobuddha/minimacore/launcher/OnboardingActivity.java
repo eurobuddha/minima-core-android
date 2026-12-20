@@ -127,6 +127,7 @@ public class OnboardingActivity extends AppCompatActivity {
     // ---- steps ------------------------------------------------------------------------------------------------
 
     private void welcome() {
+        route = null;   // 2.2.185: a route belongs to the app-choice step only; a restored screen never resumes an old one
         show(R.string.l10n_onboard_welcome, 0, null);
         button(true, R.string.l10n_onboard_new, v -> { route = NEW; apps(); });
         button(false, R.string.l10n_onboard_have, v -> type());
@@ -134,6 +135,7 @@ public class OnboardingActivity extends AppCompatActivity {
     }
 
     private void type() {
+        route = null;
         show(R.string.l10n_onboard_type, R.string.l10n_onboard_type_help, this::welcome);
         button(true, R.string.l10n_onboard_classic, v -> keep());
         button(false, R.string.l10n_onboard_block, v -> { route = BLOCK; apps(); });
@@ -144,6 +146,7 @@ public class OnboardingActivity extends AppCompatActivity {
     }
 
     private void keep() {
+        route = null;
         show(R.string.l10n_onboard_keep_title, R.string.l10n_onboard_keep_help, this::type);
         button(true, R.string.l10n_onboard_move, v -> { route = MIGRATE; picked.add(MINIMA_WALLET); apps(); });
         button(false, R.string.l10n_onboard_keep, v -> { route = CLASSIC; picked.remove(MINIMA_WALLET); apps(); });
@@ -183,7 +186,7 @@ public class OnboardingActivity extends AppCompatActivity {
         continuing = true;
         boolean classic = CLASSIC.equals(route);
         getSharedPreferences("main_prefs", MODE_PRIVATE).edit()
-                .putBoolean(StartupMode.PREF_CLASSIC_MODE, classic).apply();
+                .putBoolean(StartupMode.PREF_CLASSIC_MODE, classic).commit();   // 2.2.185: on disk before the wallet screens read it
         for (int id : choosable())
             PandamoniumHooks.setIntegratedEnabled(this, id, picked.contains(PandamoniumDestinations.CLASSES[id]));
         getSharedPreferences(PREFS, MODE_PRIVATE).edit()
@@ -193,8 +196,11 @@ public class OnboardingActivity extends AppCompatActivity {
 
     // ---- view helpers -----------------------------------------------------------------------------------------
 
+    private int shows;
+
     private void show(int question, int help, Runnable back) {
         step = back;
+        final int shown = ++shows;
         options.removeAllViews();
         Language.setText(title, Language.msg(question));
         if (help == 0) { body.setVisibility(View.GONE); }
@@ -204,7 +210,8 @@ public class OnboardingActivity extends AppCompatActivity {
             View b = getLayoutInflater().inflate(R.layout.pandaminima_onboarding_outlined, options, false);
             Language.setText((TextView) b, Language.msg(R.string.l10n_onboard_back));
             b.setOnClickListener(v -> back.run());
-            options.post(() -> options.addView(b));
+            // 2.2.185: only the step still on screen gets its Back button (two quick taps used to add two).
+            options.post(() -> { if (shown == shows) options.addView(b); });
         }
     }
 

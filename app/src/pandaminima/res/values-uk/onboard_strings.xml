@@ -142,7 +142,7 @@
     <string name="l10n_battery_now_instant">"Коли екран вимкнено: вузол повністю активний. Цей рівень витрачає найбільше заряду."</string>
     <string name="l10n_battery_now_charging">"Коли екран вимкнено: зараз повністю активний, бо телефон заряджається."</string>
     <string name="l10n_battery_now_relaying">"Коли екран вимкнено: вузол не спить, бо цей телефон ретранслює для мережі keets. Цей рівень майже нічого не заощаджує, доки не змінено DHT-ретранслятор нижче."</string>
-    <string name="l10n_battery_now_sleeps">"Коли екран вимкнено: вузол спить і прокидається кожні %1$s хвилин, щоб наздогнати ланцюжок."</string>
+    <string name="l10n_battery_now_sleeps">"Коли екран вимкнено: вузол спить і прокидається приблизно кожні %1$s хвилин, щоб наздогнати ланцюжок. Android може затримати пробудження на кілька хвилин."</string>
     <string name="l10n_battery_exempt_ok">"Обмеження батареї Android для PandaMinima вимкнено: Android не зупинить вузол."</string>
     <string name="l10n_battery_exempt_no">"Обмеження батареї Android для PandaMinima УВІМКНЕНО: Android може зупинити вузол у фоні. Натисніть тут, щоб вимкнути їх."</string>
 </resources>
