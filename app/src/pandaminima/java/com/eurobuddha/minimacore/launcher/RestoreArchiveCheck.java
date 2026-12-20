@@ -47,7 +47,10 @@ public final class RestoreArchiveCheck {
     }
 
     /** All 96 public keys of a phrase: 64 classic (index 0..63, size 64), then 32 block (index 0..31, size 128). */
-    static List<KeyAudit.LocalKey> keys(String phrase) {
+    static List<KeyAudit.LocalKey> keys(String phrase) { return keys(phrase, done -> {}); }
+
+    /** As above, reporting each key derived (1..96) - 2.2.166: the derivation takes minutes on a slow phone. */
+    static List<KeyAudit.LocalKey> keys(String phrase, java.util.function.IntConsumer progress) {
         MiniData base = BIP39.convertStringToSeed(phrase);
         List<KeyAudit.LocalKey> out = new ArrayList<>(96);
         Set<String> seen = new HashSet<>();
@@ -58,6 +61,7 @@ public final class RestoreArchiveCheck {
                 if (pk == null || !pk.matches("0x[0-9a-fA-F]{64}") || !seen.add(pk.toUpperCase(Locale.ROOT)))
                     throw new IllegalStateException("Invalid derived public key");
                 out.add(new KeyAudit.LocalKey(pk, 0, size == 64 ? 262144 : 268435456, size));
+                progress.accept(out.size());
             }
         }
         return out;
@@ -93,7 +97,12 @@ public final class RestoreArchiveCheck {
             final List<String> pks = new ArrayList<>(), hex = new ArrayList<>();
             final List<MinimaAddress.Result> addresses = new ArrayList<>();
             try {
-                keys = keys(phrase);
+                keys = keys(phrase, done -> activity.runOnUiThread(() -> {
+                    if (!activity.isFinishing() && !activity.isDestroyed() && done < 96)
+                        wait.setMessage(Language.msg(l10n_keyuses_progress, done));
+                    else if (!activity.isFinishing() && !activity.isDestroyed())
+                        wait.setMessage(Language.msg(l10n_future_auditing));
+                }));
                 for (KeyAudit.LocalKey k : keys) {
                     MinimaAddress.Result a = MinimaAddress.fromPublicKey(k.publicKey);
                     pks.add(k.publicKey); addresses.add(a); hex.add(a == null ? null : a.hex);
@@ -126,7 +135,9 @@ public final class RestoreArchiveCheck {
             if (block) {
                 parts.add(Language.msg(l10n_keyuses_block_note));
             } else {
-                long archive = r.recommendedKeyUses;   // highest classic spend blocks + 256
+                // highest classic spend blocks + 256, never below the node's own floor (2.2.166: an unused phrase gave
+                // 256, which Proceed then refused as out of range)
+                long archive = Math.max(com.eurobuddha.minimacore.main.ResyncJob.MIN_KEY_USES, r.recommendedKeyUses);
                 String typed = keyUses.getText().toString();
                 long shown = raisedFloor(typed, archive);
                 com.eurobuddha.minimacore.main.backup.KeyHealth.remember(keyUses, archive);
