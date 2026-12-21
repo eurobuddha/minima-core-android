@@ -110,6 +110,8 @@ def adapt(root):
  change('p.setOnClickListener(v -> { tier[0]','p.setMinimumHeight(dp(48));\n            p.setOnClickListener(v -> { tier[0]',1)
  # 2.2.180: the "Import private key" dialog is never captured (FLAG_SECURE on its own window).
  change(".setOnCancelListener(d -> { modalOpen = false; sourcePicker(); })\n                .show();",".setOnCancelListener(d -> { modalOpen = false; sourcePicker(); })\n                .show()\n                // 2.2.180: a private key is typed here - this window is never captured, whatever the screenshot setting.\n                .getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);",1)
+ # 2.2.208: a derived and pinned address is confirmed for PandaMinima's Wallet tab (set unconfirmed after a wallet change).
+ change("prefs.edit().putString(PIN, address).apply();   // pin on first success, re-affirm after","prefs.edit().putString(PIN, address).remove(\"pinUnconfirmed\").apply();   // pin on first success, re-affirm after (2.2.208: confirmed for the Wallet tab)",1)
  p.write_text(s)
  loader=importlib.util.spec_from_file_location('eth_message_builder',Path(__file__).with_name('adapt-pandamonium-wallet-error-languages.py'))
  module=importlib.util.module_from_spec(loader);loader.loader.exec_module(module)

@@ -239,7 +239,7 @@ public class MainActivity extends AppCompatActivity implements NodeApi.PairingLi
                 if (gone()) return;
                 paired = true;
                 pairingBanner.setVisibility(View.GONE);
-                prefs.edit().putString(PIN, address).apply();   // pin on first success, re-affirm after
+                prefs.edit().putString(PIN, address).remove("pinUnconfirmed").apply();   // pin on first success, re-affirm after (2.2.208: confirmed for the Wallet tab)
                 ethAddr = address; ethErr = null; render(); refresh();
             }
             @Override public void err(String msg) {

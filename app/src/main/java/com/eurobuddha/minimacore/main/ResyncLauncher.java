@@ -51,6 +51,9 @@ public final class ResyncLauncher {
             return fail("The node is not running. Restart the node before continuing.");
         }
 
+        // 2.2.208: a restore or a phrase rebuild may bring another wallet - its ETH address is re-checked first.
+        if (job.kind() != ResyncJob.Kind.HOST_RESYNC) MainActivity.ethAddressUnconfirmed(context);
+
         SharedPreferences prefs = context.getSharedPreferences("main_prefs", Context.MODE_PRIVATE);
         // Record WHICH job is pending, so a process death is reported as the operation the user
         // actually started rather than always as a resync.

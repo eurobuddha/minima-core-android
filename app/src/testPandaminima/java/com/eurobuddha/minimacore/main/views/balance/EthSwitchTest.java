@@ -27,4 +27,11 @@ public class EthSwitchTest {
         assertNull(EthSwitch.shownAddress(prefs("node", "0x1234")));
         assertNull(EthSwitch.shownAddress(prefs("node", a + "00")));
     }
+
+    @Test public void anAddressPinnedBeforeTheWalletChangedIsNotShownUntilConfirmed() {
+        String a = "0x52908400098527886E0F7030069857D2E4169EE7";
+        SharedPreferences p = prefs("node", a);
+        when(p.getBoolean(EthSwitch.UNCONFIRMED, false)).thenReturn(true);
+        assertNull(EthSwitch.shownAddress(p));
+    }
 }

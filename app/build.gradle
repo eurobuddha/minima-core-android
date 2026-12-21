@@ -517,8 +517,9 @@ android {
         // 2.2.205: PandaMinima classic keys - a backup file restore that brings the key uses back below the wallet's own asks for a phrase rebuild with a higher number at every open until fixed.
         // 2.2.206: PandaMinima - a node backup or key-lock password being set needs 8+ characters (rules out "minima"); unlock and restore take any old one.
         // 2.2.207: no update is offered (menu item, automatic check) while no release certificate is pinned - PandaMinima until the new key exists.
-        versionCode 477
-        versionName "2.2.207"
+        // 2.2.208: PandaMinima Wallet tab ETH page - token balances keyed by contract (full contract shown), an imported key is not asked to set up, and after a wallet change the old address is not shown until the ETH Wallet re-checks it.
+        versionCode 478
+        versionName "2.2.208"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.

@@ -44,9 +44,15 @@ public final class EthSwitch {
     private static final java.util.regex.Pattern ADDR = java.util.regex.Pattern.compile("^0x[0-9a-fA-F]{40}$");
     static final String ETH_WALLET = "com.eurobuddha.ethwallet.MainActivity";
 
-    /** The address to show, or null: only a node-derived wallet that has pinned a well-formed address. */
+    /** 2.2.208 (trust review #4): set when this phone's wallet changed (reset, restore, phrase rebuild); cleared by the
+     *  ETH Wallet when it has derived and pinned the address again. Until then the old pin is not shown as current. */
+    public static final String UNCONFIRMED = "pinUnconfirmed";
+
+    /** The address to show, or null: only a node-derived wallet that has pinned a well-formed address, confirmed since
+     *  the last wallet change. */
     static String shownAddress(SharedPreferences prefs) {
         if (!"node".equals(prefs.getString("source", null))) return null;
+        if (prefs.getBoolean(UNCONFIRMED, false)) return null;
         String a = prefs.getString("derivedAddr", null);
         return a != null && ADDR.matcher(a).matches() ? a : null;
     }
@@ -64,7 +70,9 @@ public final class EthSwitch {
         final ExecutorService io = Executors.newSingleThreadExecutor();
         int generation;
         CharSequence balance, error;
-        final Map<String, String> tokens = new LinkedHashMap<>();
+        /** 2.2.208 (trust review #11): keyed by the token's CONTRACT address, never its symbol - a token any contract can
+         *  call "USDT" no longer replaces the real one; each line shows its symbol and full contract. */
+        final Map<String, String[]> tokens = new LinkedHashMap<>();
         long updated;
         boolean loading;
 
@@ -144,13 +152,14 @@ public final class EthSwitch {
             if (io.isShutdown()) return;
             io.execute(() -> {
                 CharSequence bal = null, err = null;
-                Map<String, String> toks = new LinkedHashMap<>();
+                Map<String, String[]> toks = new LinkedHashMap<>();
                 try {
                     EthRpc rpc = new EthRpc(url);
                     bal = EthWallet.format(rpc.getBalance(address), 18, 6);
                     for (EthNet.Token t : list) {
-                        try { toks.put(t.symbol, EthWallet.format(EthWallet.erc20BalanceRaw(rpc, t.address, address), t.decimals, 6)); }
-                        catch (Exception e) { toks.put(t.symbol, "—"); }
+                        String key = t.address.toLowerCase(java.util.Locale.ROOT);
+                        try { toks.put(key, new String[]{t.symbol, EthWallet.format(EthWallet.erc20BalanceRaw(rpc, t.address, address), t.decimals, 6), t.address}); }
+                        catch (Exception e) { toks.put(key, new String[]{t.symbol, "—", t.address}); }
                     }
                 } catch (Exception e) {
                     err = Language.join("RPC: ", com.eurobuddha.ethwallet.EthMessages.error(e));   // the ETH Wallet's own wording
@@ -170,8 +179,21 @@ public final class EthSwitch {
             if (a.isFinishing() || a.isDestroyed()) return;
             if (eth.getVisibility() != View.VISIBLE && eth.getChildCount() > 0) return;
             eth.removeAllViews();
-            String address = shownAddress(prefs());
+            SharedPreferences p = prefs();
+            String address = shownAddress(p);
             eth.addView(text(Language.msg(l10n_eth_wallet_mainnet), 12, 0xFFF7931A, false));
+            // 2.2.208 (trust review #10, #4): an imported key, or a wallet that changed since the address was pinned, is not
+            // a wallet to set up - the ETH Wallet shows (or re-checks) the address itself.
+            if ("import".equals(p.getString("source", null))) {
+                eth.addView(text(Language.msg(R.string.l10n_eth_tab_imported), 15, color(R.color.core_text), false));
+                eth.addView(button(Language.msg(R.string.l10n_eth_tab_open), this::openWallet));
+                return;
+            }
+            if ("node".equals(p.getString("source", null)) && p.getBoolean(UNCONFIRMED, false)) {
+                eth.addView(text(Language.msg(R.string.l10n_eth_tab_confirm), 15, color(R.color.core_text), false));
+                eth.addView(button(Language.msg(R.string.l10n_eth_tab_open), this::openWallet));
+                return;
+            }
             if (address == null) {
                 eth.addView(text(Language.msg(R.string.l10n_eth_tab_setup), 15, color(R.color.core_text), false));
                 eth.addView(button(Language.msg(l10n_eth_wallet_setup), this::openWallet));
@@ -186,8 +208,10 @@ public final class EthSwitch {
             big.setTypeface(Typeface.DEFAULT_BOLD);
             big.setPadding(0, dp(14), 0, dp(4));
             eth.addView(big);
-            for (Map.Entry<String, String> t : tokens.entrySet())
-                eth.addView(text(Language.join(t.getValue(), " ", t.getKey()), 16, color(R.color.core_text), false));
+            for (String[] t : tokens.values()) {
+                eth.addView(text(Language.join(t[1], " ", t[0]), 16, color(R.color.core_text), false));
+                eth.addView(text(t[2], 11, color(R.color.core_text_mid), true));   // the full contract, never shortened
+            }
             CharSequence status = loading ? Language.msg(l10n_eth_wallet_refreshing)
                     : error != null ? error
                     : updated > 0 ? Language.msg(l10n_eth_wallet_updated, Language.since(updated)) : "";

@@ -158,4 +158,7 @@
     <string name="l10n_chat_restore_failed_body">"节点启动时无法载入你的聊天备份：%1$s\n\n你的备份文件没有改变，手机上也没有保留它的未加密副本。请在“聊天备份”中再次恢复；已恢复的聊天不会重复。"</string>
     <string name="l10n_restore_uses_title" formatted="false">"发送前请提高密钥使用次数"</string>
     <string name="l10n_restore_uses_body">"此节点已从备份文件恢复。它的密钥现在记录为 %1$s 次使用，但恢复前该钱包最多已签名 %2$s 次。如果备份属于同一个钱包，现在发送可能会再次使用已经用过的一次性密钥，该密钥中的币可能被盗取。\n\n发送前，请用助记词重建，密钥使用次数至少为 %3$s：备份与恢复 &gt; 私钥。在密钥使用次数回到 %2$s 以上之前，此提醒会一直出现。"</string>
+    <string name="l10n_eth_tab_imported" formatted="false">"此 ETH 钱包使用你导入的私钥。打开它以查看地址和余额。"</string>
+    <string name="l10n_eth_tab_confirm" formatted="false">"此手机上的钱包已更改（重置、恢复或用助记词重建）。请打开 ETH 钱包，让它确认现在属于它的 ETH 地址：之前显示的地址可能已不再属于你。"</string>
+    <string name="l10n_eth_tab_open" formatted="false">"打开 ETH 钱包"</string>
 </resources>

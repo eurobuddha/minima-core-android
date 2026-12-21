@@ -158,4 +158,7 @@
     <string name="l10n_chat_restore_failed_body">"Your chat backup could not be loaded when the node started: %1$s\n\nYour backup file is unchanged, and no unencrypted copy of it was kept on this phone. Restore it again from Chat backup; chats already restored are not duplicated."</string>
     <string name="l10n_restore_uses_title" formatted="false">"Raise your key uses before sending"</string>
     <string name="l10n_restore_uses_body">"This node was restored from a backup file. Its keys now count %1$s uses, but before the restore this wallet had signed up to %2$s times. If the backup is of this same wallet, a send now could sign again with a one-time key that was already used, and the coins of that key could be taken.\n\nBefore sending, rebuild from your seed phrase with key uses of at least %3$s: Backup &amp; Recovery &gt; Private keys. This reminder stays until the key uses are back above %2$s."</string>
+    <string name="l10n_eth_tab_imported" formatted="false">"This ETH Wallet uses a private key you imported. Open it to see its address and balances."</string>
+    <string name="l10n_eth_tab_confirm" formatted="false">"This phone\'s wallet changed (reset, restored or rebuilt from a phrase). Open the ETH Wallet so it can check which ETH address belongs to it now: the address shown before may not be yours any more."</string>
+    <string name="l10n_eth_tab_open" formatted="false">"Open ETH Wallet"</string>
 </resources>

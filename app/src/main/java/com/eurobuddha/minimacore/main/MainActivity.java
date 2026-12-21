@@ -1054,6 +1054,14 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
         editor.putBoolean(ParamsActivity.PREF_PARAM_RPC, false);
         editor.putString(ParamsActivity.PREF_EXTRA_PARAMS, "");
         editor.commit();
+        ethAddressUnconfirmed(c);
+    }
+
+    /** 2.2.208, PandaMinima (trust review #4): this phone's wallet changed, so its ETH address is re-checked before the
+     *  Wallet tab shows one again (the ETH Wallet keeps its pin, to warn when the address really changed). */
+    public static void ethAddressUnconfirmed(android.content.Context c) {
+        if (!BuildConfig.PANDAMINIMA) return;
+        c.getSharedPreferences("ethwallet", MODE_PRIVATE).edit().putBoolean("pinUnconfirmed", true).commit();
     }
 
     @Override
