@@ -95,6 +95,8 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
     com.eurobuddha.minimacore.update.UpdateUi mUpdateUi;
 
     TextView mFooterLeft;
+    /** 2.2.186: the node's own key-uses line, read from `keys` (null until the node has answered). */
+    private CharSequence mKeyLine;
     TextView mFooterRight;
     private boolean hostVisible;
     private final android.os.Handler displayHandler = new android.os.Handler(android.os.Looper.getMainLooper());
@@ -921,7 +923,10 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
 
         languageDialog()
                 .setTitle(Language.msg(l10n_core_reset_title))
-                .setMessage(Language.msg(l10n_core_reset_warning))
+                // 2.2.186, PandaMinima: the warning says "back up your key uses" - show the figure to write down.
+                .setMessage(BuildConfig.PANDAMINIMA && mKeyLine != null
+                        ? Language.join(Language.msg(l10n_core_reset_warning), "\n\n", mKeyLine)
+                        : Language.msg(l10n_core_reset_warning))
                 .setIcon(R.drawable.ic_minima)
                 .setPositiveButton(Language.msg(android.R.string.yes), new DialogInterface.OnClickListener(){
                     public void onClick(DialogInterface dialog, int whichButton) {
@@ -1088,9 +1093,11 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
         try {
             JSONObject resp = (JSONObject) result.get("response");
             Object maxuses = resp.get("maxuses");
-            if (maxuses != null) Language.setText(mFooterLeft, Language.msg(
-                    GeneralParams.USE_BLOCK_AS_KEYUSES ? l10n_core_last_key_block : l10n_core_key_uses,
-                    String.valueOf(maxuses)));
+            if (maxuses != null) {
+                mKeyLine = Language.msg(GeneralParams.USE_BLOCK_AS_KEYUSES ? l10n_core_last_key_block : l10n_core_key_uses,
+                        String.valueOf(maxuses));
+                Language.setText(mFooterLeft, mKeyLine);
+            }
         } catch (Exception ignored) {}
     }
 
