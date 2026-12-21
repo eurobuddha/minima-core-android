@@ -130,7 +130,20 @@ public final class KeyHealth {
                     .show();
             return true;
         }
-        if (!below(typed, safe)) return false;
+        if (!below(typed, safe)) {
+            // 2.2.189 (review #2): the figure is a minimum, never proof. The archive counts spend blocks, not key
+            // positions (a phrase restored before at 1000 that sent 30 times has used 1000-1029; the archive says 30),
+            // and this node's counters belong to this node's phrase, which may not be the one typed. So a classic
+            // restore always asks once, naming both numbers.
+            if (!Boolean.TRUE.equals(CLASSIC.get(uses))) return false;
+            new com.eurobuddha.minimacore.i18n.LanguageDialog(a)
+                    .setTitle(Language.msg(R.string.l10n_keyhealth_minimum_title))
+                    .setMessage(Language.msg(R.string.l10n_keyhealth_minimum_body, Integer.toString(typed), Long.toString(safe)))
+                    .setPositiveButton(Language.msg(R.string.l10n_keyhealth_override), (d, w) -> proceed.accept(typed))
+                    .setNegativeButton(Language.msg(l10n_common_cancel), null)
+                    .show();
+            return true;
+        }
         int safeInt = (int) Math.min(Integer.MAX_VALUE, safe);
         new com.eurobuddha.minimacore.i18n.LanguageDialog(a)
                 .setTitle(Language.msg(R.string.l10n_keyhealth_lower_title))

@@ -145,4 +145,6 @@
     <string name="l10n_battery_now_sleeps">"With the screen off: the node sleeps and wakes about every %1$s minutes to catch up with the chain. Android can delay a wake-up by a few minutes."</string>
     <string name="l10n_battery_exempt_ok">"Android battery limits are off for PandaMinima: Android will not stop the node."</string>
     <string name="l10n_battery_exempt_no">"Android battery limits are ON for PandaMinima: Android may stop the node in the background. Tap here to turn them off."</string>
+    <string name="l10n_keyhealth_minimum_title" formatted="false">"Is this number high enough?"</string>
+    <string name="l10n_keyhealth_minimum_body">"Key uses %1$s is at or above the minimum found (%2$s), but that minimum is not proof. The archive counts spends, not key positions, and a phrase restored before with a higher number has already used positions above it. Use your last restore number plus every send since; if you do not know it, go higher (never above 250000). Continue with %1$s?"</string>
 </resources>

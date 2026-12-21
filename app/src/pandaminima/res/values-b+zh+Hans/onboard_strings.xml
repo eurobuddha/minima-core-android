@@ -145,4 +145,6 @@
     <string name="l10n_battery_now_sleeps">"屏幕关闭时：节点休眠，大约每 %1$s 分钟唤醒一次以追上区块链。Android 可能会把唤醒推迟几分钟。"</string>
     <string name="l10n_battery_exempt_ok">"Android 的电池限制对 PandaMinima 已关闭：Android 不会停止节点。"</string>
     <string name="l10n_battery_exempt_no">"Android 的电池限制对 PandaMinima 处于开启状态：Android 可能在后台停止节点。点按此处将其关闭。"</string>
+    <string name="l10n_keyhealth_minimum_title" formatted="false">"这个数字够高吗？"</string>
+    <string name="l10n_keyhealth_minimum_body">"密钥使用次数 %1$s 不低于找到的最小值（%2$s），但这个最小值不是证明。存档统计的是花费次数，而不是密钥位置；如果这个助记词以前用更高的数字恢复过，它已经用过更高的位置。请使用上次恢复时的数字加上此后的每次发送；如果不知道，请填得更高（不要超过 250000）。用 %1$s 继续吗？"</string>
 </resources>
