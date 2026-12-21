@@ -75,6 +75,13 @@ public class OnboardingActivity extends AppCompatActivity {
         route = saved != null ? saved.getString(KEY_ROUTE) : null;
         String apps = saved != null ? saved.getString(KEY_APPS) : p.getString(KEY_APPS, null);
         if (apps != null) for (String c : apps.split(",")) if (!c.isEmpty()) picked.add(c);
+        // 2.2.216 (onboarding audit #2): after Reset Minima the boxes start from the apps that are on NOW (the Apps tab
+        // may have changed them since the first run), not from the first run's list.
+        if (saved == null && apps != null) {
+            picked.clear();
+            for (int id : choosable())
+                if (PandamoniumHooks.integratedEnabled(this, id)) picked.add(PandamoniumDestinations.CLASSES[id]);
+        }
         if (com.eurobuddha.minimacore.main.blockmove.BlockMoveState.isConverting(this)) { moveRestore(); return; }
         if (route == null) welcome(); else apps();
     }
@@ -194,8 +201,13 @@ public class OnboardingActivity extends AppCompatActivity {
         boolean classic = CLASSIC.equals(route);
         getSharedPreferences("main_prefs", MODE_PRIVATE).edit()
                 .putBoolean(StartupMode.PREF_CLASSIC_MODE, classic).commit();   // 2.2.185: on disk before the wallet screens read it
-        for (int id : choosable())
-            PandamoniumHooks.setIntegratedEnabled(this, id, picked.contains(PandamoniumDestinations.CLASSES[id]));
+        for (int id : choosable()) {
+            boolean on = picked.contains(PandamoniumDestinations.CLASSES[id]);
+            PandamoniumHooks.setIntegratedEnabled(this, id, on);
+            // 2.2.216 (onboarding audit #6): an app left unticked is also frozen - no background work, no battery -
+            // until it is opened again. Refused (left only hidden) while it has money in flight.
+            if (!on) PandamoniumHooks.setIntegratedFrozen(this, id, true);
+        }
         getSharedPreferences(PREFS, MODE_PRIVATE).edit()
                 .putString(KEY_ROUTE, route).putString(KEY_APPS, String.join(",", picked)).apply();
         startActivity(new Intent(this, NEW.equals(route) ? NewWalletActivity.class : RestoreWalletSyncActivity.class));

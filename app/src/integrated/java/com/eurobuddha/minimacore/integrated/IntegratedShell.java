@@ -252,6 +252,11 @@ final class IntegratedShell {
         return out;
     }
 
+    /** 2.2.216: is integrated app {@code id} on (in the drawer)? The host always is. */
+    public static boolean integratedEnabled(android.content.Context ctx, int id) {
+        return id <= 0 || !disabledSet(ctx.getSharedPreferences(NAV_PREFS, android.content.Context.MODE_PRIVATE)).contains(id);
+    }
+
     /** Turn an integrated app on/off. Off apps drop out of the drawer until re-enabled. */
     public static void setIntegratedEnabled(android.content.Context ctx, int id, boolean enabled) {
         if (id <= 0) return;                                 // never disable the host
