@@ -507,8 +507,9 @@ android {
         // 2.2.195: review #13 - Dexicon's Market offline alert opens this app (the host node), not the first node app installed; the node name is the host's. Carried in the adapter script.
         // 2.2.196: review #12 - the import and adapter scripts carry the hand fixes (open-node buttons open this app; Dexicon never-locked rule as scripts/patches), so a re-import keeps them. No app code change.
         // 2.2.197: review #4 - the move keeps the keets chat key through its wipe (set aside, put back); a wipe cut short deletes only the node folder (MAX# chats kept); chat backups read and write the keets key where the node keeps it (files/1.1/keets/keypair).
-        versionCode 467
-        versionName "2.2.197"
+        // 2.2.198: review #8 - the move sweeps the wallet's own coins (RETURN SIGNEDBY(own key) counts as simple), stops only on coins at scripts the node tracks, and lists coins at untracked addresses as staying behind.
+        versionCode 468
+        versionName "2.2.198"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.

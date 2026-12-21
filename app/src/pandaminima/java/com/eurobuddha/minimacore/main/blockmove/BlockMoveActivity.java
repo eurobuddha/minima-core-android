@@ -156,7 +156,7 @@ public class BlockMoveActivity extends AppCompatActivity {
         JSONArray coins = cmd("coins relevant:true").optJSONArray("response");
         JSONArray scripts = cmd("scripts").optJSONArray("response");
         if (coins == null || scripts == null) throw new IllegalStateException("the node did not list its coins");
-        plan = BlockMovePlan.of(coins, scripts);
+        plan = BlockMovePlan.of(coins, scripts, new java.util.HashSet<>(pks));
         if (!plan.notMovable.isEmpty()) return Language.msg(R.string.l10n_move_script_coins, plan.notMovableText());
         return null;
     }
@@ -389,6 +389,14 @@ public class BlockMoveActivity extends AppCompatActivity {
         text.setTextColor(getColor(R.color.core_text));
         text.setPadding(0, 0, 0, dp(16));
         options.addView(text);
+        if (!p.totals.stayBehind.isEmpty()) {   // 2.2.198 (review #8): listed in full, never a stop
+            TextView behind = new TextView(this);
+            Language.setText(behind, Language.msg(R.string.l10n_move_stay_behind, p.totals.stayBehindText()));
+            behind.setTextIsSelectable(true);
+            behind.setTextColor(getColor(R.color.core_text_mid));
+            behind.setPadding(0, 0, 0, dp(16));
+            options.addView(behind);
+        }
         button(true, R.string.l10n_move_sweep_send, v -> sendAll());
         button(false, R.string.l10n_move_cancel, v -> {
             if (BlockMoveState.store(this).jobs().length() == 0) BlockMoveState.clear(this);

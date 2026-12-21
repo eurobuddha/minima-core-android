@@ -39,6 +39,32 @@ public class BlockMovePlanTest {
         assertFalse(p.nothingToSweep());
     }
 
+    /** 2.2.198 (review #8): an untracked address stays behind (no stop); RETURN SIGNEDBY(own key) is simple even when
+     *  registered as not simple; a tracked script still stops. */
+    @Test public void untrackedCoinsStayBehindOwnSignedByIsSimple() throws Exception {
+        String pk = "0x" + "AB".repeat(32), other = "0x" + "CD".repeat(32);
+        String WALLET = "0x2222222222222222222222222222222222222222222222222222222222222222";
+        String STRANGER = "0x3333333333333333333333333333333333333333333333333333333333333333";
+        JSONArray scripts = new JSONArray()
+                .put(new JSONObject().put("address", WALLET).put("simple", false).put("script", "RETURN SIGNEDBY(" + pk.toLowerCase().replace("0xab", "0xAb") + ")"))
+                .put(new JSONObject().put("address", STAKE).put("simple", false).put("script", "RETURN SIGNEDBY(" + other + ") AND @BLOCK GT 5"));
+        JSONArray coins = new JSONArray()
+                .put(coin("0xAA00000000000000000000000000000000000000000000000000000000000001", WALLET, "0x00", "3", null, null))
+                .put(coin("0xAA00000000000000000000000000000000000000000000000000000000000002", STRANGER, "0x00", "7", null, null))
+                .put(coin("0xAA00000000000000000000000000000000000000000000000000000000000003", STAKE, "0x00", "9", null, null));
+        BlockMovePlan p = BlockMovePlan.of(coins, scripts, java.util.Set.of(pk));
+        assertEquals(1, p.sweepable.size());
+        assertEquals(1, p.stayBehind.size());
+        assertEquals(1, p.notMovable.size());
+        assertTrue(p.stayBehindText().contains("0xAA00000000000000000000000000000000000000000000000000000000000002"));
+        assertTrue(p.simpleAddresses.contains(WALLET.toUpperCase().replace("0X", "0x")));
+        // without the node's keys the wallet row is not simple: a tracked script, so it stops (fail closed)
+        BlockMovePlan q = BlockMovePlan.of(coins, scripts, null);
+        assertEquals(0, q.sweepable.size());
+        assertEquals(2, q.notMovable.size());
+        assertFalse(BlockMovePlan.ownSignedBy("RETURN SIGNEDBY(" + pk + ") OR TRUE", java.util.Set.of(pk.toUpperCase().replace("0X", "0x"))));
+    }
+
     @Test public void emptyWalletHasNothingToSweep() throws Exception {
         BlockMovePlan p = BlockMovePlan.of(new JSONArray(), new JSONArray());
         assertTrue(p.nothingToSweep());

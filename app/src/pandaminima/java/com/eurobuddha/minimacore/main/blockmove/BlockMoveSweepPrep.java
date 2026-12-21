@@ -47,18 +47,22 @@ final class BlockMoveSweepPrep {
             JSONObject c = coins.getJSONObject(i);
             if (!active.contains(c.optString("coinid").toLowerCase(Locale.ROOT))) open.put(c);
         }
-        p.totals = BlockMovePlan.of(open, scripts);
+        p.totals = BlockMovePlan.of(open, scripts, nodeKeys(node));
         if (!p.totals.notMovable.isEmpty()) { p.stopReason = SCRIPT_COINS; p.detail = p.totals.notMovableText(); return p; }
         for (int i = 0; i < open.length(); i++) {
             JSONObject c = open.getJSONObject(i);
             long created = Long.parseLong(c.optString("created", "0"));
             if (created <= 0 || tip - created < MIN_DEPTH) { p.stopReason = YOUNG; return p; }
         }
-        Set<String> simple = new HashSet<>();
-        for (int i = 0; i < scripts.length(); i++) {
-            JSONObject s = scripts.getJSONObject(i);
-            if (BlockMovePlan.truthy(s.opt("simple"))) simple.add(s.optString("address"));
-        }
+        // 2.2.198 (review #8): the planner gets only the wallet's own coins; a coin that stays behind is not planned
+        // (it would come back as "cannot send" and stop the move).
+        Set<String> simple = new HashSet<>(p.totals.simpleAddresses);
+        Set<String> behind = new HashSet<>();
+        for (BlockMovePlan.Coin c : p.totals.stayBehind) behind.add(c.coinId.toLowerCase(Locale.ROOT));
+        JSONArray mine = new JSONArray();
+        for (int i = 0; i < open.length(); i++)
+            if (!behind.contains(open.getJSONObject(i).optString("coinid").toLowerCase(Locale.ROOT))) mine.put(open.getJSONObject(i));
+        open = mine;
         org.minima.utils.json.JSONArray raw = (org.minima.utils.json.JSONArray) new org.minima.utils.json.parser.JSONParser().parse(open.toString());
         p.plan = BlockMoveSweepBridge.plan(raw, simple, active);
         List<String> skipped = new java.util.ArrayList<>(p.plan.skipped);
@@ -83,6 +87,17 @@ final class BlockMoveSweepPrep {
             BlockMovePlan held = BlockMovePlan.of(c.optJSONArray("response"), s.optJSONArray("response"));
             return held.nothingToSweep() ? "" : held.totalsText();
         } catch (RuntimeException e) { return ""; }
+    }
+
+    /** The node's own public keys, or null when `keys` cannot be read (then only simple:true rows count as simple). */
+    static Set<String> nodeKeys(BlockMoveSweep.Node node) {
+        try {
+            JSONArray keys = response(node, "keys").optJSONArray("keys");
+            if (keys == null) return null;
+            Set<String> out = new HashSet<>();
+            for (int i = 0; i < keys.length(); i++) out.add(keys.getJSONObject(i).optString("publickey"));
+            return out;
+        } catch (RuntimeException | org.json.JSONException e) { return null; }
     }
 
     private static JSONObject response(BlockMoveSweep.Node node, String command) {
