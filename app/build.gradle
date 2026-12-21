@@ -526,8 +526,9 @@ android {
         // 2.2.214: PandaMinima Startup Params - the key-mode row shows only the read-only explanation (the switch's how-to-flip text is hidden), in the screen's own text style.
         // 2.2.215: PandaMinima main screen - the brand title, subtitle and menu icon use the theme's text colours (they were near-white on white in light mode); the six tabs show their whole labels ("Dexicon" was cut).
         // 2.2.216: PandaMinima setup - after a Reset the app boxes start from the apps on now; an app left unticked is frozen (no background work) unless it has money in flight.
-        versionCode 486
-        versionName "2.2.216"
+        // 2.2.217: PandaMinima - Reset Minima deletes the node folder off the main thread, with the shutdown dialog up until it is done.
+        versionCode 487
+        versionName "2.2.217"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.

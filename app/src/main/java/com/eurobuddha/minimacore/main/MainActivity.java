@@ -1084,6 +1084,21 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
     @Override
     public void MinimaServiceShutdown(){
 
+        // 2.2.217, PandaMinima (emulator finding E2): the wipe deletes the whole node folder (chain, archive: tens of MB)
+        // - off the main thread, with the shutdown dialog still up, then on to the first-run screens.
+        if (BuildConfig.PANDAMINIMA && WIPE_ON_SHUTDOWN && !RESTART_ON_SHUTDOWN) {
+            new Thread(() -> {
+                try { wipeData(); }
+                catch (Throwable t) { logger.log("Wipe failed : " + t); }
+                runOnUiThread(() -> {
+                    if (mShutdownDialog != null && mShutdownDialog.isShowing()) mShutdownDialog.dismiss();
+                    restartAfterWipe();
+                    finish();
+                });
+            }, "minima-wipe").start();
+            return;
+        }
+
         //Are we WIPING..
         boolean wiped = WIPE_ON_SHUTDOWN;
         if(WIPE_ON_SHUTDOWN){
