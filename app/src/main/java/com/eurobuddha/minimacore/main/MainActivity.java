@@ -136,7 +136,10 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
         // SKU brand line (e.g. "BlackBear") persists under the title, like Pandamonium's brand.
         if (!BuildConfig.INTEGRATED && !BuildConfig.SHELL_BRAND.isEmpty() && getSupportActionBar() != null)
             getSupportActionBar().setSubtitle(BuildConfig.SHELL_BRAND);
-        mUpdateUi = com.eurobuddha.minimacore.update.UpdateUi.attach(this, tb);
+        // 2.2.207 (trust review #7): with no release certificate pinned (PandaMinima until the owner's new key exists) no
+        // update can ever be accepted, so none is offered - no automatic check, no download that fails at the end.
+        if (!BuildConfig.UPDATE_CERT_SHA256.isEmpty())
+            mUpdateUi = com.eurobuddha.minimacore.update.UpdateUi.attach(this, tb);
         KeyboardInsets.install(this, findViewById(R.id.main), tb,
                 findViewById(R.id.tabs), findViewById(R.id.main_footer));
 
@@ -561,7 +564,8 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
         menu.findItem(R.id.mainmenu_screenshots).setTitle(Language.text(this, l10n_menu_screenshots));
         menu.findItem(R.id.mainmenu_language).setTitle(Language.text(this, l10n_language_title));
         menu.findItem(R.id.mainmenu_battery).setTitle(Language.text(this, l10n_menu_battery));
-        menu.findItem(R.id.mainmenu_update).setTitle(Language.text(this, l10n_update_menu));
+        menu.findItem(R.id.mainmenu_update).setTitle(Language.text(this, l10n_update_menu))
+                .setVisible(!BuildConfig.UPDATE_CERT_SHA256.isEmpty());   // 2.2.207: see onCreate
         //Reflect the persisted screenshot preference in the checkbox
         MenuItem ss = menu.findItem(R.id.mainmenu_screenshots);
         if(ss != null){
