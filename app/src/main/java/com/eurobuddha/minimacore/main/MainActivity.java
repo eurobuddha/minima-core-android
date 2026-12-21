@@ -451,6 +451,13 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
         String packageName = getPackageName();
         PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
         if (!pm.isIgnoringBatteryOptimizations(packageName)) {
+            // 2.2.210, PandaMinima (battery audit): asked once, not at every start - a "Don't allow" is the user's choice.
+            // The Battery screen shows whether Android limits the node, and asks again from there with one tap.
+            if (BuildConfig.PANDAMINIMA) {
+                SharedPreferences p = getSharedPreferences("main_prefs", MODE_PRIVATE);
+                if (p.getBoolean("battery_exemption_asked", false)) return;
+                p.edit().putBoolean("battery_exemption_asked", true).apply();
+            }
 
             //Run intent and get the result
             ActivityResultLauncher<Intent> startActivityForResult = registerForActivityResult(
