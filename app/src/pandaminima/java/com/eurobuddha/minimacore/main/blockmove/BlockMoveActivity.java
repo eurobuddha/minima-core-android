@@ -405,6 +405,7 @@ public class BlockMoveActivity extends AppCompatActivity {
         final String dest = BlockMoveState.destination(this);
         final BlockMoveSweep.Store store = BlockMoveState.store(this);
         BlockMoveState.stage(this, BlockMoveState.SWEEPING);
+        SENDING = true;
         show(R.string.l10n_move_sweep_title, Language.msg(R.string.l10n_move_sweep_sending, "1", String.valueOf(p.plan.batches.size())));
         background(() -> {
             String stopped = null;
@@ -417,6 +418,7 @@ public class BlockMoveActivity extends AppCompatActivity {
                 catch (RuntimeException e) { stopped = String.valueOf(e.getMessage()); break; }
                 if (!BlockMoveSweep.POSTED.equals(r.status)) { stopped = p.plan.batches.get(i).label + ": " + r.problem; break; }
             }
+            SENDING = false;
             final String fs = stopped;
             ui.post(() -> {
                 if (isFinishing() || isDestroyed()) return;
@@ -428,6 +430,8 @@ public class BlockMoveActivity extends AppCompatActivity {
     }
 
     private final Runnable poll = new Runnable() { @Override public void run() { refreshFollow(); } };
+    /** 2.2.192: a send is running in this process (a reopened screen must not treat its RESERVED batch as abandoned). */
+    private static volatile boolean SENDING;
 
     /** The watcher: every batch with its full txpow id and status; polls the chain every 20 s while visible. */
     private void follow() {
@@ -446,8 +450,11 @@ public class BlockMoveActivity extends AppCompatActivity {
         background(() -> {
             BlockMoveSweepPrep rest = null;
             try {
+                if (!SENDING) BlockMoveSweep.abandonReserved(NODE, store);
                 BlockMoveSweep.follow(NODE, store);
-                if (BlockMoveSweep.allConfirmed(store.jobs()) || swept) rest = BlockMoveSweepPrep.read(NODE, store.jobs());
+                // 2.2.192 (review #7): read what is left whenever nothing is on its way - also with no batch journalled
+                // or only released / not-sent ones - so the watcher always has a way forward.
+                if (!BlockMoveSweep.waiting(store.jobs()) || swept) rest = BlockMoveSweepPrep.read(NODE, store.jobs());
             } catch (Exception ignored) { }
             final BlockMoveSweepPrep fr = rest;
             ui.post(() -> {
@@ -505,7 +512,8 @@ public class BlockMoveActivity extends AppCompatActivity {
             options.addView(more);
             final BlockMoveSweepPrep fr = rest;
             button(true, R.string.l10n_move_follow_rest, v -> { reportDest = BlockMoveState.destination(this); confirmSweep(fr); });
-        } else if (!swept && !waiting && hasRefused(jobs)) {
+        } else if (!swept && !waiting) {
+            // 2.2.192: nothing on its way and no plan read (or a stop reason): Send the rest reads again and says why.
             button(true, R.string.l10n_move_follow_rest, v -> { reportDest = BlockMoveState.destination(this); prepareSweep(); });
         }
         if (waiting) button(false, R.string.l10n_move_follow_release, v -> releaseStuck());
@@ -515,11 +523,14 @@ public class BlockMoveActivity extends AppCompatActivity {
 
     private boolean hasButtons() { return options.getChildCount() > 1; }
 
-    private static boolean hasRefused(JSONArray jobs) {
+    /** True when a batch of the move reached the chain (then the destination must hold something). */
+    private boolean movedAnything() {
+        JSONArray jobs = BlockMoveState.store(this).jobs();
         for (int i = 0; i < jobs.length(); i++)
-            if (jobs.optJSONObject(i) != null && BlockMoveSweep.REFUSED.equals(jobs.optJSONObject(i).optString("status"))) return true;
+            if (jobs.optJSONObject(i) != null && BlockMoveSweep.CONFIRMED.equals(jobs.optJSONObject(i).optString("status"))) return true;
         return false;
     }
+
 
     private void releaseStuck() {
         if (busy) return;
@@ -707,7 +718,7 @@ public class BlockMoveActivity extends AppCompatActivity {
                 busy = false;
                 renderDone(fd, keetsBefore, maxBefore, ethBefore);
                 ui.removeCallbacks(donePoll);
-                boolean ok = fd.ready && fd.owned && !fd.balance.isEmpty() && fd.keetsOk && fd.maxOk && fd.ethOk;
+                boolean ok = fd.ready && fd.owned && (!fd.balance.isEmpty() || !movedAnything()) && fd.keetsOk && fd.maxOk && fd.ethOk;
                 if (ok && !BlockMoveState.DONE.equals(BlockMoveState.stage(this))) BlockMoveState.stage(this, BlockMoveState.DONE);
                 if (!ok && resumed && checkingDone) ui.postDelayed(donePoll, 20_000);
             });
@@ -733,11 +744,25 @@ public class BlockMoveActivity extends AppCompatActivity {
             lines.add("\n\n" + (d.ethOk ? "✓ " : "✗ "));
             lines.add(Language.msg(R.string.l10n_move_done_eth, d.ethOk ? d.eth : Language.msg(R.string.l10n_move_done_changed, ethBefore, d.eth)));
         }
-        boolean ok = d.owned && !d.balance.isEmpty() && d.keetsOk && d.maxOk && d.ethOk;
+        boolean ok = d.owned && (!d.balance.isEmpty() || !movedAnything()) && d.keetsOk && d.maxOk && d.ethOk;
         lines.add("\n\n"); lines.add(Language.msg(ok ? R.string.l10n_move_done_ok : R.string.l10n_move_done_bad));
         Language.setText(body, Language.join(lines.toArray()));
         if (ok) button(true, R.string.l10n_move_done_finish, v -> finish());
-        else button(false, R.string.l10n_move_follow_close, v -> finish());
+        else {
+            // 2.2.192 (review #10): a check that cannot pass (keets not running, no MAX# relay, a balance that arrives
+            // later) must not keep the move converting for ever - that forces its words on every later restore.
+            button(false, R.string.l10n_move_done_accept, v -> new com.eurobuddha.minimacore.i18n.LanguageDialog(this)
+                    .setTitle(Language.msg(R.string.l10n_move_done_accept))
+                    .setMessage(Language.msg(R.string.l10n_move_done_accept_body, BlockMoveState.destinationMx(this)))
+                    .setPositiveButton(Language.msg(R.string.l10n_move_done_accept), (dd, w) -> {
+                        BlockMoveState.stage(this, BlockMoveState.DONE);
+                        checkingDone = false;
+                        finish();
+                    })
+                    .setNegativeButton(Language.msg(android.R.string.cancel), null)
+                    .show());
+            button(false, R.string.l10n_move_follow_close, v -> finish());
+        }
     }
 
     // ---- view helpers (as OnboardingActivity) ------------------------------------------------------------------

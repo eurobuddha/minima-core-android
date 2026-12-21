@@ -172,6 +172,23 @@ public class BlockMoveSweepTest {
         }
     }
 
+    /** 2.2.192: a RESERVED batch (the app stopped while building or signing) becomes not-sent; posting ones stay. */
+    @Test public void reservedBatchesAreAbandonedPostingOnesAreNot() throws Exception {
+        Mem store = new Mem();
+        JSONArray jobs = new JSONArray()
+                .put(new JSONObject().put("id", "a").put("status", BlockMoveSweep.RESERVED).put("coins", new JSONArray().put(C1)))
+                .put(new JSONObject().put("id", "b").put("status", BlockMoveSweep.POSTING).put("coins", new JSONArray().put(C3)));
+        store.save(jobs);
+        assertTrue(BlockMoveSweep.waiting(store.jobs()));
+        Fake node = happy(list(DEST, "0x00", "1", null, C1));
+        assertEquals(1, BlockMoveSweep.abandonReserved(node, store));
+        assertTrue(node.ran("txndelete id:a"));
+        assertEquals(BlockMoveSweep.REFUSED, store.jobs().getJSONObject(0).optString("status"));
+        assertEquals(BlockMoveSweep.POSTING, store.jobs().getJSONObject(1).optString("status"));
+        assertEquals(Set.of(C3.toLowerCase()), BlockMoveSweep.activeCoins(store.jobs()));
+        assertEquals(0, BlockMoveSweep.abandonReserved(node, store));
+    }
+
     @Test public void postOutcomes() throws Exception {
         // definite refusal: nothing broadcast, coins free again
         Mem store = new Mem();

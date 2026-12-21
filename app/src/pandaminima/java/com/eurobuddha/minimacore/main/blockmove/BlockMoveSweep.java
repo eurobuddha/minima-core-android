@@ -373,6 +373,30 @@ public final class BlockMoveSweep {
     }
 
     /** True when at least one batch was sent and every batch that was sent is CONFIRMED. */
+    /** True while a batch may still be on its way: reserved, posting or posted. */
+    public static boolean waiting(JSONArray jobs) {
+        for (int i = 0; jobs != null && i < jobs.length(); i++) {
+            String s = jobs.optJSONObject(i) == null ? "" : jobs.optJSONObject(i).optString("status");
+            if (RESERVED.equals(s) || POSTING.equals(s) || POSTED.equals(s)) return true;
+        }
+        return false;
+    }
+
+    /** 2.2.192 (review #7): a batch still RESERVED when no send is running was never posted - the POSTING marker is
+     *  saved before txnpost - so the app stopped while it was built or signed. It becomes not-sent (its coins free
+     *  again) and the node's unposted transaction is deleted. Call only when no send runs in this process. */
+    public static int abandonReserved(Node node, Store store) {
+        int n = 0;
+        JSONArray jobs = store.jobs();
+        for (int i = 0; i < jobs.length(); i++) {
+            JSONObject j = jobs.optJSONObject(i);
+            if (j == null || !RESERVED.equals(j.optString("status"))) continue;
+            refuse(node, store, j.optString("id"), "not sent: the app stopped before posting");
+            n++;
+        }
+        return n;
+    }
+
     public static boolean allConfirmed(JSONArray jobs) {
         boolean any = false;
         for (int i = 0; jobs != null && i < jobs.length(); i++) {
