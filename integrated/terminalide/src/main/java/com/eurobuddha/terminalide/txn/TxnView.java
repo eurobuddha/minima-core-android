@@ -602,7 +602,11 @@ public class TxnView extends BaseView {
         }
     }
 
+    /** 2.2.223: set by the PandaMinima host - ids are shown in full, never shortened. */
+    public static volatile boolean sFullIds;
+
     private static String shorten(String hex) {
+        if (sFullIds) return hex;
         return hex.length() > 18 ? hex.substring(0, 12) + "…" + hex.substring(hex.length() - 4) : hex;
     }
 }

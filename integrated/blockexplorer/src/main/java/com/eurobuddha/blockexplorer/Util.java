@@ -16,9 +16,13 @@ public final class Util {
     private Util() {}
 
     /** 0xABCD1234…CDEF — keeps enough of each end to be recognisable. */
+    /** 2.2.223: set by the PandaMinima host - ids are shown in full, never shortened. */
+    public static volatile boolean sFullIds;
+
     public static String shorten(String id) {
         if (id == null) return "";
         String s = id.trim();
+        if (sFullIds) return s;
         if (s.length() <= 20) return s;
         return s.substring(0, 10) + "…" + s.substring(s.length() - 8);
     }

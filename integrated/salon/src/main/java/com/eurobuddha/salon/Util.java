@@ -13,8 +13,12 @@ public final class Util {
         return a != null && a.matches("^(0x[0-9a-fA-F]{64}|Mx[A-Za-z0-9]{40,118})$");
     }
 
+    /** 2.2.223: set by the PandaMinima host - ids are shown in full, never shortened. */
+    public static volatile boolean sFullIds;
+
     public static String shorten(String s) {
         if (s == null) return "";
+        if (sFullIds) return s;
         if (s.length() <= 18) return s;
         return s.substring(0, 8) + ".." + s.substring(s.length() - 6);
     }

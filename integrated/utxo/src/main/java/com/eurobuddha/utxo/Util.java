@@ -36,8 +36,12 @@ public final class Util {
     }
 
     /** Shorten a long hex id/address for display: 0x1234…ABCD */
+    /** 2.2.223: set by the PandaMinima host - ids are shown in full, never shortened. */
+    public static volatile boolean sFullIds;
+
     public static String shorten(String s) {
         if (s == null) return "";
+        if (sFullIds) return s;
         if (s.length() <= 16) return s;
         return s.substring(0, 8) + "…" + s.substring(s.length() - 6);
     }

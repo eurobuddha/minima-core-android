@@ -23,6 +23,15 @@ final class IntegratedApps {
 
     /** Pandamonium's own start-up steps, called from PandamoniumHooks.initialize (moved unchanged). */
     static void initialize(android.content.Context context, android.os.Handler main) {
+        if (com.eurobuddha.minimacore.BuildConfig.PANDAMINIMA) {   // 2.2.223: ids in full, never shortened
+            com.eurobuddha.statenft.Util.sFullIds = true;
+            com.eurobuddha.salon.Util.sFullIds = true;
+            com.eurobuddha.blockexplorer.Util.sFullIds = true;
+            com.eurobuddha.utxo.Util.sFullIds = true;
+            com.eurobuddha.nftwallet.Util.sFullIds = true;
+            com.eurobuddha.terminalide.txn.TxnView.sFullIds = true;
+            com.eurobuddha.terminalide.ide.ScriptsView.sFullIds = true;
+        }
         com.eurobuddha.wallet.MainActivity.installScreenshotPolicy(() ->
                 com.eurobuddha.minimacore.MinimaApplication.screenshotsAllowed(context));
         com.eurobuddha.wallet.EmbeddedWallet.install(() ->

@@ -77,7 +77,11 @@ public class ScriptsView extends BaseView {
         mEmpty.setVisibility(mScripts.isEmpty() ? android.view.View.VISIBLE : android.view.View.GONE);
     }
 
+    /** 2.2.223: set by the PandaMinima host - ids are shown in full, never shortened. */
+    public static volatile boolean sFullIds;
+
     private static String shorten(String addr) {
+        if (sFullIds) return addr;
         return addr.length() > 14 ? addr.substring(0, 10) + "…" + addr.substring(addr.length() - 4) : addr;
     }
 

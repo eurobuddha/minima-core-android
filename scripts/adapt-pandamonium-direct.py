@@ -594,5 +594,8 @@ public final class MinimaNotifyReceiver implements DirectNodeEvents.Listener {
     # 2.2.219: PandaMinima History rows say "Details", not "Unverified" on every row (last).
     spec=importlib.util.spec_from_file_location('review_history_rows',Path(__file__).with_name('adapt-pandamonium-review-history-rows.py'))
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);module.adapt(root)
+    # 2.2.223: PandaMinima shows ids in full in seven bundled apps (last).
+    spec=importlib.util.spec_from_file_location('review_full_ids',Path(__file__).with_name('adapt-pandamonium-review-full-ids.py'))
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);module.adapt(root)
 
 if __name__=='__main__': adapt(Path(sys.argv[1]))

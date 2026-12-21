@@ -21,8 +21,12 @@ public final class Util {
         return amt != null && amt.matches("^[0-9]+(\\.[0-9]+)?$");
     }
 
+    /** 2.2.223: set by the PandaMinima host - ids are shown in full, never shortened. */
+    public static volatile boolean sFullIds;
+
     public static String shorten(String s) {
         if (s == null) return "";
+        if (sFullIds) return s;
         if (s.length() <= 18) return s;
         return s.substring(0, 8) + ".." + s.substring(s.length() - 6);
     }
