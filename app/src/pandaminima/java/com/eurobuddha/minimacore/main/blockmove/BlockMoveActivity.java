@@ -93,9 +93,15 @@ public class BlockMoveActivity extends AppCompatActivity {
     }
     @Override protected void onPause() { super.onPause(); resumed = false; ui.removeCallbacks(poll); ui.removeCallbacks(donePoll); }
 
+    /** 2.2.188: work after the screen closed is dropped (the executor is shut down, never interrupted). */
+    private void background(Runnable r) {
+        try { work.execute(r); } catch (java.util.concurrent.RejectedExecutionException closed) { /* screen gone */ }
+    }
+
     @Override protected void onDestroy() {
         super.onDestroy();
-        work.shutdownNow();
+        // 2.2.188 (review #5): never interrupt a command in flight - an interrupted txnpost may still be posted.
+        work.shutdown();
         chosenPhrase = null; currentBase = null;
     }
 
@@ -116,7 +122,7 @@ public class BlockMoveActivity extends AppCompatActivity {
         if (trading != null) { stop(Language.msg(R.string.l10n_move_trading, trading)); return; }
         busy = true;
         show(R.string.l10n_move_title, Language.msg(R.string.l10n_move_checking));
-        work.execute(() -> {
+        background(() -> {
             CharSequence problem;
             try { problem = check(); }
             catch (Exception e) { problem = Language.msg(R.string.l10n_move_error, String.valueOf(e.getMessage())); }
@@ -253,7 +259,7 @@ public class BlockMoveActivity extends AppCompatActivity {
         final boolean any = chosenAny;
         final MiniData current = currentBase;
         if (phrase == null && !samePhraseAllowed()) { busy = false; stop(samePhraseRefusal()); return; }
-        work.execute(() -> {
+        background(() -> {
             Report r = null; String error = null;
             try {
                 MiniData newBase = phrase == null ? current : BlockMoveKeys.baseSeed(phrase, any);
@@ -348,7 +354,7 @@ public class BlockMoveActivity extends AppCompatActivity {
         busy = true;
         show(R.string.l10n_move_sweep_title, Language.msg(R.string.l10n_move_checking));
         final BlockMoveSweep.Store store = BlockMoveState.store(this);
-        work.execute(() -> {
+        background(() -> {
             BlockMoveSweepPrep p; CharSequence why = null;
             try { p = BlockMoveSweepPrep.read(NODE, store.jobs()); }
             catch (Exception e) { p = null; why = Language.msg(R.string.l10n_move_error, String.valueOf(e.getMessage())); }
@@ -400,7 +406,7 @@ public class BlockMoveActivity extends AppCompatActivity {
         final BlockMoveSweep.Store store = BlockMoveState.store(this);
         BlockMoveState.stage(this, BlockMoveState.SWEEPING);
         show(R.string.l10n_move_sweep_title, Language.msg(R.string.l10n_move_sweep_sending, "1", String.valueOf(p.plan.batches.size())));
-        work.execute(() -> {
+        background(() -> {
             String stopped = null;
             long stamp = System.currentTimeMillis();
             for (int i = 0; i < p.plan.batches.size(); i++) {
@@ -437,7 +443,7 @@ public class BlockMoveActivity extends AppCompatActivity {
         busy = true;
         final BlockMoveSweep.Store store = BlockMoveState.store(this);
         final boolean swept = BlockMoveState.SWEPT.equals(BlockMoveState.stage(this));
-        work.execute(() -> {
+        background(() -> {
             BlockMoveSweepPrep rest = null;
             try {
                 BlockMoveSweep.follow(NODE, store);
@@ -519,7 +525,7 @@ public class BlockMoveActivity extends AppCompatActivity {
         if (busy) return;
         busy = true;
         final BlockMoveSweep.Store store = BlockMoveState.store(this);
-        work.execute(() -> {
+        background(() -> {
             List<String> released = new ArrayList<>();
             JSONArray jobs = store.jobs();
             for (int i = 0; i < jobs.length(); i++) {
@@ -563,7 +569,7 @@ public class BlockMoveActivity extends AppCompatActivity {
             busy = true;
             Language.setText(note, Language.msg(R.string.l10n_move_rebuild_checking));
             final String dest = BlockMoveState.destination(this);
-            work.execute(() -> {
+            background(() -> {
                 String eth = null; boolean match = false; String problem = null;
                 try {
                     MiniData base = BlockMoveKeys.baseSeed(phrase, asTyped);
@@ -586,7 +592,7 @@ public class BlockMoveActivity extends AppCompatActivity {
     private void rebuildConfirm(String ethExpected) {
         if (busy) return;
         busy = true;
-        work.execute(() -> {
+        background(() -> {
             long tip = 0;
             try { tip = Long.parseLong(response("block").optString("block", "0")); } catch (Exception ignored) { }
             // 2.2.178: the sweep signed with the classic keys. Keeping the phrase is checked again on the figures as
@@ -674,7 +680,7 @@ public class BlockMoveActivity extends AppCompatActivity {
         final String dest = BlockMoveState.destination(this);
         final String keetsBefore = BlockMoveState.before(this, "keets"), maxBefore = BlockMoveState.before(this, "max"),
                 ethBefore = BlockMoveState.before(this, "eth");
-        work.execute(() -> {
+        background(() -> {
             Done d = new Done();
             try {
                 d.ready = com.eurobuddha.minimacore.main.backup.NodeKeys.read().ready

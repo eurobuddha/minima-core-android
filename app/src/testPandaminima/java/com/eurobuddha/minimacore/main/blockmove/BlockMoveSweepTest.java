@@ -178,7 +178,7 @@ public class BlockMoveSweepTest {
         Fake node = happy(list(DEST, "0x00", "1", null, C1));
         Function<String, JSONObject> base = node.answer;
         node.answer = c -> {
-            if (c.startsWith("txnpost")) { try { return new JSONObject().put("status", false).put("error", "TxPoW size too large.. 70000/65536"); } catch (Exception e) { throw new IllegalStateException(e); } }
+            if (c.startsWith("txnpost")) { try { return new JSONObject().put("command", "txnpost").put("status", false).put("error", "TxPoW size too large.. 70000/65536"); } catch (Exception e) { throw new IllegalStateException(e); } }
             return base.apply(c);
         };
         assertEquals(BlockMoveSweep.REFUSED, BlockMoveSweep.send(node, store, batch(false, "0x00", coin(C1, "0x00", "1", null)), "bm", DEST, 1).status);
@@ -194,6 +194,20 @@ public class BlockMoveSweepTest {
         assertFalse(n2.ran("txndelete"));
         assertEquals(Set.of(C1.toLowerCase()), BlockMoveSweep.activeCoins(s2.jobs()));
         assertFalse(BlockMoveSweep.allConfirmed(s2.jobs()));
+
+        // 2.2.188: an interrupted call (no "command": not the node's reply) is UNKNOWN - the post may still run
+        Mem s4 = new Mem();
+        Fake n4 = happy(list(DEST, "0x00", "1", null, C1));
+        Function<String, JSONObject> b4 = n4.answer;
+        n4.answer = c -> {
+            if (!c.startsWith("txnpost")) return b4.apply(c);
+            try { return new JSONObject().put("status", false).put("error", "java.lang.InterruptedException"); }
+            catch (Exception e) { throw new IllegalStateException(e); }
+        };
+        assertEquals(BlockMoveSweep.POSTING, BlockMoveSweep.send(n4, s4, batch(false, "0x00", coin(C1, "0x00", "1", null)), "bm", DEST, 1).status);
+        assertEquals(BlockMoveSweep.POSTING, s4.only().optString("status"));
+        assertFalse(n4.ran("txndelete"));
+        assertEquals(Set.of(C1.toLowerCase()), BlockMoveSweep.activeCoins(s4.jobs()));
 
         // a receipt for another transaction is not a receipt
         Mem s3 = new Mem();

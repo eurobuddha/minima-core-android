@@ -202,8 +202,13 @@ public final class BlockMoveSweep {
         try { post = node.run("txnpost id:" + txnId); }
         catch (RuntimeException e) { return new Result(POSTING, null, "no answer from txnpost"); }
         if (post == null) return new Result(POSTING, null, "no answer from txnpost");
-        if (Boolean.FALSE.equals(post.opt("status")) && !post.has("response"))
+        // 2.2.188 (review #5): only the node's own reply is a refusal. Every node reply names its command (minima.jar
+        // Command.getJSONReply); an interrupted or failed call (screen closed, node stopping) is {status:false, error}
+        // without it, and the post may still run on the node's command thread: that is UNKNOWN, not "not sent".
+        if (Boolean.FALSE.equals(post.opt("status")) && !post.has("response")) {
+            if (!post.has("command")) return new Result(POSTING, null, "txnpost: " + error(post));
             return refuse(node, store, txnId, "txnpost: " + error(post));
+        }
         String txpow;
         try { txpow = BlockMoveSweepBridge.receiptId(tx, post); }
         catch (RuntimeException e) { return new Result(POSTING, null, "txnpost reply does not match the signed transaction"); }
