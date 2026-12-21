@@ -95,7 +95,13 @@ public class OnboardingActivity extends AppCompatActivity {
             // 2.2.179: a wipe that was cut short (the app stopped while it deleted) is finished here, before any node
             // starts: the node folder is the app's files folder (MinimaService "-data").
             if (!com.eurobuddha.minimacore.main.blockmove.BlockMoveState.wipeFinished(this)) {
-                org.minima.utils.MiniFile.deleteFileOrFolder(getFilesDir().getAbsolutePath(), getFilesDir());
+                // 2.2.197 (review #4): the folder the wipe was deleting (the node's, files/1.1), not the whole files
+                // folder - MAX# chats live beside it in files/maxchat and are kept; the keets key goes back in.
+                String dir = getSharedPreferences("pandaminima_blockmove", MODE_PRIVATE).getString("wipeDir", "");
+                java.io.File node = dir.isEmpty() ? new java.io.File(getFilesDir(), org.minima.system.params.GlobalParams.MINIMA_BASE_VERSION) : new java.io.File(dir);
+                if (node.getAbsolutePath().startsWith(getFilesDir().getAbsolutePath() + java.io.File.separator))
+                    org.minima.utils.MiniFile.deleteFileOrFolder(node.getAbsolutePath(), node);
+                com.eurobuddha.minimacore.main.MainActivity.returnKeetsIdentity(this);
                 com.eurobuddha.minimacore.main.MainActivity.wipeAppState(this);   // 2.2.187: pairings, RPC, extra params
                 com.eurobuddha.minimacore.main.blockmove.BlockMoveState.wipeFinishedNow(this);
             }

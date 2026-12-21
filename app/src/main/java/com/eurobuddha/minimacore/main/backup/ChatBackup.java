@@ -273,9 +273,11 @@ public final class ChatBackup {
 
     // ---- files --------------------------------------------------------------------------------
 
-    /** = GeneralParams.DATA_FOLDER/keets/keypair: the node runs with -data getFilesDir(). */
-    static File keypairFile(Context c) {
-        return new File(new File(c.getFilesDir(), "keets"), "keypair");
+    /** = GeneralParams.DATA_FOLDER/keets/keypair. The node runs with -data getFilesDir() and keeps its data one folder
+     *  down, in getFilesDir()/1.1 (minima.jar: DATA_FOLDER = -data + "/" + GlobalParams.MINIMA_BASE_VERSION). 2.2.197
+     *  (emulator, 21 Dec 2026): this said getFilesDir()/keets/keypair, which does not exist - backups had no keets key. */
+    public static File keypairFile(Context c) {
+        return new File(new File(new File(c.getFilesDir(), org.minima.system.params.GlobalParams.MINIMA_BASE_VERSION), "keets"), "keypair");
     }
 
     /** Only the names this format writes; anything else (or a path escape) rejects the file. */

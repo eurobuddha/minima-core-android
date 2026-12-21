@@ -947,17 +947,52 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
         // middle comes back on the restore screens (which finish the wipe) and never starts a node on half a folder.
         boolean move = blockMoveConverting();
         if (move) {
-            getSharedPreferences(BLOCKMOVE_PREFS, MODE_PRIVATE).edit().putString("wipe", "started").commit();
+            // 2.2.197 (review #4): the move keeps the chat address. The keets key lives in the node folder this wipe
+            // deletes, so it is set aside first and put back after; the folder is recorded for a wipe cut short.
+            keepKeetsIdentity(this);
+            getSharedPreferences(BLOCKMOVE_PREFS, MODE_PRIVATE).edit().putString("wipe", "started")
+                    .putString("wipeDir", GeneralParams.BASE_FILE_FOLDER).commit();
             getSharedPreferences("main_prefs", MODE_PRIVATE).edit().putBoolean("SEED_SET", false).commit();
         }
 
         MiniFile.deleteFileOrFolder(GeneralParams.BASE_FILE_FOLDER, new File(GeneralParams.BASE_FILE_FOLDER));
+        if (move) returnKeetsIdentity(this);
 
         wipeAppState(this);
         if (move) getSharedPreferences(BLOCKMOVE_PREFS, MODE_PRIVATE).edit().putString("wipe", "done").commit();
         // 2.2.187, PandaMinima: a Reset that is not the move's own wipe ends any move of the wiped wallet. Its plan,
         // journal and destination belonged to that wallet; kept, a different wallet restored later resumed them.
         else if (BuildConfig.PANDAMINIMA) getSharedPreferences(BLOCKMOVE_PREFS, MODE_PRIVATE).edit().clear().commit();
+    }
+
+    private static File keptKeets(android.content.Context c) { return new File(c.getNoBackupFilesDir(), "blockmove_keets_keypair"); }
+
+    /** 2.2.197: the keets key (the chat address) out of the node folder before the move's wipe. Copies, then the copy
+     *  is the one that counts: a failed copy leaves the original where it is and the wipe goes on (logged). */
+    public static void keepKeetsIdentity(android.content.Context c){
+        try{
+            File key = com.eurobuddha.minimacore.main.backup.ChatBackup.keypairFile(c);
+            if (!key.isFile() || key.length() != 32) return;
+            File tmp = new File(c.getNoBackupFilesDir(), "blockmove_keets_keypair.tmp");
+            java.nio.file.Files.copy(key.toPath(), tmp.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            if (!tmp.renameTo(keptKeets(c))) throw new java.io.IOException("rename");
+        }catch(Exception exc){
+            logger.log("Move: could not set the keets key aside : "+exc);
+        }
+    }
+
+    /** Puts a kept keets key back into the (new) node folder, then forgets the kept copy. Safe to run twice. */
+    public static void returnKeetsIdentity(android.content.Context c){
+        File kept = keptKeets(c);
+        if (!kept.isFile()) return;
+        try{
+            File key = com.eurobuddha.minimacore.main.backup.ChatBackup.keypairFile(c);
+            if (!key.getParentFile().isDirectory() && !key.getParentFile().mkdirs()) throw new java.io.IOException("mkdirs");
+            java.nio.file.Files.copy(kept.toPath(), key.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            if (key.length() == 32) kept.delete();
+        }catch(Exception exc){
+            logger.log("Move: could not put the keets key back : "+exc);
+        }
     }
 
     /** Everything a wipe resets outside the node folder. 2.2.187: one method, so the move's restore screen, which
