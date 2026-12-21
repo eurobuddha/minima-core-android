@@ -90,6 +90,8 @@ import java.util.List;
 
 /** Minima Mail — on-chain email. Drawer + folders + subjects; bubbles inside a conversation. */
 public class MainActivity extends AppCompatActivity {
+    /** 2.2.224: set by the PandaMinima host - mail addresses wrap, never cut to one line. */
+    public static volatile boolean sFullIds;
 
     private final java.util.Set<AlertDialog> languageDialogs = new java.util.HashSet<>();
     private final java.util.Map<PopupMenu, java.util.Map<android.view.MenuItem, CharSequence>> languageMenus = new java.util.LinkedHashMap<>();
@@ -818,7 +820,7 @@ public class MainActivity extends AppCompatActivity {
             nm.setTextColor(Design.DIM);
             nm.setTextSize(11f);
             nm.setTypeface(Typeface.DEFAULT);
-            nm.setSingleLine(true); nm.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            if (!sFullIds) { nm.setSingleLine(true); nm.setEllipsize(android.text.TextUtils.TruncateAt.END); }
             nm.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             TextView time = new TextView(MainActivity.this);
             Language.setText(time, rel(t.date)); time.setTextColor(Design.DIM); time.setTextSize(11f);
@@ -1091,7 +1093,7 @@ public class MainActivity extends AppCompatActivity {
         TextView sub = new TextView(this);
         Language.setText(sub, subject.isEmpty() || unnamed ? address : otherName + " · " + address);
         sub.setTextColor(Design.DIM); sub.setTextSize(10.5f); sub.setTypeface(Typeface.MONOSPACE);
-        sub.setSingleLine(true); sub.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        if (!sFullIds) { sub.setSingleLine(true); sub.setEllipsize(android.text.TextUtils.TruncateAt.END); }
         sub.setOnClickListener(v -> { copy(address, Language.msg(l10n_mail_address_clipboard)); toast(Language.msg(l10n_mail_address_copied)); });
         tcol.addView(nm); tcol.addView(sub);
         head.addView(tcol);

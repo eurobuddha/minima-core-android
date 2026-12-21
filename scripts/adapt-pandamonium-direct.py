@@ -597,5 +597,8 @@ public final class MinimaNotifyReceiver implements DirectNodeEvents.Listener {
     # 2.2.223: PandaMinima shows ids in full in seven bundled apps (last).
     spec=importlib.util.spec_from_file_location('review_full_ids',Path(__file__).with_name('adapt-pandamonium-review-full-ids.py'))
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);module.adapt(root)
+    # 2.2.224: PandaMinima Mail addresses wrap instead of being cut to one line (last).
+    spec=importlib.util.spec_from_file_location('review_mail_full_address',Path(__file__).with_name('adapt-pandamonium-review-mail-full-address.py'))
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);module.adapt(root)
 
 if __name__=='__main__': adapt(Path(sys.argv[1]))
