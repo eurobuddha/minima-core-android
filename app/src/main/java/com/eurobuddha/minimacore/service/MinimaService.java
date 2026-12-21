@@ -642,6 +642,9 @@ public class MinimaService extends Service {
             // Receivers first, here: once onDestroy has returned Android drops a service's receivers itself, and
             // unregistering one again threw on the main thread (emulator, 2.2.200).
             releaseReceivers();
+            // 2.2.212 (battery audit #11): the save keeps the CPU awake on a capped lock, never the untimed one - a quit
+            // that never returns cannot hold the phone awake for good.
+            if (mNodeWake != null) mNodeWake.shuttingDown();
             final Minima node = minima;
             new Thread(() -> {
                 quitNode(node);

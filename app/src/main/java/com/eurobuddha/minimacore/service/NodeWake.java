@@ -100,6 +100,17 @@ final class NodeWake implements BatteryPolicy.Listener {
         if (mMining.isHeld()) mMining.release();
     }
 
+    /** 2.2.212: the node is saving and stopping. The policy lock (untimed) gives way to a capped one for the save; no
+     *  more windows are scheduled. {@link #stop} still releases everything when the teardown finishes. */
+    static final long SHUTDOWN_MAX_MS = 3 * 60_000;
+    synchronized void shuttingDown() {
+        BatteryPolicy.removeListener(this);
+        mUi.removeCallbacks(mWindowCheck);
+        alarms().cancel(mWindowIntent);
+        mWindow.acquire(SHUTDOWN_MAX_MS);
+        if (mLock.isHeld()) mLock.release();
+    }
+
     /** From the node's MINING event. */
     void mining(boolean zStarting) {
         if (zStarting) mMining.acquire(MINING_MAX_MS);
