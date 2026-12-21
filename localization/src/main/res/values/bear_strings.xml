@@ -2678,6 +2678,7 @@
     <string name="l10n_eth_wallet_no_address" formatted="false">"No address yet"</string>
     <string name="l10n_eth_wallet_no_tx" formatted="false">"No transaction sent from this device yet"</string>
     <string name="l10n_eth_wallet_rpc_fallback" formatted="false">"Falls back to public keyless nodes automatically if this one fails."</string>
+    <string name="l10n_eth_wallet_rpc_https" formatted="false">"The node address must start with https:// - it was not saved."</string>
     <string name="l10n_eth_wallet_save" formatted="false">"Save"</string>
     <string name="l10n_eth_wallet_default" formatted="false">"Default"</string>
     <string name="l10n_eth_wallet_switch_body" formatted="false">"Re-derive from the node, or import a different key. (This doesn\'t move funds.)"</string>

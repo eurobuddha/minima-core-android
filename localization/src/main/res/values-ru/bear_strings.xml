@@ -2702,6 +2702,7 @@
     <string name="l10n_eth_wallet_no_address" formatted="false">"Адреса ещё нет"</string>
     <string name="l10n_eth_wallet_no_tx" formatted="false">"С этого устройства ещё не отправляли транзакции"</string>
     <string name="l10n_eth_wallet_rpc_fallback" formatted="false">"При сбое автоматически используются публичные узлы без API-ключей."</string>
+    <string name="l10n_eth_wallet_rpc_https" formatted="false">"Адрес узла должен начинаться с https:// - он не сохранён."</string>
     <string name="l10n_eth_wallet_save" formatted="false">"Сохранить"</string>
     <string name="l10n_eth_wallet_default" formatted="false">"По умолчанию"</string>
     <string name="l10n_eth_wallet_switch_body" formatted="false">"Заново получить ключ из узла или импортировать другой. Средства не перемещаются."</string>

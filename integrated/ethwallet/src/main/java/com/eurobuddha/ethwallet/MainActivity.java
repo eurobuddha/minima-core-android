@@ -695,7 +695,9 @@ public class MainActivity extends AppCompatActivity implements NodeApi.PairingLi
                     onUi(() -> toast(Language.msg(l10n_eth_wallet_high_gas, rpcHost(), gl))); return;
                 }
                 final BigInteger gasLimitF = gasLimit, baseGp = gp;
-                onUi(() -> showConfirm(sym, to, normalised, isEth, txTo, data, value, gasLimitF, baseGp, context));
+                // 2.2.209: the amount that is signed - typed, floored to the token's decimals - not the typed text.
+                final String signedAmount = new BigDecimal(raw, decimals).stripTrailingZeros().toPlainString();
+                onUi(() -> showConfirm(sym, to, signedAmount, isEth, txTo, data, value, gasLimitF, baseGp, context));
             } catch (Exception e) {
                 onUi(() -> toast(Language.msg(l10n_eth_wallet_prepare_failed, EthMessages.error(e))));
             }
@@ -909,7 +911,7 @@ public class MainActivity extends AppCompatActivity implements NodeApi.PairingLi
         box.addView(note);
         languageDialog().setTitle(Language.msg(l10n_eth_wallet_rpc_endpoint))
                 .setView(wrapScroll(box))
-                .setPositiveButton(Language.msg(l10n_eth_wallet_save), (d, w) -> { modalOpen = false; String u = in.getText().toString().trim(); if (!u.isEmpty()) { prefs.edit().putString("rpc", u).apply(); rpc = new EthRpc(u); refresh(); } })
+                .setPositiveButton(Language.msg(l10n_eth_wallet_save), (d, w) -> { modalOpen = false; String u = in.getText().toString().trim(); if (!u.isEmpty() && !u.toLowerCase(java.util.Locale.ROOT).startsWith("https://")) { toast(Language.msg(l10n_eth_wallet_rpc_https)); return; } if (!u.isEmpty()) { prefs.edit().putString("rpc", u).apply(); rpc = new EthRpc(u); refresh(); } })
                 .setNeutralButton(Language.msg(l10n_eth_wallet_default), (d, w) -> { modalOpen = false; prefs.edit().remove("rpc").apply(); rpc = new EthRpc(net.defaultRpc); refresh(); })
                 .setNegativeButton(Language.msg(l10n_eth_wallet_cancel), null)
                 .setOnDismissListener(d -> modalOpen = false)

@@ -518,8 +518,9 @@ android {
         // 2.2.206: PandaMinima - a node backup or key-lock password being set needs 8+ characters (rules out "minima"); unlock and restore take any old one.
         // 2.2.207: no update is offered (menu item, automatic check) while no release certificate is pinned - PandaMinima until the new key exists.
         // 2.2.208: PandaMinima Wallet tab ETH page - token balances keyed by contract (full contract shown), an imported key is not asked to set up, and after a wallet change the old address is not shown until the ETH Wallet re-checks it.
-        versionCode 478
-        versionName "2.2.208"
+        // 2.2.209: ETH Wallet - the send confirmation shows the signed amount (floored to the token's decimals), and a non-https node address is refused with a message instead of silently ignored.
+        versionCode 479
+        versionName "2.2.209"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.

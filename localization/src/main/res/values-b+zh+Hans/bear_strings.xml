@@ -2666,6 +2666,7 @@
     <string name="l10n_eth_wallet_no_address" formatted="false">"尚无地址"</string>
     <string name="l10n_eth_wallet_no_tx" formatted="false">"此设备尚未发送交易"</string>
     <string name="l10n_eth_wallet_rpc_fallback" formatted="false">"如果此节点失败，将自动切换到无需 API 密钥的公共节点。"</string>
+    <string name="l10n_eth_wallet_rpc_https" formatted="false">"节点地址必须以 https:// 开头，未保存。"</string>
     <string name="l10n_eth_wallet_save" formatted="false">"保存"</string>
     <string name="l10n_eth_wallet_default" formatted="false">"默认"</string>
     <string name="l10n_eth_wallet_switch_body" formatted="false">"从节点重新派生，或导入其他密钥。（不会转移资金。）"</string>

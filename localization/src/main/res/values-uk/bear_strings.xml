@@ -2702,6 +2702,7 @@
     <string name="l10n_eth_wallet_no_address" formatted="false">"Адреси ще немає"</string>
     <string name="l10n_eth_wallet_no_tx" formatted="false">"З цього пристрою ще не надсилали транзакції"</string>
     <string name="l10n_eth_wallet_rpc_fallback" formatted="false">"У разі збою автоматично використовуються публічні вузли без API-ключів."</string>
+    <string name="l10n_eth_wallet_rpc_https" formatted="false">"Адреса вузла має починатися з https:// - її не збережено."</string>
     <string name="l10n_eth_wallet_save" formatted="false">"Зберегти"</string>
     <string name="l10n_eth_wallet_default" formatted="false">"Типово"</string>
     <string name="l10n_eth_wallet_switch_body" formatted="false">"Заново отримати ключ із вузла або імпортувати інший. Кошти не переміщуються."</string>

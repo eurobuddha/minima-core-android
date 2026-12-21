@@ -588,5 +588,8 @@ public final class MinimaNotifyReceiver implements DirectNodeEvents.Listener {
     # 2.2.34: the Dexicon tab (host-node mode, DirectLink) replaces the built-in AtomiX, PandaPools and PandaDEX.
     spec=importlib.util.spec_from_file_location('dexicon_host',Path(__file__).with_name('adapt-pandamonium-dexicon.py'))
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);module.adapt(root)
+    # 2.2.209: the ETH Wallet shows the signed amount and refuses a non-https node address (last: after every ETH script).
+    spec=importlib.util.spec_from_file_location('review_eth_truth',Path(__file__).with_name('adapt-pandamonium-review-eth-truth.py'))
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);module.adapt(root)
 
 if __name__=='__main__': adapt(Path(sys.argv[1]))
