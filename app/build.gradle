@@ -529,8 +529,9 @@ android {
         // 2.2.217: PandaMinima - Reset Minima deletes the node folder off the main thread, with the shutdown dialog up until it is done.
         // 2.2.218: PandaMinima restore - the archive key check can be cancelled (it held the restore screen until it finished).
         // 2.2.219: PandaMinima History - rows say "Details" (the on-chain check is in the detail view), not "Unverified" on every row.
-        versionCode 489
-        versionName "2.2.219"
+        // 2.2.220: PandaMinima battery screen - opening it no longer re-reads a Keets switch that is saved but not yet restarted (it flipped the running node's DHT mode).
+        versionCode 490
+        versionName "2.2.220"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.

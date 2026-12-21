@@ -598,7 +598,8 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
 
     /** Battery profile picker (three-dot menu). Every profile keeps validating blocks and posting txns. */
     private void showBatteryDialog() {
-        com.eurobuddha.minimacore.service.BatteryPolicy.load(this);
+        if (BuildConfig.PANDAMINIMA) com.eurobuddha.minimacore.service.BatteryPolicy.loadChoices(this);   // 2.2.220
+        else com.eurobuddha.minimacore.service.BatteryPolicy.load(this);
         int pad = (int) (20 * getResources().getDisplayMetrics().density);
         android.widget.LinearLayout box = new android.widget.LinearLayout(this);
         box.setOrientation(android.widget.LinearLayout.VERTICAL);

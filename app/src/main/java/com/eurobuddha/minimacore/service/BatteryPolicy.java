@@ -51,6 +51,18 @@ public final class BatteryPolicy {
         try { sDhtRelay = DhtRelay.valueOf(p.getString(KEY_DHT_RELAY, DhtRelay.ALWAYS.name())); }
         catch (Exception e) { sDhtRelay = DhtRelay.ALWAYS; }
         sKeets = com.eurobuddha.minimacore.main.StartupMode.keetsEnabled(p);
+        sKeetsLoaded = true;
+    }
+
+    private static volatile boolean sKeetsLoaded;
+
+    /** 2.2.220 (battery review #7): the screens' reload. The battery choices are read again, but the Keets switch stays
+     *  what the running node was started with: a switch saved in Startup Params and not yet restarted changed the DHT
+     *  mode of a node that is still running without it. */
+    public static void loadChoices(Context zCtx) {
+        boolean keets = sKeets, loaded = sKeetsLoaded;
+        load(zCtx);
+        if (loaded) sKeets = keets;
     }
 
     /** The Keets transport switch (Startup Params). Off: there is no DHT, so nothing relays. */
