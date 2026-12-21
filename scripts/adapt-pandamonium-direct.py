@@ -600,5 +600,8 @@ public final class MinimaNotifyReceiver implements DirectNodeEvents.Listener {
     # 2.2.224: PandaMinima Mail addresses wrap instead of being cut to one line (last).
     spec=importlib.util.spec_from_file_location('review_mail_full_address',Path(__file__).with_name('adapt-pandamonium-review-mail-full-address.py'))
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);module.adapt(root)
+    # 2.2.225: PandaMinima NFT Wallet coin state values in full (last).
+    spec=importlib.util.spec_from_file_location('review_nft_state',Path(__file__).with_name('adapt-pandamonium-review-nft-state.py'))
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);module.adapt(root)
 
 if __name__=='__main__': adapt(Path(sys.argv[1]))

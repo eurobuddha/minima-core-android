@@ -74,7 +74,8 @@ public final class CoinDetailDialog {
             for (String[] s : c.state) {
                 String port = s[0], data = s[1] == null ? "" : s[1];
                 boolean embedded = EMBED.matcher(data).matches() && data.length() > 8;
-                CharSequence shown = data.length() > 120 ? data.substring(0, 117) + "…" : data;
+                CharSequence shown = data.length() > 120 && !(Util.sFullIds && !embedded && data.length() <= 4096)   // 2.2.225: PandaMinima - whole values
+                        ? data.substring(0, 117) + "…" : data;
                 addCopyKv(act, box, Language.join(Language.msg(l10n_nft_wallet_port, port), embedded ? Language.join("  ·  ", Language.msg(l10n_nft_wallet_embedded_image)) : ""), shown, data);
 
                 if (embedded) {
