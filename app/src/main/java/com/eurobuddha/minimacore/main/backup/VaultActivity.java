@@ -61,6 +61,11 @@ public class VaultActivity extends AppCompatActivity {
     private boolean busy;
     /** False until the first `vault` reply lands, so "empty" is not mistaken for "no phrase". */
     private boolean loaded;
+    /** 2.2.204, PandaMinima: the device credential was confirmed; show the phrase once the re-read lands. */
+    private boolean revealAfterRead;
+    private final androidx.activity.result.ActivityResultLauncher<Intent> credential = registerForActivityResult(
+            new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
+            r -> revealAfterRead = r.getResultCode() == RESULT_OK);
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -133,6 +138,7 @@ public class VaultActivity extends AppCompatActivity {
                             ? Language.msg(l10n_vault_locked)
                             : Language.msg(l10n_vault_unlocked));
                     buildActions();
+                    if (revealAfterRead) { revealAfterRead = false; if (!currentPhrase.isEmpty()) showPhrase(); }
                 });
             }
         });
@@ -162,6 +168,21 @@ public class VaultActivity extends AppCompatActivity {
                     : Language.msg(l10n_vault_no_phrase));
             return;
         }
+        if (com.eurobuddha.minimacore.BuildConfig.PANDAMINIMA) {
+            // 2.2.204 (trust review #15): the phrase is the whole wallet - the phone's own PIN, pattern or fingerprint
+            // first, as the ETH Wallet asks before its key export. A phone with no screen lock has nothing to ask.
+            android.app.KeyguardManager km = (android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+            Intent ask = km == null || !km.isDeviceSecure() ? null
+                    : km.createConfirmDeviceCredentialIntent(Language.text(this, l10n_vault_show_seed), null);
+            if (ask != null) {
+                try { credential.launch(ask); return; }
+                catch (android.content.ActivityNotFoundException ignored) { }
+            }
+        }
+        showPhrase();
+    }
+
+    private void showPhrase() {
         phrase.setText(currentPhrase);
         // The seed is shown too because wiping the keys requires handing it back.
         seed.setText(currentSeed);
