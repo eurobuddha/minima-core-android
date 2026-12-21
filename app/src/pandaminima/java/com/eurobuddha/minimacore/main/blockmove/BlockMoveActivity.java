@@ -369,6 +369,7 @@ public class BlockMoveActivity extends AppCompatActivity {
     }
 
     private void confirmSweep(BlockMoveSweepPrep p) {
+        pauseFollow();   // 2.2.202 (review): the watcher's 20 s redraw must not replace this screen
         if (p.stopReason == BlockMoveSweepPrep.NOT_SYNCED) { stop(Language.msg(R.string.l10n_move_not_synced, Language.stamp(p.tipMillis, "yMMMdHms"))); return; }
         if (p.stopReason == BlockMoveSweepPrep.SCRIPT_COINS) { stop(Language.msg(R.string.l10n_move_script_coins, p.detail)); return; }
         if (p.stopReason == BlockMoveSweepPrep.YOUNG) { stop(Language.msg(R.string.l10n_move_sweep_young)); return; }
@@ -473,6 +474,7 @@ public class BlockMoveActivity extends AppCompatActivity {
             ui.post(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 busy = false;
+                if (!following) return;   // 2.2.202: another screen took over while this read ran
                 JSONArray jobs = store.jobs();
                 if (fr != null && fr.stopReason == BlockMoveSweepPrep.OK && fr.plan.batches.isEmpty()
                         && fr.totals.notMovable.isEmpty()) BlockMoveState.stage(this, BlockMoveState.SWEPT);
@@ -536,6 +538,9 @@ public class BlockMoveActivity extends AppCompatActivity {
     }
 
     private boolean hasButtons() { return options.getChildCount() > 1; }
+
+    /** 2.2.202: another screen of the move is showing - the watcher stops redrawing until follow() shows it again. */
+    private void pauseFollow() { following = false; ui.removeCallbacks(poll); }
 
     /** 2.2.199 (review #3): posted batches whose coins have left the old addresses (read in refreshFollow). */
     private volatile List<String> goneIds = new ArrayList<>();
@@ -833,6 +838,7 @@ public class BlockMoveActivity extends AppCompatActivity {
     // ---- view helpers (as OnboardingActivity) ------------------------------------------------------------------
 
     private void stop(CharSequence why) {
+        pauseFollow();
         show(R.string.l10n_move_title, why);
         button(true, android.R.string.ok, v -> finish());
     }

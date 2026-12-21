@@ -655,7 +655,8 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
             com.eurobuddha.minimacore.service.BatteryPolicy.Profile p = sel == null
                     ? com.eurobuddha.minimacore.service.BatteryPolicy.profile()
                     : (com.eurobuddha.minimacore.service.BatteryPolicy.Profile) sel.getTag();
-            com.eurobuddha.minimacore.service.BatteryPolicy.DhtRelay relay = dhtPlugged.isChecked()
+            // 2.2.202 (review): with keets off there is no relay - the node is never kept awake by one.
+            com.eurobuddha.minimacore.service.BatteryPolicy.DhtRelay relay = !com.eurobuddha.minimacore.service.BatteryPolicy.keets() || dhtPlugged.isChecked()
                     ? com.eurobuddha.minimacore.service.BatteryPolicy.DhtRelay.PLUGGED
                     : dhtWifi.isChecked() ? com.eurobuddha.minimacore.service.BatteryPolicy.DhtRelay.WIFI_OR_PLUGGED
                     : com.eurobuddha.minimacore.service.BatteryPolicy.DhtRelay.ALWAYS;
@@ -665,7 +666,8 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
         };
         group.setOnCheckedChangeListener((g, id) -> {
             android.view.View sel = g.findViewById(id);
-            if (sel != null) {   // every change here is the user's: the saved choice was set before this listener
+            if (sel != null && com.eurobuddha.minimacore.service.BatteryPolicy.keets()) {   // every change here is the user's: the saved choice was set before this listener.
+                // 2.2.202 (review): with keets off the relay rows are hidden, so a level never changes them unseen.
                 com.eurobuddha.minimacore.service.BatteryPolicy.DhtRelay r = com.eurobuddha.minimacore.service.BatteryPolicy
                         .relayFor((com.eurobuddha.minimacore.service.BatteryPolicy.Profile) sel.getTag());
                 (r == com.eurobuddha.minimacore.service.BatteryPolicy.DhtRelay.PLUGGED ? dhtPlugged
