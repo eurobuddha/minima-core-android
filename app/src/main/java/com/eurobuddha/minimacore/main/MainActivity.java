@@ -316,6 +316,23 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
         } catch (ReflectiveOperationException e) { logger.log("Move follow unavailable: " + e); }
     }
 
+    /** 2.2.203, PandaMinima: a staged chat restore that failed at the node start is told once, with the way to retry. */
+    private void chatRestoreFailed() {
+        if (!BuildConfig.PANDAMINIMA) return;
+        android.content.SharedPreferences p = getSharedPreferences("main_prefs", MODE_PRIVATE);
+        String why = p.getString(com.eurobuddha.minimacore.main.backup.ChatBackup.FAILED_PREF, null);
+        int title = getResources().getIdentifier("l10n_chat_restore_failed", "string", getPackageName());
+        int body = getResources().getIdentifier("l10n_chat_restore_failed_body", "string", getPackageName());
+        if (why == null || title == 0 || body == 0) return;
+        p.edit().remove(com.eurobuddha.minimacore.main.backup.ChatBackup.FAILED_PREF).apply();
+        new LanguageDialog(this).setTitle(Language.msg(title))
+                .setMessage(Language.msg(body, why))
+                .setPositiveButton(Language.msg(l10n_chatbak_title), (d, w) -> startActivity(new android.content.Intent(this,
+                        com.eurobuddha.minimacore.main.backup.ChatBackupActivity.class)))
+                .setNegativeButton(Language.msg(l10n_common_ok), null)
+                .show();
+    }
+
     /** After the restore: once per process, the move's post-check opens by itself. */
     private void blockMoveCheckAfterRestore() {
         if (sBlockMoveChecked || sBlockMoveWiping || !blockMoveConverting() || !getSharedPreferences("main_prefs", MODE_PRIVATE).getBoolean("SEED_SET", false)) return;
@@ -476,6 +493,7 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
         refreshTradingTab();   // Dexicon may have been switched Off / On in the Apps tab
         blockMoveCheckAfterRestore();
         blockMoveFollow();
+        chatRestoreFailed();
         // ViewPager restores its selected page after onStart during recreation.
         if (BuildConfig.INTEGRATED && mMainAdapter != null) {
             mMainAdapter.setHostVisible(hostVisible, mMainPager.getCurrentItem());

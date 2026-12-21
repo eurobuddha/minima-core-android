@@ -154,4 +154,6 @@
     <string name="l10n_move_stay_behind">"These coins stay where they are. The node lists them because they mention one of your addresses, but no key of this wallet controls them:\n\n%1$s"</string>
     <string name="l10n_move_inputs_gone" formatted="false">"My coins have left the old addresses"</string>
     <string name="l10n_move_inputs_gone_body">"A sent batch is still waiting, but none of its coins is unspent at your old addresses any more. The node can no longer prove it on chain: that proof is only kept for about a day of blocks.\n\nContinue only if you sent nothing else from this wallet meanwhile. After the rebuild, the check reads what is really at %1$s on the new node."</string>
+    <string name="l10n_chat_restore_failed" formatted="false">"Chat restore did not finish"</string>
+    <string name="l10n_chat_restore_failed_body">"Your chat backup could not be loaded when the node started: %1$s\n\nYour backup file is unchanged, and no unencrypted copy of it was kept on this phone. Restore it again from Chat backup; chats already restored are not duplicated."</string>
 </resources>

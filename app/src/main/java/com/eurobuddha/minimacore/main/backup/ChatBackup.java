@@ -52,6 +52,8 @@ public final class ChatBackup {
     /** A chat backup of 64 MB is far past any real history; refuse rather than OOM. */
     static final int MAX_FILE = 64 * 1024 * 1024;
     private static final String PENDING = "chat-restore.zip";
+    /** 2.2.203, PandaMinima: main_prefs key holding why the last staged chat restore failed, until the app says so. */
+    public static final String FAILED_PREF = "chat_restore_failed";
     private static final String[] TABLES = {"contacts", "messages"};
 
     private ChatBackup() {}
@@ -187,6 +189,14 @@ public final class ChatBackup {
      */
     public static void applyPending(Context c) {
         File pending = new File(c.getFilesDir(), PENDING);
+        if (com.eurobuddha.minimacore.BuildConfig.PANDAMINIMA) {
+            // 2.2.203 (UX audit): no decrypted copy of a chat backup (keets key, MAX# seed, chats) is ever left behind.
+            // A failed restore of an older build kept one as ".failed"; the user's own encrypted backup file is where
+            // they picked it from, untouched. A ".tmp" is a staging write cut short (a fresh one may still be writing).
+            new File(c.getFilesDir(), PENDING + ".failed").delete();
+            File tmp = new File(c.getFilesDir(), PENDING + ".tmp");
+            if (tmp.isFile() && System.currentTimeMillis() - tmp.lastModified() > 10 * 60_000L) tmp.delete();
+        }
         if (!pending.isFile()) return;
         try {
             apply(c, unzip(Files.readAllBytes(pending.toPath())));
@@ -195,6 +205,14 @@ public final class ChatBackup {
             MinimaLogger.log("Chat backup restored");
         } catch (Exception e) {
             MinimaLogger.log("Chat backup restore FAILED: " + e);
+            if (com.eurobuddha.minimacore.BuildConfig.PANDAMINIMA) {
+                // 2.2.203: the decrypted copy goes (the encrypted backup the user chose is untouched, and restoring it
+                // again merges without duplicates); the app tells them at the next open instead of only the log.
+                if (!pending.delete()) MinimaLogger.log("Chat backup: the failed staged file could not be deleted");
+                c.getSharedPreferences("main_prefs", Context.MODE_PRIVATE).edit()
+                        .putString(FAILED_PREF, e.getMessage() == null ? e.toString() : e.getMessage()).commit();
+                return;
+            }
             // Out of the way, not deleted: it is someone's only copy of their history.
             pending.renameTo(new File(c.getFilesDir(), PENDING + ".failed"));
         }

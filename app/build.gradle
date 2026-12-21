@@ -512,8 +512,9 @@ android {
         // 2.2.200: PandaMinima - the node's quit (it saves everything) runs off the main thread: Shutdown and Reset no longer freeze the app into "Close app", which killed a saving node.
         // 2.2.201: PandaMinima - the Startup error dialog has a Backup & Recovery button (Resync node, restores), so a failed start has a way out.
         // 2.2.202: the move's watcher no longer redraws over its confirmation and stop screens. Battery - with keets off a level no longer changes the hidden relay choice, and the screen-off line never says the node relays.
-        versionCode 472
-        versionName "2.2.202"
+        // 2.2.203: PandaMinima - a failed chat restore no longer leaves the decrypted backup (keets key, MAX# seed) on the phone, and says so at the next open.
+        versionCode 473
+        versionName "2.2.203"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.

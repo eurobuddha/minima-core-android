@@ -154,4 +154,6 @@
     <string name="l10n_move_stay_behind">"这些币将留在原处。节点列出它们，是因为它们提到了您的某个地址，但本钱包没有任何密钥能控制它们：\n\n%1$s"</string>
     <string name="l10n_move_inputs_gone" formatted="false">"我的币已离开旧地址"</string>
     <string name="l10n_move_inputs_gone_body">"一批已发送的交易仍在等待，但它的币在您的旧地址上已经都不是未花费状态。节点已无法在链上证明这一点：这种证明只保留大约一天的区块。\n\n只有在此期间您没有从这个钱包发送过其他东西时才继续。重建之后，检查会在新节点上读取 %1$s 处的真实余额。"</string>
+    <string name="l10n_chat_restore_failed" formatted="false">"聊天恢复未完成"</string>
+    <string name="l10n_chat_restore_failed_body">"节点启动时无法载入你的聊天备份：%1$s\n\n你的备份文件没有改变，手机上也没有保留它的未加密副本。请在“聊天备份”中再次恢复；已恢复的聊天不会重复。"</string>
 </resources>
