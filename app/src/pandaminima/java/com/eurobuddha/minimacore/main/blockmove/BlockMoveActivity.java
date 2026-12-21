@@ -613,24 +613,14 @@ public class BlockMoveActivity extends AppCompatActivity {
                 try { uses = BlockMoveKeys.maxUses(response("keys").optJSONArray("keys")); } catch (Exception e) { uses = -1; }
             }
             // 2.2.179: "swept" can be old. Anything that arrived at the old addresses since is swept first.
-            boolean left = true;
-            try {
-                BlockMoveSweepPrep rest = BlockMoveSweepPrep.read(NODE, BlockMoveState.store(this).jobs());
-                left = !(rest.stopReason == BlockMoveSweepPrep.OK && rest.plan.batches.isEmpty() && rest.totals.notMovable.isEmpty());
-            } catch (Exception e) { left = true; }
-            final boolean leftover = left;
+            final boolean leftover = leftoverNow();
             final long ft = tip, fu = uses;
             final boolean unsafe = same && !BlockMoveKeys.samePhraseSafe(uses, 0, tip);
             ui.post(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 busy = false;
                 if (ft <= 0) { stop(Language.msg(R.string.l10n_move_not_ready)); return; }
-                if (leftover) {
-                    BlockMoveState.stage(this, BlockMoveState.SWEEPING);
-                    android.widget.Toast.makeText(this, Language.msg(R.string.l10n_move_rebuild_leftover), android.widget.Toast.LENGTH_LONG).show();
-                    follow();
-                    return;
-                }
+                if (leftover) { backToSweep(); return; }
                 if (unsafe) {
                     stop(Language.msg(R.string.l10n_move_seed_same_late, fu < 0 ? "?" : String.valueOf(fu),
                             String.valueOf(BlockMoveKeys.classicUsesLimit(ft)), BlockMoveState.destinationMx(this)));
@@ -647,18 +637,47 @@ public class BlockMoveActivity extends AppCompatActivity {
     /** Record the public identities, fix block mode, then MainActivity's own wipe (Reset Minima's path, no second
      *  question) restarts the app into the restore screens. Open Dexicon trades refuse here too. */
     private void wipeAndRebuild(String ethExpected, long tip) {
+        if (busy) return;
         String trading = com.eurobuddha.minimacore.integrated.PandamoniumHooks.tradingInFlight(this);
         if (trading != null) { stop(Language.msg(R.string.l10n_move_trading, trading)); return; }
         if (!BlockMoveState.SWEPT.equals(BlockMoveState.stage(this))) { follow(); return; }
-        boolean nodeEth = "node".equals(getSharedPreferences("ethwallet", MODE_PRIVATE).getString("source", "node"));
-        BlockMoveState.converting(this, com.eurobuddha.minimacore.main.backup.ChatBackup.currentKeetsPubkey(),
-                com.eurobuddha.minimacore.maxchat.MaxChat.permanentAddress(), nodeEth ? ethExpected : "", tip);
-        // 2.2.179: the key mode is NOT changed here. It changes after the wipe, on the restore screens (OnboardingActivity
-        // moveRestore), so an app that stops before the wipe still starts its classic node on its classic data.
-        startActivity(new android.content.Intent(this, com.eurobuddha.minimacore.main.MainActivity.class)
-                .putExtra(WIPE_EXTRA, true)
-                .addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP));
-        finish();
+        busy = true;
+        // 2.2.193 (review #14): the old addresses are read again at the tap, not only when the confirmation was drawn -
+        // a coin that arrived while it sat on screen is swept before anything is wiped. The identities are read here
+        // too, off the UI thread (the keets one asks the sidecar).
+        background(() -> {
+            final boolean leftover = leftoverNow();
+            final String keets = com.eurobuddha.minimacore.main.backup.ChatBackup.currentKeetsPubkey();
+            final String max = com.eurobuddha.minimacore.maxchat.MaxChat.permanentAddress();
+            ui.post(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                busy = false;
+                if (leftover) { backToSweep(); return; }
+                if (!BlockMoveState.SWEPT.equals(BlockMoveState.stage(this))) { follow(); return; }
+                boolean nodeEth = "node".equals(getSharedPreferences("ethwallet", MODE_PRIVATE).getString("source", "node"));
+                BlockMoveState.converting(this, keets, max, nodeEth ? ethExpected : "", tip);
+                // 2.2.179: the key mode is NOT changed here. It changes after the wipe, on the restore screens
+                // (OnboardingActivity moveRestore), so an app that stops before the wipe still starts its classic node.
+                startActivity(new android.content.Intent(this, com.eurobuddha.minimacore.main.MainActivity.class)
+                        .putExtra(WIPE_EXTRA, true)
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP));
+                finish();
+            });
+        });
+    }
+
+    /** Background thread: true when any coin is left at the old addresses, or the read failed (fails closed). */
+    private boolean leftoverNow() {
+        try {
+            BlockMoveSweepPrep rest = BlockMoveSweepPrep.read(NODE, BlockMoveState.store(this).jobs());
+            return !(rest.stopReason == BlockMoveSweepPrep.OK && rest.plan.batches.isEmpty() && rest.totals.notMovable.isEmpty());
+        } catch (Exception e) { return true; }
+    }
+
+    private void backToSweep() {
+        BlockMoveState.stage(this, BlockMoveState.SWEEPING);
+        android.widget.Toast.makeText(this, Language.msg(R.string.l10n_move_rebuild_leftover), android.widget.Toast.LENGTH_LONG).show();
+        follow();
     }
 
     /** MainActivity (main source) reads this extra by name; it wipes only while the move is converting. */

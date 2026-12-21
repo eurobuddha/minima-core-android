@@ -113,6 +113,8 @@ public class RestoreWalletSyncActivity extends AppCompatActivity {
                 else if (r == 2) {
                     mKeyUsesInput.setText(String.valueOf(move.getInt("keyuses", 0)));
                     showDialog(Language.msg(l10n_restore_key_uses), Language.msg(low, String.valueOf(move.getInt("keyuses", 0))));
+                } else if (!String.valueOf(keyuses).equals(mKeyUsesInput.getText().toString().trim())) {
+                    moveCheck(seed, asTyped);   // 2.2.193 (review #14): the box changed during the check - check what is there now
                 } else checkThenProceed(seed);
             });
         }, "move-restore-check").start();
