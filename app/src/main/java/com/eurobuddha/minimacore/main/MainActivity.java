@@ -514,6 +514,8 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
         blockMoveCheckAfterRestore();
         blockMoveFollow();
         chatRestoreFailed();
+        if (BuildConfig.PANDAMINIMA && MinimaCMD.checkMinimaStarted())   // 2.2.222: once, after a wipe
+            com.eurobuddha.minimacore.integrated.PandamoniumHooks.freshTradingIdentityAfterWipe(this);
         // ViewPager restores its selected page after onStart during recreation.
         if (BuildConfig.INTEGRATED && mMainAdapter != null) {
             mMainAdapter.setHostVisible(hostVisible, mMainPager.getCurrentItem());
@@ -1071,6 +1073,8 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
         editor.putBoolean(ParamsActivity.PREF_PARAM_MEGAMMR, false);
         editor.putBoolean(ParamsActivity.PREF_PARAM_RPC, false);
         editor.putString(ParamsActivity.PREF_EXTRA_PARAMS, "");
+        // 2.2.222, PandaMinima: Dexicon moves its swap identity to the new wallet once its node is up (see the hook).
+        if (BuildConfig.PANDAMINIMA) editor.putBoolean(com.eurobuddha.minimacore.integrated.PandamoniumHooks.FRESH_TRADING_IDENTITY, true);
         editor.commit();
         ethAddressUnconfirmed(c);
     }
@@ -1153,6 +1157,8 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
             if (isFinishing() || isDestroyed() || mMainAdapter == null) return;
             mMainAdapter.refreshHomeView();
             setFooterText();
+            // 2.2.222: the app usually resumes before the new wallet's node is up; the first block is the moment.
+            if (BuildConfig.PANDAMINIMA) com.eurobuddha.minimacore.integrated.PandamoniumHooks.freshTradingIdentityAfterWipe(this);
         });
     }
 

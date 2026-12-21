@@ -7,6 +7,9 @@ public final class PandamoniumHooks {
     }
     /** Only Pandamonium trades on the node wallet: nothing here can be stranded by a wipe or a seed rebuild. */
     public static String tradingInFlight(android.content.Context context) { return null; }
+    /** 2.2.222: no Dexicon here, so no swap identity to move to a new wallet. */
+    public static void freshTradingIdentityAfterWipe(android.content.Context ctx) { }
+    public static final String FRESH_TRADING_IDENTITY = "dexicon_fresh_identity";
     public static boolean tradingTabVisible(android.content.Context context) { return false; }
     /** 2.2.140: no integrated app here keeps work in flight that an update's restart could interrupt. */
     public static java.util.List<CharSequence> updateInFlight(android.content.Context context) { return java.util.Collections.emptyList(); }

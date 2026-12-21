@@ -279,6 +279,37 @@ final class IntegratedShell {
         return order;
     }
 
+    /** 2.2.222: set by a wipe (Reset Minima, the move to block-based keys); read once the new wallet's node is up. */
+    public static final String FRESH_TRADING_IDENTITY = "dexicon_fresh_identity";
+
+    /**
+     * 2.2.222, PandaMinima (onboarding audit #7, emulator): a wipe kept Dexicon's AtomiX swap identity, a key of the OLD
+     * wallet. On the new wallet - another key mode, or another seed - AtomiX's IdentityWatch found it was not one of the
+     * node's keys and halted trading for good ("reinstall required"). The first time the new wallet's node is up, this
+     * runs Dexicon's own "Start fresh" (DoorHost.startFreshIdentity: refused while a swap still settles) once - only when
+     * Dexicon holds nothing on the old keys (tradingInFlight); otherwise the halt and Dexicon's rescue card stay in charge.
+     */
+    public static void freshTradingIdentityAfterWipe(android.content.Context ctx) {
+        android.content.SharedPreferences main = ctx.getSharedPreferences("main_prefs", android.content.Context.MODE_PRIVATE);
+        if (!main.getBoolean(FRESH_TRADING_IDENTITY, false)) return;
+        main.edit().remove(FRESH_TRADING_IDENTITY).apply();
+        try {
+            String pk = ctx.getSharedPreferences("dexicon_doors", android.content.Context.MODE_PRIVATE).getString("swap_pk", "");
+            if (pk == null || pk.isEmpty()) return;                                // Dexicon never traded: nothing to move on
+            String open = tradingInFlight(ctx);
+            if (open != null) {
+                com.eurobuddha.minimacore.utils.logger.log("Dexicon keeps its old swap identity after the wipe: " + open);
+                return;
+            }
+            String refused = com.eurobuddha.dexicon.doors.DoorHost.get(ctx.getApplicationContext()).startFreshIdentity();
+            com.eurobuddha.minimacore.utils.logger.log(refused == null
+                    ? "Dexicon: old swap identity " + pk + " forgotten after the wipe; a key of this wallet is used from now on"
+                    : "Dexicon keeps its old swap identity after the wipe: " + refused);
+        } catch (RuntimeException e) {
+            com.eurobuddha.minimacore.utils.logger.log("Dexicon fresh identity after the wipe failed: " + e);
+        }
+    }
+
     /** Dexicon's open positions on the node's keys (unsettled swaps, live orders, owned pools), or null. A wipe or a seed
      *  rebuild would strand them: only these keys can claim, refund or withdraw (apks/atomix CLAUDE.md: drain first). */
     public static String tradingInFlight(android.content.Context context) {

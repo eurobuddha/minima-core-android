@@ -48,6 +48,8 @@ public final class PandamoniumHooks {
     public static java.util.List<IntegratedApp> integratedApps(android.content.Context ctx) { return IntegratedShell.integratedApps(ctx); }
     public static void setIntegratedEnabled(android.content.Context ctx, int id, boolean enabled) { IntegratedShell.setIntegratedEnabled(ctx, id, enabled); }
     public static boolean integratedEnabled(android.content.Context ctx, int id) { return IntegratedShell.integratedEnabled(ctx, id); }
+    public static void freshTradingIdentityAfterWipe(android.content.Context ctx) { IntegratedShell.freshTradingIdentityAfterWipe(ctx); }
+    public static final String FRESH_TRADING_IDENTITY = IntegratedShell.FRESH_TRADING_IDENTITY;
     public static String tradingInFlight(android.content.Context context) { return IntegratedShell.tradingInFlight(context); }
     public static java.util.List<CharSequence> updateInFlight(android.content.Context ctx) { return IntegratedShell.updateInFlight(ctx); }
     public static com.eurobuddha.minimacore.main.BaseView createTradingTab(com.eurobuddha.minimacore.main.MainActivity activity) { return IntegratedShell.createTradingTab(activity); }
