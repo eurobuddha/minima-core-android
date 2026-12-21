@@ -537,6 +537,12 @@ public class HostGateOffTest {
         }
     }""")
     # The host's node jar at compile time (the app module ships it), like the old built-in PandaPools.
+    # 2.2.196 (review #12): fixes made to the snapshot itself are carried as patches, so a re-import keeps them.
+    # 2.2.163/2.2.165: a Minima lock the node accepted but never mined closes as never locked (SwapEngine + its test).
+    import subprocess
+    for patch in sorted((Path(__file__).resolve().parent / 'patches').glob('dexicon-*.patch')):
+        subprocess.run(['patch', '-p1', '--forward', '--batch', '-i', str(patch)], cwd=app, check=True)
+
     gradle = app / 'build.gradle'
     replace_once(gradle, 'dependencies {', """dependencies {
     // The embedded node's jar is provided by the host app (app/libs/minima.jar).

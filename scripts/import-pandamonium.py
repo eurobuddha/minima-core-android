@@ -81,6 +81,10 @@ def import_app(name, target_root=None):
                 text = text.replace('../contract/reviews/0.4.4', 'src/test/resources/creation-evidence')
             # Launch shortcuts and Filez's explicit URI grant must address the embedded node.
             text = text.replace('getLaunchIntentForPackage("com.eurobuddha.minimacore")','getLaunchIntentForPackage("'+HOST+'")')
+            # 2.2.196 (review #12; 2.2.158 by hand): an Activity's open-the-node button opens the app it runs in - the host
+            # IS the node (PandaMinima or Pandamonium); a fixed package opened another installed bear or nothing.
+            text = re.sub(r'(?<![.\w])getPackageManager\(\)\.getLaunchIntentForPackage\((?:NODE_PKG|NODE_PACKAGE|"'+re.escape(HOST)+r'")\)',
+                          'getPackageManager().getLaunchIntentForPackage(getPackageName())', text)
             text = text.replace('grantUriPermission("com.eurobuddha.minimacore"','grantUriPermission("'+HOST+'"')
             text = text.replace('getPackageName() + ".fileprovider"','getPackageName() + ".'+name.replace('-','_')+'.fileprovider"')
             text = text.replace('"com.eurobuddha.filez.fileprovider"','"'+HOST+'.filez.fileprovider"')
