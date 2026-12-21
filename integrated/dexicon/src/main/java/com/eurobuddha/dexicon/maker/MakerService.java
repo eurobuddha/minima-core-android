@@ -645,7 +645,7 @@ public class MakerService extends Service {
         lastOfflineAlertMs = now;
         NotificationManager nm = getSystemService(NotificationManager.class);
         if (nm == null) return;
-        Intent launch = com.eurobuddha.minimaapi.MinimaAPI.launchNode(this);
+        Intent launch = getPackageManager().getLaunchIntentForPackage(getPackageName());   // host mode: this app is the node (2.2.195)
         android.app.PendingIntent pi = android.app.PendingIntent.getActivity(this, 13, launch != null ? launch : com.eurobuddha.dexicon.HostMode.screenIntent(this),
                 android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
         String body = "Your Minima node isn't running — your published AtomiX market will drop off the book. Tap to open it.";

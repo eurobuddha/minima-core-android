@@ -90,6 +90,7 @@ public class NodeApi implements com.eurobuddha.dexicon.integratedaccount.Transpo
 
     /** The installed Minima node app this companion pairs with: [package, label]; first found wins. */
     public static String[] nodeApp(Context c) {
+        if (HostMode.on()) return new String[]{c.getPackageName(), HostMode.host() == null || HostMode.host().isEmpty() ? "this app" : HostMode.host()};   // host mode: the host is the node (2.2.195)
         String[][] apps = {{"com.eurobuddha.pandamonium", "Pandamonium"}, {"com.eurobuddha.minimablock", "BlackBear"}, {"com.eurobuddha.pandamonium", "PandaBear"}, {"org.minima.core", "Minima Core"}, {"org.minimarex.minimacore", "Minima Core"}};
         // Name the node Dexicon is actually paired with (the one that answered discovery), not the first one installed:
         // with Pandamonium and BlackBear both installed, a BlackBear pairing was shown as "connecting to Pandamonium".

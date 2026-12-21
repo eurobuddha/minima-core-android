@@ -504,8 +504,9 @@ android {
         // 2.2.192: review #7 + #10 - the move's watcher always has a way forward (abandoned RESERVED batches become not-sent; the rest is read whenever nothing is on its way); a zero-balance move can finish; Finish the move anyway after a confirmation.
         // 2.2.193: review #14 - the move re-reads the old addresses at the Wipe and rebuild tap (and reads identities off the UI thread); the restore uses the key-uses number that was checked.
         // 2.2.194: review #15 - a companion request refused by a full command queue is answered (transporterror, nothing ran) instead of dropped.
-        versionCode 464
-        versionName "2.2.194"
+        // 2.2.195: review #13 - Dexicon's Market offline alert opens this app (the host node), not the first node app installed; the node name is the host's. Carried in the adapter script.
+        versionCode 465
+        versionName "2.2.195"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.

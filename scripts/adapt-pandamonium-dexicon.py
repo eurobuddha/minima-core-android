@@ -123,6 +123,12 @@ def adapt(root):
     replace_once(dex / 'TradingGate.java', "    /** The answering app is signed with Dexicon's own key (a same-named impostor is never believed). */\n    static boolean sameSigner(Context c, String pkg) {\n        try { return pkg != null && c.getPackageManager().checkSignatures(pkg, c.getPackageName()) == PackageManager.SIGNATURE_MATCH; }\n        catch (RuntimeException e) { return false; }\n    }", "    /** The answering app is family: signed with this app's own key, or with the old family key (a same-named impostor\n     *  is never believed). Owner, 20 Dec 2026: full backwards compatibility with the old family, whose key is lost -\n     *  inside PandaMinima (new key) the installed AtomiX / PandaPools are still the old-key ones. */\n    static boolean sameSigner(Context c, String pkg) {\n        return com.eurobuddha.minimaapi.FamilySigner.isFamily(c, pkg);\n    }")
     replace_once(main / 'com/eurobuddha/pandapools/DexiconPools.java', '            if (pm.checkSignatures(pp, c.getPackageName()) != android.content.pm.PackageManager.SIGNATURE_MATCH) return null;', '            if (!com.eurobuddha.minimaapi.FamilySigner.isFamily(c, pp)) return null;   // own key or the old family key (2.2.177)')
 
+    # 2.2.195 (review #13): in host mode the node is the host app itself. MinimaAPI.launchNode opened the first installed
+    # node app in NODES order (an old bear, when one is installed), so the Market offline alert started THAT node.
+    replace_once(dex / 'maker/MakerService.java', '        Intent launch = com.eurobuddha.minimaapi.MinimaAPI.launchNode(this);',
+                 '        Intent launch = getPackageManager().getLaunchIntentForPackage(getPackageName());   // host mode: this app is the node (2.2.195)')
+    replace_once(dex / 'NodeApi.java', '    public static String[] nodeApp(Context c) {\n',
+                 '    public static String[] nodeApp(Context c) {\n        if (HostMode.on()) return new String[]{c.getPackageName(), HostMode.host() == null || HostMode.host().isEmpty() ? "this app" : HostMode.host()};   // host mode: the host is the node (2.2.195)\n')
     replace_once(dex / 'NodeApi.java', 'if (!NodeTransport.isCompleteReply(zResponse)) {',
                  'if (!(zResponse != null && (zResponse.opt("status") instanceof Boolean || Boolean.FALSE.equals(zResponse.opt("enabled"))))) {')
 
