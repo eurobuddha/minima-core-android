@@ -510,8 +510,9 @@ android {
         // 2.2.198: review #8 - the move sweeps the wallet's own coins (RETURN SIGNEDBY(own key) counts as simple), stops only on coins at scripts the node tracks, and lists coins at untracked addresses as staying behind.
         // 2.2.199: review #3 - the move follows its batches each time the app opens; a posted batch whose coins have all left the old addresses (after the release wait) can be accepted by hand, checked by the post-check on the new node.
         // 2.2.200: PandaMinima - the node's quit (it saves everything) runs off the main thread: Shutdown and Reset no longer freeze the app into "Close app", which killed a saving node.
-        versionCode 470
-        versionName "2.2.200"
+        // 2.2.201: PandaMinima - the Startup error dialog has a Backup & Recovery button (Resync node, restores), so a failed start has a way out.
+        versionCode 471
+        versionName "2.2.201"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.

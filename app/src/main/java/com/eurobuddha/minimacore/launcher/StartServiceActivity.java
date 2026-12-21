@@ -84,12 +84,22 @@ public class StartServiceActivity extends AppCompatActivity implements ServiceCo
             openMain();
         } else if (state == StartupState.FAILED) {
             progress.dismiss();
-            message = new LanguageDialog(this).setTitle(Language.msg(l10n_startup_error))
+            AlertDialog.Builder failed = new LanguageDialog(this).setTitle(Language.msg(l10n_startup_error))
                     .setMessage(Language.msg(l10n_startup_error_body))
                     .setIcon(R.drawable.ic_minima)
                     .setPositiveButton(Language.msg(l10n_startup_open), (d, w) -> { finished = true; openMain(); })
                     .setNegativeButton(Language.msg(l10n_language_close), (d, w) -> finish())
-                    .setOnCancelListener(d -> finish()).show();
+                    .setOnCancelListener(d -> finish());
+            // 2.2.201, PandaMinima (UX audit): the way out of a failed start, one tap away - Backup & Recovery holds
+            // Resync node (rebuilds the chain data from a MegaMMR node; wallet and phrase untouched) and the restores.
+            if (com.eurobuddha.minimacore.BuildConfig.PANDAMINIMA)
+                failed.setNeutralButton(Language.msg(l10n_menu_backup), (d, w) -> {
+                    finished = true;
+                    startActivity(new Intent(this, MainActivity.class));
+                    startActivity(new Intent(this, com.eurobuddha.minimacore.main.backup.BackupActivity.class));
+                    finish();
+                });
+            message = failed.show();
         } else if (SystemClock.elapsedRealtime() >= deadline) {
             progress.dismiss();
             message = new LanguageDialog(this).setTitle(Language.msg(l10n_startup_slow))
