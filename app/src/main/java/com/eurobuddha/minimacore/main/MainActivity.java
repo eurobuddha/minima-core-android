@@ -1163,6 +1163,45 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
         footerRefresh.request();
     }
 
+    /** 2.2.205, PandaMinima classic mode: main_prefs key - the wallet's highest key use before a backup file restore. */
+    public static final String RESTORE_USES_BEFORE = "restore_uses_before";
+    private boolean mRestoreUsesAsked;
+
+    /** The node's `keys` maxuses, or -1 when unavailable (call off the UI thread). */
+    public static long nodeMaxUses() {
+        try {
+            JSONObject r = MinimaCMD.execute("keys");
+            Object resp = r == null ? null : r.get("response");
+            Object max = resp instanceof JSONObject ? ((JSONObject) resp).get("maxuses") : null;
+            return max == null ? -1 : Long.parseLong(String.valueOf(max));
+        } catch (Exception e) { return -1; }
+    }
+
+    /**
+     * 2.2.205 (trust review #1), PandaMinima classic mode: after a backup file restore, the restored key uses are compared
+     * with the wallet's before it. Fewer = a send could sign with a one-time key already used: the app asks for a phrase
+     * rebuild with a higher number at every open until the node's count is back above it (then the record goes).
+     */
+    private void restoreUsesCheck(long now) {
+        if (!BuildConfig.PANDAMINIMA || GeneralParams.USE_BLOCK_AS_KEYUSES) return;
+        android.content.SharedPreferences p = getSharedPreferences("main_prefs", MODE_PRIVATE);
+        long before = p.getLong(RESTORE_USES_BEFORE, -1);
+        if (before < 0) return;
+        if (now >= before) { p.edit().remove(RESTORE_USES_BEFORE).apply(); return; }
+        if (mRestoreUsesAsked || isFinishing() || isDestroyed()) return;
+        int title = getResources().getIdentifier("l10n_restore_uses_title", "string", getPackageName());
+        int body = getResources().getIdentifier("l10n_restore_uses_body", "string", getPackageName());
+        if (title == 0 || body == 0) return;
+        mRestoreUsesAsked = true;
+        long safe = Math.max(com.eurobuddha.minimacore.main.ResyncJob.MIN_KEY_USES, before + 256);
+        new LanguageDialog(this).setTitle(Language.msg(title))
+                .setMessage(Language.msg(body, String.valueOf(now), String.valueOf(before), String.valueOf(safe)))
+                .setPositiveButton(Language.msg(l10n_backup_private_keys), (d, w) -> startActivity(new android.content.Intent(this,
+                        com.eurobuddha.minimacore.main.backup.VaultActivity.class)))
+                .setNegativeButton(Language.msg(l10n_common_ok), null)
+                .show();
+    }
+
     private void renderFooterKeys(JSONObject result) {
         if (!canRenderFooter() || !MinimaCMD.checkMinimaStarted()) return;
         try {
@@ -1172,6 +1211,8 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
                 mKeyLine = Language.msg(GeneralParams.USE_BLOCK_AS_KEYUSES ? l10n_core_last_key_block : l10n_core_key_uses,
                         String.valueOf(maxuses));
                 Language.setText(mFooterLeft, mKeyLine);
+                // After the footer, on its own: a failure here never hides the key count.
+                if (BuildConfig.PANDAMINIMA) try { restoreUsesCheck(Long.parseLong(String.valueOf(maxuses))); } catch (Exception ignored) { }
             }
         } catch (Exception ignored) {}
     }

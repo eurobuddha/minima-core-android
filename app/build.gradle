@@ -514,8 +514,9 @@ android {
         // 2.2.202: the move's watcher no longer redraws over its confirmation and stop screens. Battery - with keets off a level no longer changes the hidden relay choice, and the screen-off line never says the node relays.
         // 2.2.203: PandaMinima - a failed chat restore no longer leaves the decrypted backup (keets key, MAX# seed) on the phone, and says so at the next open.
         // 2.2.204: PandaMinima - Show seed phrase asks for the phone's PIN, pattern or fingerprint first (as the ETH Wallet's key export).
-        versionCode 474
-        versionName "2.2.204"
+        // 2.2.205: PandaMinima classic keys - a backup file restore that brings the key uses back below the wallet's own asks for a phrase rebuild with a higher number at every open until fixed.
+        versionCode 475
+        versionName "2.2.205"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.

@@ -27,6 +27,7 @@ import com.eurobuddha.minimacore.i18n.LanguageDialog;
 import static com.eurobuddha.minimacore.i18n.R.string.*;
 import com.eurobuddha.minimacore.main.ResyncJob;
 import com.eurobuddha.minimacore.main.ResyncLauncher;
+import com.eurobuddha.minimacore.main.MainActivity;
 import com.eurobuddha.minimacore.main.SeedSyncActivity;
 import com.eurobuddha.minimacore.utils.KeyboardInsets;
 import com.eurobuddha.minimacore.utils.MinimaCMD;
@@ -252,6 +253,18 @@ public class RestoreFileActivity extends AppCompatActivity {
                 .setPositiveButton(Language.msg(l10n_wallet_restore), (d, w) -> {
                     if (!"RESTORE".contentEquals(typed.getText().toString().trim().toUpperCase(Locale.UK))) {
                         setTextIfChanged(status, Language.msg(l10n_backup_not_confirmed));
+                        return;
+                    }
+                    if (com.eurobuddha.minimacore.BuildConfig.PANDAMINIMA && !com.eurobuddha.minimacore.main.StartupMode
+                            .usesBlockKeys(getSharedPreferences("main_prefs", MODE_PRIVATE))) {
+                        // 2.2.205 (trust review #1): a classic backup brings back the key uses it was made with + 256. The
+                        // wallet's own count now is kept, so after the restart the app can tell whether it went backwards.
+                        MinimaCMD.readExecutor().execute(() -> {
+                            long before = MainActivity.nodeMaxUses();
+                            if (before >= 0) getSharedPreferences("main_prefs", MODE_PRIVATE).edit()
+                                    .putLong(MainActivity.RESTORE_USES_BEFORE, before).commit();
+                            handler.post(() -> { if (!isFinishing() && !isDestroyed()) launch(job); });
+                        });
                         return;
                     }
                     launch(job);
