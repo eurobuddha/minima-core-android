@@ -147,4 +147,6 @@
     <string name="l10n_battery_exempt_no">"Android 的电池限制对 PandaMinima 处于开启状态：Android 可能在后台停止节点。点按此处将其关闭。"</string>
     <string name="l10n_keyhealth_minimum_title" formatted="false">"这个数字够高吗？"</string>
     <string name="l10n_keyhealth_minimum_body">"密钥使用次数 %1$s 不低于找到的最小值（%2$s），但这个最小值不是证明。存档统计的是花费次数，而不是密钥位置；如果这个助记词以前用更高的数字恢复过，它已经用过更高的位置。请使用上次恢复时的数字加上此后的每次发送；如果不知道，请填得更高（不要超过 250000）。用 %1$s 继续吗？"</string>
+    <string name="l10n_migrate_shared_title" formatted="false">"以区块模式使用经典助记词"</string>
+    <string name="l10n_migrate_shared_body">"由同一组恢复词生成的区块密钥和经典密钥共享最上层的一次性密钥。只有当这组助记词的每个经典密钥签名次数都少于 %1$s 次（包括以往每次恢复时填写的密钥使用次数）时，以区块模式恢复才是安全的。minimaWallet 使用这组词的经典密钥签名，因此同样受此限制。\n\n如果这组词曾以 %1$s 或更高的密钥使用次数恢复过，或者您不确定：请取消，先以 Minima Classic 恢复，然后在“备份与恢复”中使用“迁移到基于区块的密钥”。它会检查这一点，并可把币转到新的助记词。"</string>
 </resources>

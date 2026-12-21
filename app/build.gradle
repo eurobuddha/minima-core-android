@@ -499,8 +499,9 @@ android {
         // 2.2.187: review #6 + #11 - Reset Minima ends a move of the wiped wallet; a finished move lets a later classic wallet move; the move's restore finishes a cut-short wipe in full (pairings, RPC, extra params).
         // 2.2.188: review #5 - an interrupted txnpost is UNKNOWN (POSTING), only the node's own reply is a refusal; the move screen never interrupts a command in flight and survives dark mode, font size and density changes.
         // 2.2.189: review #2 - a classic restore's key-uses figure is a minimum, never proof: Proceed always asks once, naming the number and the minimum.
-        versionCode 459
-        versionName "2.2.189"
+        // 2.2.190: review #1 - the first-run route Minima Classic > Move to block-based keys asks first: classic words in block mode share their top one-time keys; safe only while every classic key signed fewer than the limit.
+        versionCode 460
+        versionName "2.2.190"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.

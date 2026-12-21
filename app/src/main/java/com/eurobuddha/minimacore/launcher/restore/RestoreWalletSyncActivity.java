@@ -118,8 +118,42 @@ public class RestoreWalletSyncActivity extends AppCompatActivity {
         }, "move-restore-check").start();
     }
 
-    /** 2.2.162, PandaMinima only: a number below the archive's safe one asks first (KeyHealth, by name). */
+    /** 2.2.190 (review #1), PandaMinima's first-run route "Minima Classic > Move to block-based keys": a classic phrase
+     *  restored in block mode. Its block and classic keys share their top one-time keys (BlockMoveKeysTest), so this
+     *  asks first, once, with the limit for the typed block (BlockMoveKeys.classicUsesLimit, by name). */
+    private boolean mMigrateAsked;
+
     private void checkThenProceed(String seed) {
+        if (com.eurobuddha.minimacore.BuildConfig.PANDAMINIMA && !mMigrateAsked
+                && "migrate".equals(getSharedPreferences("pandaminima_onboarding", MODE_PRIVATE).getString("route", null))
+                && !getSharedPreferences("main_prefs", MODE_PRIVATE).getBoolean("SEED_SET", false)) {
+            int title = getResources().getIdentifier("l10n_migrate_shared_title", "string", getPackageName());
+            int body = getResources().getIdentifier("l10n_migrate_shared_body", "string", getPackageName());
+            long limit = 0;
+            try {
+                long typed = Long.parseLong(mKeyUsesInput.getText().toString().trim());
+                limit = (Long) Class.forName("com.eurobuddha.minimacore.main.blockmove.BlockMoveKeys")
+                        .getMethod("classicUsesLimit", long.class).invoke(null, typed);
+            } catch (NumberFormatException notNumber) {
+                proceed(seed); return;   // proceed() says so
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                logger.log("Classic limit unavailable: " + e);
+            }
+            if (title != 0 && body != 0) {
+                new com.eurobuddha.minimacore.i18n.LanguageDialog(this)
+                        .setTitle(Language.msg(title))
+                        .setMessage(Language.msg(body, Long.toString(limit)))
+                        .setPositiveButton(Language.msg(l10n_wallet_continue), (d, w) -> { mMigrateAsked = true; checkThenProceed(seed); })
+                        .setNegativeButton(Language.msg(l10n_common_cancel), null)
+                        .show();
+                return;
+            }
+        }
+        checkThenProceedKeys(seed);
+    }
+
+    /** 2.2.162, PandaMinima only: a number below the archive's safe one asks first (KeyHealth, by name). */
+    private void checkThenProceedKeys(String seed) {
         if (com.eurobuddha.minimacore.BuildConfig.PANDAMINIMA) {
             try {
                 int typed = Integer.parseInt(mKeyUsesInput.getText().toString().trim());
