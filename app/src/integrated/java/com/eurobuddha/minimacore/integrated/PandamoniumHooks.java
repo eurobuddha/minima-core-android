@@ -133,6 +133,13 @@ public final class PandamoniumHooks {
             androidx.appcompat.widget.Toolbar toolbar = original.findViewById(com.eurobuddha.minimacore.R.id.toolbar);
             toolbar.addView(titles, new androidx.appcompat.widget.Toolbar.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER));
+            // 2.2.215, PandaMinima (UX audit): the main screen's toolbar follows light and dark mode, so its brand lines use
+            // the theme's text colours - the dark-header ones were near-white on white in light mode.
+            if (com.eurobuddha.minimacore.BuildConfig.PANDAMINIMA) {
+                brand.setTextColor(activity.getColor(com.eurobuddha.minimacore.R.color.core_text));
+                if (titles.getChildCount() > 1 && titles.getChildAt(1) instanceof TextView)
+                    ((TextView) titles.getChildAt(1)).setTextColor(activity.getColor(com.eurobuddha.minimacore.R.color.core_text_mid));
+            }
         }
         column.addView(original, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         drawer.addView(column, new DrawerLayout.LayoutParams(-1, -1));
@@ -324,7 +331,8 @@ public final class PandamoniumHooks {
             if (activity instanceof com.eurobuddha.minimacore.main.MainActivity) toolbar.setTitle("");
             androidx.appcompat.graphics.drawable.DrawerArrowDrawable icon =
                     new androidx.appcompat.graphics.drawable.DrawerArrowDrawable(activity);
-            icon.setColor(ACCENT);
+            icon.setColor(com.eurobuddha.minimacore.BuildConfig.PANDAMINIMA && activity instanceof com.eurobuddha.minimacore.main.MainActivity
+                    ? activity.getColor(com.eurobuddha.minimacore.R.color.core_text) : ACCENT);   // 2.2.215: readable in light mode
             toolbar.setNavigationIcon(icon);
             Language.navigationDescription(toolbar, Language.msg(l10n_drawer_open));
             toolbar.setNavigationOnClickListener(v -> menu.performClick());

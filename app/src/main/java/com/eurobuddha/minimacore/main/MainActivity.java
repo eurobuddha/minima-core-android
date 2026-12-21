@@ -198,6 +198,16 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
             tabs.getTabAt(MainAdapter.CHAT_POSITION).setText(Language.text(this, l10n_tab_chat));
             tabs.getTabAt(MainAdapter.CHAT_POSITION).setIcon(R.drawable.ic_chat);
         }
+        // 2.2.215, PandaMinima (UX audit): six tabs kept the default 12 dp padding each side, which cut "Dexicon" to
+        // "Dexic..."; 2 dp gives each label the whole width of its tab.
+        if (BuildConfig.PANDAMINIMA && tabs.getChildAt(0) instanceof android.view.ViewGroup) {
+            android.view.ViewGroup strip = (android.view.ViewGroup) tabs.getChildAt(0);
+            int pad = Math.round(2 * getResources().getDisplayMetrics().density);
+            for (int i = 0; i < strip.getChildCount(); i++) {
+                View tab = strip.getChildAt(i);
+                tab.setPaddingRelative(pad, tab.getPaddingTop(), pad, tab.getPaddingBottom());
+            }
+        }
 
         //Slightly smaller tab icons. TabLayout has no icon-size attribute, so inset each icon to
         //shrink the glyph (~24dp -> ~18dp).

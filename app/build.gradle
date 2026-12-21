@@ -524,8 +524,9 @@ android {
         // 2.2.212: PandaMinima - while the node saves and stops, its CPU lock is capped at 3 minutes (was untimed until the quit returned).
         // 2.2.213: PandaMinima - Startup Params shows the wallet's key mode read-only, with how to change it (Move to block-based keys / Reset and restore as classic).
         // 2.2.214: PandaMinima Startup Params - the key-mode row shows only the read-only explanation (the switch's how-to-flip text is hidden), in the screen's own text style.
-        versionCode 484
-        versionName "2.2.214"
+        // 2.2.215: PandaMinima main screen - the brand title, subtitle and menu icon use the theme's text colours (they were near-white on white in light mode); the six tabs show their whole labels ("Dexicon" was cut).
+        versionCode 485
+        versionName "2.2.215"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.
