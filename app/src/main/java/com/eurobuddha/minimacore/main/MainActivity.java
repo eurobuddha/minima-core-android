@@ -953,10 +953,20 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
 
         MiniFile.deleteFileOrFolder(GeneralParams.BASE_FILE_FOLDER, new File(GeneralParams.BASE_FILE_FOLDER));
 
+        wipeAppState(this);
+        if (move) getSharedPreferences(BLOCKMOVE_PREFS, MODE_PRIVATE).edit().putString("wipe", "done").commit();
+        // 2.2.187, PandaMinima: a Reset that is not the move's own wipe ends any move of the wiped wallet. Its plan,
+        // journal and destination belonged to that wallet; kept, a different wallet restored later resumed them.
+        else if (BuildConfig.PANDAMINIMA) getSharedPreferences(BLOCKMOVE_PREFS, MODE_PRIVATE).edit().clear().commit();
+    }
+
+    /** Everything a wipe resets outside the node folder. 2.2.187: one method, so the move's restore screen, which
+     *  finishes a wipe that was cut short, resets exactly what an uninterrupted wipe does. Safe to run twice. */
+    public static void wipeAppState(android.content.Context c){
         //Companion pairings live in receive.db, not the node folder. A reset is a new wallet and
         //must not hand every previously-enabled app - ADMIN included - straight to it.
         try{
-            ReceiverDB pairings = new ReceiverDB(this);
+            ReceiverDB pairings = new ReceiverDB(c);
             pairings.wipeDB();
             pairings.close();
         }catch(Exception exc){
@@ -964,7 +974,7 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
         }
 
         //reset prefs..
-        SharedPreferences prefs = getSharedPreferences("main_prefs", MODE_PRIVATE);
+        SharedPreferences prefs = c.getSharedPreferences("main_prefs", MODE_PRIVATE);
         SharedPreferences.Editor editor = prefs.edit();
         editor.putBoolean("SEED_SET", false);
         editor.putString("SEED", "");
@@ -974,7 +984,6 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
         editor.putBoolean(ParamsActivity.PREF_PARAM_RPC, false);
         editor.putString(ParamsActivity.PREF_EXTRA_PARAMS, "");
         editor.commit();
-        if (move) getSharedPreferences(BLOCKMOVE_PREFS, MODE_PRIVATE).edit().putString("wipe", "done").commit();
     }
 
     @Override

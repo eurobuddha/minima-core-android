@@ -496,8 +496,9 @@ android {
         // 2.2.184: History shows every address and token id in full (owner: never truncate).
         // 2.2.185: setup wizard - a restored screen never resumes an old wallet route, the key mode is on disk before the wallet screens, one Back button per step; the battery screen says "about every N minutes".
         // 2.2.186: PandaMinima's Reset Minima warning shows the key uses (or last key block) to write down.
-        versionCode 456
-        versionName "2.2.186"
+        // 2.2.187: review #6 + #11 - Reset Minima ends a move of the wiped wallet; a finished move lets a later classic wallet move; the move's restore finishes a cut-short wipe in full (pairings, RPC, extra params).
+        versionCode 457
+        versionName "2.2.187"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.

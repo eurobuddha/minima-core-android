@@ -76,6 +76,10 @@ public class BlockMoveActivity extends AppCompatActivity {
         note = findViewById(R.id.onboard_note);
         options = findViewById(R.id.onboard_options);
         String stage = BlockMoveState.stage(this);
+        // 2.2.187: a finished move does not lock a classic wallet out of moving: a classic node (restored later) starts
+        // a new move; the block node that the move made keeps its report.
+        if (BlockMoveState.DONE.equals(stage) && !com.eurobuddha.minimacore.main.StartupMode.usesBlockKeys(
+                getSharedPreferences("main_prefs", MODE_PRIVATE))) { BlockMoveState.clear(this); stage = null; }
         // 2.2.171: once a batch is journalled the move resumes at the watcher; it is never planned again.
         if (BlockMoveState.CONVERTING.equals(stage) || BlockMoveState.DONE.equals(stage)) afterRebuild();
         else if (BlockMoveState.SWEEPING.equals(stage) || BlockMoveState.SWEPT.equals(stage)) follow();

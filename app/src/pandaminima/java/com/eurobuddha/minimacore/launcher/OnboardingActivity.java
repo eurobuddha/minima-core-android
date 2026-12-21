@@ -96,6 +96,7 @@ public class OnboardingActivity extends AppCompatActivity {
             // starts: the node folder is the app's files folder (MinimaService "-data").
             if (!com.eurobuddha.minimacore.main.blockmove.BlockMoveState.wipeFinished(this)) {
                 org.minima.utils.MiniFile.deleteFileOrFolder(getFilesDir().getAbsolutePath(), getFilesDir());
+                com.eurobuddha.minimacore.main.MainActivity.wipeAppState(this);   // 2.2.187: pairings, RPC, extra params
                 com.eurobuddha.minimacore.main.blockmove.BlockMoveState.wipeFinishedNow(this);
             }
             getSharedPreferences("main_prefs", MODE_PRIVATE).edit().putBoolean(StartupMode.PREF_CLASSIC_MODE, false).commit();
