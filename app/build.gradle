@@ -509,8 +509,9 @@ android {
         // 2.2.197: review #4 - the move keeps the keets chat key through its wipe (set aside, put back); a wipe cut short deletes only the node folder (MAX# chats kept); chat backups read and write the keets key where the node keeps it (files/1.1/keets/keypair).
         // 2.2.198: review #8 - the move sweeps the wallet's own coins (RETURN SIGNEDBY(own key) counts as simple), stops only on coins at scripts the node tracks, and lists coins at untracked addresses as staying behind.
         // 2.2.199: review #3 - the move follows its batches each time the app opens; a posted batch whose coins have all left the old addresses (after the release wait) can be accepted by hand, checked by the post-check on the new node.
-        versionCode 469
-        versionName "2.2.199"
+        // 2.2.200: PandaMinima - the node's quit (it saves everything) runs off the main thread: Shutdown and Reset no longer freeze the app into "Close app", which killed a saving node.
+        versionCode 470
+        versionName "2.2.200"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.

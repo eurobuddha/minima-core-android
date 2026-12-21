@@ -633,9 +633,30 @@ public class MinimaService extends Service {
         TrafficLog.stop();
         mKeetsWorklet.terminate();
 
+        // 2.2.200, PandaMinima (emulator, 21 Dec 2026): `quit` saves everything before it replies and ran here on the
+        // main thread - Shutdown and Reset froze the app for over a minute and Android offered "Close app", which
+        // kills a node that is saving (minima skill rule 30; the test node twice came back "Cascade is BROKEN").
+        // The quit now runs on its own thread; the rest of the teardown follows on the main thread when it returns,
+        // and isShutdownComplete() stays false until then (restarts and the updater wait for it).
+        if (BuildConfig.PANDAMINIMA) {
+            // Receivers first, here: once onDestroy has returned Android drops a service's receivers itself, and
+            // unregistering one again threw on the main thread (emulator, 2.2.200).
+            releaseReceivers();
+            final Minima node = minima;
+            new Thread(() -> {
+                quitNode(node);
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(this::finishDestroy);
+            }, "minima-quit").start();
+            return;
+        }
+        quitNode(minima);
+        finishDestroy();
+    }
+
+    private void quitNode(Minima node) {
         //QUIT nicely..
         try{
-            String resp = minima.runMinimaCMD("quit compact:true");;
+            String resp = node.runMinimaCMD("quit compact:true");;
 
             //Do we cancel the alarm
             if(mCancelAlarmOnShutdown){
@@ -646,11 +667,30 @@ public class MinimaService extends Service {
         }catch(Exception exc){
             MinimaLogger.log(exc);
         }
+    }
 
+    /** Every receiver and callback this service registered. Safe to run twice: each is dropped once. */
+    private void releaseReceivers() {
         //Unregister receiver
         try{
-            unregisterReceiver(mMinimaReceiver);
+            if (!receiversReleased) unregisterReceiver(mMinimaReceiver);
         }catch(Exception exc){}
+        if(mScreenReceiver != null && !receiversReleased){
+            try { unregisterReceiver(mScreenReceiver); } catch (Exception ignored) { }
+        }
+        if(mBatteryReceiver != null && !receiversReleased){
+            try { unregisterReceiver(mBatteryReceiver); } catch (Exception ignored) { }
+        }
+        if(mNetCallback != null && !receiversReleased){
+            try { getSystemService(android.net.ConnectivityManager.class).unregisterNetworkCallback(mNetCallback); }
+            catch (Exception ignored) { }
+        }
+        receiversReleased = true;
+    }
+    private boolean receiversReleased;
+
+    private void finishDestroy() {
+        releaseReceivers();
 
         //Close the database - null if onCreate failed before it was built; crashing here would
         //only mask the error that actually stopped the service
@@ -665,23 +705,10 @@ public class MinimaService extends Service {
         if (mNotificationManager != null) mNotificationManager.cancel(1);
 
         //Mention..
-        Toast.makeText(this, Language.text(this, l10n_core_stopped), Toast.LENGTH_SHORT).show();
+        Toast.makeText(getApplicationContext(), Language.text(this, l10n_core_stopped), Toast.LENGTH_SHORT).show();
 
         //Release the wakelocks..
         if(mNodeWake != null) mNodeWake.stop();
-
-        if(mScreenReceiver != null){
-            try { unregisterReceiver(mScreenReceiver); } catch (Exception ignored) { }
-        }
-
-        //Remove the receiver
-        if(mBatteryReceiver != null){
-            unregisterReceiver(mBatteryReceiver);
-        }
-        if(mNetCallback != null){
-            try { getSystemService(android.net.ConnectivityManager.class).unregisterNetworkCallback(mNetCallback); }
-            catch (Exception ignored) { }
-        }
 
         logger.log("Minima Service onDestroy finish");
         if(mServiceListener != null){
