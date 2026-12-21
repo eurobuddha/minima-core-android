@@ -109,11 +109,14 @@ public class ParamsActivity extends AppCompatActivity {
                 row.setVisibility(View.VISIBLE);
                 mClassicSwitch.setChecked(!StartupMode.usesBlockKeys(prefs));
                 mClassicSwitch.setEnabled(false);
+                // 2.2.214 (emulator): the switch's own description tells how to flip it - wrong here; only this text shows.
+                for (int i = 0; i < row.getChildCount(); i++)
+                    if (row.getChildAt(i) != mClassicSwitch) row.getChildAt(i).setVisibility(View.GONE);
                 android.widget.TextView how = new android.widget.TextView(this);
+                how.setTextAppearance(R.style.TextAppearance_MinimaCore_Body);
                 Language.setText(how, Language.msg(fixed));
                 how.setTextSize(12);
-                how.setTextColor(getResources().getColor(R.color.core_text, getTheme()));
-                how.setPadding(0, Math.round(6 * getResources().getDisplayMetrics().density), 0, 0);
+                how.setTextColor(getResources().getColor(R.color.core_text_mid, getTheme()));
                 row.addView(how);
             }
         }
