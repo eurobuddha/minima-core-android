@@ -238,7 +238,7 @@ public class MinimaReceiver extends BroadcastReceiver {
 
                 final org.minima.system.Main acceptedNode = org.minima.system.Main.getInstance();
                 if (com.eurobuddha.minimacore.BuildConfig.INTEGRATED) com.eurobuddha.minimacore.integrated.EmbeddedNodeTransport.invalidateReads();
-                mCmdExecutor.execute(new Runnable() {
+                dispatch(appcontext, fpackage, fresponse, fminimauid, new Runnable() {
                     @Override
                     public void run() {
                         try{
@@ -333,7 +333,7 @@ public class MinimaReceiver extends BroadcastReceiver {
 
                 final org.minima.system.Main acceptedNode = org.minima.system.Main.getInstance();
                 if (com.eurobuddha.minimacore.BuildConfig.INTEGRATED) com.eurobuddha.minimacore.integrated.EmbeddedNodeTransport.invalidateReads();
-                mCmdExecutor.execute(new Runnable() {
+                dispatch(appcontext, fpackage, fresponse, fminimauid, new Runnable() {
                     @Override
                     public void run() {
                         String result;
@@ -372,6 +372,20 @@ public class MinimaReceiver extends BroadcastReceiver {
 
         }catch(Exception exc){
             MinimaAPILogger.log("ERROR MinimaReceive :"+exc.toString());
+        }
+    }
+
+    /** 2.2.194 (review #15): the command queue is bounded (128 in the integrated builds). A full queue answers the caller
+     *  that nothing ran, as the in-process path does, instead of dropping the request with no reply. */
+    private void dispatch(Context appcontext, String fpackage, String fresponse, String fminimauid, Runnable work){
+        try{
+            mCmdExecutor.execute(work);
+        }catch(java.util.concurrent.RejectedExecutionException busy){
+            MinimaAPILogger.log("MinimaReceiver: queue full, refused a request from "+fpackage);
+            try{
+                sendResponse(appcontext, fpackage, fresponse, fminimauid,
+                        "{\"transporterror\":\"The node is busy: the request was not run. Try again shortly.\"}");
+            }catch(Exception ignore){}
         }
     }
 

@@ -503,8 +503,9 @@ android {
         // 2.2.191: review #9 - the move builds every batch before the confirmation; a coin it cannot copy (text state) is listed then, not found mid-sweep.
         // 2.2.192: review #7 + #10 - the move's watcher always has a way forward (abandoned RESERVED batches become not-sent; the rest is read whenever nothing is on its way); a zero-balance move can finish; Finish the move anyway after a confirmation.
         // 2.2.193: review #14 - the move re-reads the old addresses at the Wipe and rebuild tap (and reads identities off the UI thread); the restore uses the key-uses number that was checked.
-        versionCode 463
-        versionName "2.2.193"
+        // 2.2.194: review #15 - a companion request refused by a full command queue is answered (transporterror, nothing ran) instead of dropped.
+        versionCode 464
+        versionName "2.2.194"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.
