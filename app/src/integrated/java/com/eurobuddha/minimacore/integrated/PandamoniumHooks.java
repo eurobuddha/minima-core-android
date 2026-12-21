@@ -310,6 +310,7 @@ public final class PandamoniumHooks {
 
     public static com.eurobuddha.minimacore.main.BaseView createUtilityTab(
             com.eurobuddha.minimacore.main.MainActivity activity) {
+        com.eurobuddha.history.HistoryScreen.sRowDetails = com.eurobuddha.minimacore.BuildConfig.PANDAMINIMA;   // 2.2.219
         return new HistoryTabView(activity);
     }
 

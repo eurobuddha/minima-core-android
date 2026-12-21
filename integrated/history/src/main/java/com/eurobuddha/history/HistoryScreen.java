@@ -485,7 +485,7 @@ public final class HistoryScreen extends android.view.ContextThemeWrapper {
             CharSequence tag = ck == Ownership.Kind.UNKNOWN ? "" : Language.join(Ownership.label(ck), "  ·  ");
             CharSequence cp = e.counterparty.isEmpty() ? "" : Language.join(Util.shorten(e.counterparty), "  ·  ", tag);
             Language.setText(h.line2, Language.join(reshuffle ? Language.join(e.reshuffleLabel(), "  ·  ") : cp, relative(e.timemilli)));
-            Language.setText(h.right, "Unverified");
+            Language.setText(h.right, sRowDetails ? Language.msg(l10n_nft_details) : "Unverified");   // 2.2.219: PandaMinima - the check is in the detail view
             h.itemView.setOnClickListener(v -> showDetail(e));
         }
 
@@ -493,6 +493,9 @@ public final class HistoryScreen extends android.view.ContextThemeWrapper {
     }
 
     // ---- helpers / accessors used by HistorySync ----
+
+    /** 2.2.219: set by the PandaMinima host - rows say "Details" (the check runs in the detail view). */
+    public static volatile boolean sRowDetails;
 
     public NodeApi node() { return node; }
     public Handler ui() { return ui; }
