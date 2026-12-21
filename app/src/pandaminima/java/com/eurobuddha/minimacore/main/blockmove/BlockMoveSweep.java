@@ -279,6 +279,33 @@ public final class BlockMoveSweep {
         return changed;
     }
 
+    // ---- 2.2.199 (review #3): evidence that does not expire ------------------------------------------------------
+    /** The output coin and `txpow onchain:` are only seen for about a day of blocks; a batch looked at later can never
+     *  be proven that way. What stays true is the node's own view of its coins: a POSTED batch, older than
+     *  {@link #RELEASE_AFTER_MS}, none of whose input coins is still unspent at the node, has left the old addresses.
+     *  That is not proof of WHERE they went (minima skill rule 26), so it is never automatic: the user accepts it, and
+     *  the rebuild's post-check reads the destination on the new node, which owns it for good. */
+    public static boolean inputsGone(Node node, JSONObject job, long now) {
+        if (job == null || !POSTED.equals(job.optString("status")) || now - job.optLong("at") < RELEASE_AFTER_MS) return false;
+        JSONArray coins = job.optJSONArray("coins");
+        if (coins == null || coins.length() == 0) return false;
+        for (int i = 0; i < coins.length(); i++) {
+            String id = coins.optString(i);
+            if (!HEX64.matcher(id).matches()) return false;
+            JSONObject r = node.run("coins relevant:true coinid:" + id);
+            JSONArray a = r == null ? null : r.optJSONArray("response");
+            if (!truthy(r, "status") || a == null || a.length() != 0) return false;   // still there, or no clear answer
+        }
+        return true;
+    }
+
+    /** The user accepted {@link #inputsGone}: CONFIRMED with that evidence named. */
+    public static void acceptInputsGone(Store store, String txnId) {
+        JSONObject j = find(store.jobs(), txnId);
+        if (j == null || !POSTED.equals(j.optString("status"))) throw new IllegalStateException("not a posted batch");
+        update(store, txnId, CONFIRMED, "block", "", "evidence", "inputs spent (accepted; checked after the rebuild)");
+    }
+
     /** A POSTING/POSTED batch may be released (its coins swept again) only when the user asks, after
      *  {@link #RELEASE_AFTER_MS}, with every input still unspent at the node. Whichever transaction then mines, the
      *  coins go to the same destination: no loss, and the node never reuses a key (it is the only signer). */

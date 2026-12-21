@@ -457,14 +457,19 @@ public class BlockMoveActivity extends AppCompatActivity {
         final boolean swept = BlockMoveState.SWEPT.equals(BlockMoveState.stage(this));
         background(() -> {
             BlockMoveSweepPrep rest = null;
+            List<String> gone = new ArrayList<>();
             try {
                 if (!SENDING) BlockMoveSweep.abandonReserved(NODE, store);
                 BlockMoveSweep.follow(NODE, store);
                 // 2.2.192 (review #7): read what is left whenever nothing is on its way - also with no batch journalled
                 // or only released / not-sent ones - so the watcher always has a way forward.
                 if (!BlockMoveSweep.waiting(store.jobs()) || swept) rest = BlockMoveSweepPrep.read(NODE, store.jobs());
+                JSONArray now = store.jobs();
+                for (int i = 0; i < now.length(); i++)
+                    if (BlockMoveSweep.inputsGone(NODE, now.optJSONObject(i), System.currentTimeMillis())) gone.add(now.optJSONObject(i).optString("id"));
             } catch (Exception ignored) { }
             final BlockMoveSweepPrep fr = rest;
+            goneIds = gone;
             ui.post(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 busy = false;
@@ -525,11 +530,44 @@ public class BlockMoveActivity extends AppCompatActivity {
             button(true, R.string.l10n_move_follow_rest, v -> { reportDest = BlockMoveState.destination(this); prepareSweep(); });
         }
         if (waiting) button(false, R.string.l10n_move_follow_release, v -> releaseStuck());
+        if (waiting && !goneIds.isEmpty()) button(false, R.string.l10n_move_inputs_gone, v -> acceptGone());
         if (swept) button(true, R.string.l10n_move_rebuild, v -> rebuildIntro());
         button(!hasButtons(), R.string.l10n_move_follow_close, v -> finish());
     }
 
     private boolean hasButtons() { return options.getChildCount() > 1; }
+
+    /** 2.2.199 (review #3): posted batches whose coins have left the old addresses (read in refreshFollow). */
+    private volatile List<String> goneIds = new ArrayList<>();
+
+    private void acceptGone() {
+        final List<String> ids = new ArrayList<>(goneIds);
+        if (ids.isEmpty()) return;
+        new com.eurobuddha.minimacore.i18n.LanguageDialog(this)
+                .setTitle(Language.msg(R.string.l10n_move_inputs_gone))
+                .setMessage(Language.msg(R.string.l10n_move_inputs_gone_body, BlockMoveState.destinationMx(this)))
+                .setPositiveButton(Language.msg(R.string.l10n_move_inputs_gone), (d, w) -> {
+                    BlockMoveSweep.Store store = BlockMoveState.store(this);
+                    for (String id : ids) {
+                        try { BlockMoveSweep.acceptInputsGone(store, id); } catch (IllegalStateException alreadyMoved) { }
+                    }
+                    goneIds = new ArrayList<>();
+                    refreshFollow();
+                })
+                .setNegativeButton(Language.msg(android.R.string.cancel), null)
+                .show();
+    }
+
+    /** 2.2.199 (review #3): one follow pass, off the UI thread, when the app opens with a move sweeping - so a batch is
+     *  confirmed while its output is still visible to the node, not only while the move screen is open. */
+    public static void followInBackground(android.content.Context c) {
+        if (SENDING || !BlockMoveState.SWEEPING.equals(BlockMoveState.stage(c))) return;
+        final android.content.Context app = c.getApplicationContext();
+        new Thread(() -> {
+            try { BlockMoveSweep.follow(NODE, BlockMoveState.store(app)); }
+            catch (RuntimeException e) { com.eurobuddha.minimacore.utils.logger.log("Move follow at start: " + e); }
+        }, "blockmove-follow").start();
+    }
 
     /** True when a batch of the move reached the chain (then the destination must hold something). */
     private boolean movedAnything() {

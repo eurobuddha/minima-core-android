@@ -306,6 +306,16 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
                 .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK));
     }
 
+    /** 2.2.199, PandaMinima: a move that is sweeping is followed each time the app comes to the front (by name). */
+    private void blockMoveFollow() {
+        if (!BuildConfig.PANDAMINIMA || !MinimaCMD.checkMinimaStarted()
+                || !"sweeping".equals(getSharedPreferences(BLOCKMOVE_PREFS, MODE_PRIVATE).getString("stage", null))) return;
+        try {
+            Class.forName("com.eurobuddha.minimacore.main.blockmove.BlockMoveActivity")
+                    .getMethod("followInBackground", android.content.Context.class).invoke(null, this);
+        } catch (ReflectiveOperationException e) { logger.log("Move follow unavailable: " + e); }
+    }
+
     /** After the restore: once per process, the move's post-check opens by itself. */
     private void blockMoveCheckAfterRestore() {
         if (sBlockMoveChecked || sBlockMoveWiping || !blockMoveConverting() || !getSharedPreferences("main_prefs", MODE_PRIVATE).getBoolean("SEED_SET", false)) return;
@@ -465,6 +475,7 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
         super.onResume();
         refreshTradingTab();   // Dexicon may have been switched Off / On in the Apps tab
         blockMoveCheckAfterRestore();
+        blockMoveFollow();
         // ViewPager restores its selected page after onStart during recreation.
         if (BuildConfig.INTEGRATED && mMainAdapter != null) {
             mMainAdapter.setHostVisible(hostVisible, mMainPager.getCurrentItem());

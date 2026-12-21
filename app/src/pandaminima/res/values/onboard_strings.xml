@@ -152,4 +152,6 @@
     <string name="l10n_move_done_accept" formatted="false">"Finish the move anyway"</string>
     <string name="l10n_move_done_accept_body">"Not every check above is ticked. Finish only after checking yourself that your coins are at %1$s and your chat and ETH addresses are the ones you expect. After this, the restore screens stop asking for the move\'s recovery words."</string>
     <string name="l10n_move_stay_behind">"These coins stay where they are. The node lists them because they mention one of your addresses, but no key of this wallet controls them:\n\n%1$s"</string>
+    <string name="l10n_move_inputs_gone" formatted="false">"My coins have left the old addresses"</string>
+    <string name="l10n_move_inputs_gone_body">"A sent batch is still waiting, but none of its coins is unspent at your old addresses any more. The node can no longer prove it on chain: that proof is only kept for about a day of blocks.\n\nContinue only if you sent nothing else from this wallet meanwhile. After the rebuild, the check reads what is really at %1$s on the new node."</string>
 </resources>

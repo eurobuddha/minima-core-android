@@ -189,6 +189,27 @@ public class BlockMoveSweepTest {
         assertEquals(0, BlockMoveSweep.abandonReserved(node, store));
     }
 
+    /** 2.2.199 (review #3): inputs gone from the node's unspent coins, after the release wait, can be accepted by hand. */
+    @Test public void inputsGoneOnlyWhenEveryInputIsGoneAndLate() throws Exception {
+        Mem store = new Mem();
+        store.save(new JSONArray().put(new JSONObject().put("id", "p").put("status", BlockMoveSweep.POSTED).put("at", 0)
+                .put("coins", new JSONArray().put(C1).put(C3))));
+        JSONObject job = store.only();
+        Fake gone = new Fake();
+        gone.answer = c -> { try { return new JSONObject().put("status", true).put("response", new JSONArray()); } catch (Exception e) { throw new IllegalStateException(e); } };
+        assertFalse(BlockMoveSweep.inputsGone(gone, job, BlockMoveSweep.RELEASE_AFTER_MS - 1));
+        assertTrue(BlockMoveSweep.inputsGone(gone, job, BlockMoveSweep.RELEASE_AFTER_MS));
+        Fake one = new Fake();
+        one.answer = c -> { try { return new JSONObject().put("status", true).put("response", c.contains(C3) ? new JSONArray().put(new JSONObject()) : new JSONArray()); } catch (Exception e) { throw new IllegalStateException(e); } };
+        assertFalse(BlockMoveSweep.inputsGone(one, job, BlockMoveSweep.RELEASE_AFTER_MS));
+        Fake silent = new Fake();
+        silent.answer = c -> null;
+        assertFalse(BlockMoveSweep.inputsGone(silent, job, BlockMoveSweep.RELEASE_AFTER_MS));
+        BlockMoveSweep.acceptInputsGone(store, "p");
+        assertEquals(BlockMoveSweep.CONFIRMED, store.only().optString("status"));
+        assertTrue(BlockMoveSweep.allConfirmed(store.jobs()));
+    }
+
     @Test public void postOutcomes() throws Exception {
         // definite refusal: nothing broadcast, coins free again
         Mem store = new Mem();
