@@ -132,6 +132,10 @@ public class BackupCreateActivity extends AppCompatActivity {
             Language.error(password, Language.msg(l10n_backup_invalid_password));
             return;
         }
+        if (ResyncJob.newPasswordTooShort(pass)) {   // 2.2.206: it is all that protects a .bak off the phone
+            Language.error(password, Language.msg(l10n_chatbak_password_short));
+            return;
+        }
         Language.error(password, null);
         if (!pass.equals(again)) {
             Language.error(confirm, Language.msg(l10n_backup_mismatch));

@@ -90,6 +90,14 @@ public final class ResyncJob {
      * Letters and numbers only. Anything else either breaks out of the quoting (") or is
      * silently rewritten by the tokeniser (: and whitespace) - see the class comment.
      */
+    /** 2.2.206, PandaMinima (trust review #6): a password being SET is at least this long (rules out "minima", the node's
+     *  own default). Unlocking and restoring still take any old password the node accepts. */
+    public static final int MIN_NEW_PASSWORD = 8;
+
+    public static boolean newPasswordTooShort(String password) {
+        return com.eurobuddha.minimacore.BuildConfig.PANDAMINIMA && password != null && password.length() < MIN_NEW_PASSWORD;
+    }
+
     public static boolean validPassword(String password) {
         return password != null && password.matches(PASSWORD_RULE);
     }

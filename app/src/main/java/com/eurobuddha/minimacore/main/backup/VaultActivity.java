@@ -319,6 +319,10 @@ public class VaultActivity extends AppCompatActivity {
                         setStatus(Language.msg(l10n_vault_password_characters));
                         return;
                     }
+                    if (ResyncJob.newPasswordTooShort(first.text())) {   // 2.2.206: a key-lock password being set
+                        setStatus(Language.msg(l10n_chatbak_password_short));
+                        return;
+                    }
                     if (!first.text().equals(second.text())) {
                         setStatus(Language.msg(l10n_vault_mismatch_unchanged));
                         return;
