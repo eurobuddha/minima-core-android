@@ -89,10 +89,18 @@ public final class RestoreArchiveCheck {
     public static void check(Activity activity, String phrase, boolean block, EditText keyUses) {
         android.app.ProgressDialog wait = new android.app.ProgressDialog(activity);
         wait.setMessage(Language.msg(l10n_future_auditing));
-        wait.setCancelable(false);
-        wait.show();
+        // 2.2.218 (onboarding audit #10): the check can be cancelled - a slow archive or a long derivation no longer
+        // holds the restore screen. A cancelled check drops its result and closes its connection.
+        java.util.concurrent.atomic.AtomicBoolean cancelled = new java.util.concurrent.atomic.AtomicBoolean();
         AuditApi api = new AuditApi(activity);
+        wait.setCancelable(true);
+        wait.setCanceledOnTouchOutside(false);
+        wait.setButton(android.content.DialogInterface.BUTTON_NEGATIVE, activity.getText(android.R.string.cancel),
+                (d, w) -> d.cancel());
+        wait.setOnCancelListener(d -> { if (cancelled.compareAndSet(false, true)) api.onDestroy(); });
+        wait.show();
         WORK.execute(() -> {
+            if (cancelled.get()) return;
             final List<KeyAudit.LocalKey> keys;
             final List<String> pks = new ArrayList<>(), hex = new ArrayList<>();
             final List<MinimaAddress.Result> addresses = new ArrayList<>();
@@ -108,20 +116,24 @@ public final class RestoreArchiveCheck {
                     pks.add(k.publicKey); addresses.add(a); hex.add(a == null ? null : a.hex);
                 }
             } catch (RuntimeException e) {
+                if (cancelled.get()) return;
                 activity.runOnUiThread(() -> done(activity, wait, api,
                         Language.msg(l10n_keyuses_unavailable)));
                 return;
             }
-            activity.runOnUiThread(() -> api.audit(pks, hex, new AuditApi.Cb() {
+            if (cancelled.get()) return;
+            activity.runOnUiThread(() -> { if (!cancelled.get()) api.audit(pks, hex, new AuditApi.Cb() {
                 @Override public void onResult(List<KeyAudit.Usage> usage, List<KeyAudit.Reuse> reuse, long tip) {
+                    if (cancelled.get()) return;
                     KeyAudit.Result r = KeyAudit.join(keys, usage, reuse, addresses);
                     done(activity, wait, api, report(activity, r, tip, block, keyUses));
                 }
                 @Override public void onError(String message) {
+                    if (cancelled.get()) return;
                     done(activity, wait, api, Language.join(Language.msg(R.string.l10n_keyhealth_unchecked), "\n\n",
                             Language.msg(l10n_future_error_audit_connection)));
                 }
-            }));
+            }); });
         });
     }
 
