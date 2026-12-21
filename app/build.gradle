@@ -500,8 +500,9 @@ android {
         // 2.2.188: review #5 - an interrupted txnpost is UNKNOWN (POSTING), only the node's own reply is a refusal; the move screen never interrupts a command in flight and survives dark mode, font size and density changes.
         // 2.2.189: review #2 - a classic restore's key-uses figure is a minimum, never proof: Proceed always asks once, naming the number and the minimum.
         // 2.2.190: review #1 - the first-run route Minima Classic > Move to block-based keys asks first: classic words in block mode share their top one-time keys; safe only while every classic key signed fewer than the limit.
-        versionCode 460
-        versionName "2.2.190"
+        // 2.2.191: review #9 - the move builds every batch before the confirmation; a coin it cannot copy (text state) is listed then, not found mid-sweep.
+        versionCode 461
+        versionName "2.2.191"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.

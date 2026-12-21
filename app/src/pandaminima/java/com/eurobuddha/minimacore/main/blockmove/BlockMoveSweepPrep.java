@@ -19,6 +19,8 @@ final class BlockMoveSweepPrep {
     static final int OK = 0, NOT_SYNCED = 1, SCRIPT_COINS = 2, YOUNG = 3, SKIPPED = 4;
     /** Coins need this many confirmations before the node's wallet will spend them (GlobalParams.MINIMA_CONFIRM_DEPTH). */
     static final long MIN_DEPTH = 3;
+    /** Any well-formed address: the pre-check builds the commands only to see that every coin can be copied. */
+    static final String PROBE_DEST = "0x" + "00".repeat(32);
 
     int stopReason = OK;
     String detail = "";
@@ -59,7 +61,14 @@ final class BlockMoveSweepPrep {
         }
         org.minima.utils.json.JSONArray raw = (org.minima.utils.json.JSONArray) new org.minima.utils.json.parser.JSONParser().parse(open.toString());
         p.plan = BlockMoveSweepBridge.plan(raw, simple, active);
-        List<String> skipped = p.plan.skipped;
+        List<String> skipped = new java.util.ArrayList<>(p.plan.skipped);
+        // 2.2.191 (review #9): every batch is built here, before the confirmation, exactly as the send will build it.
+        // A coin the move cannot copy (a text state value, for one) is listed now; found during the send, it stopped
+        // the whole sweep with nothing journalled.
+        for (BlockMoveSweepBridge.Batch b : p.plan.batches) {
+            try { BlockMoveSweep.commands(b, "bm_check", PROBE_DEST); }
+            catch (IllegalArgumentException e) { skipped.add(b.label + ": " + e.getMessage()); }
+        }
         if (!skipped.isEmpty()) { p.stopReason = SKIPPED; p.detail = String.join("\n\n", skipped); }
         return p;
     }
