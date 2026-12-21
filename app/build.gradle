@@ -520,8 +520,9 @@ android {
         // 2.2.208: PandaMinima Wallet tab ETH page - token balances keyed by contract (full contract shown), an imported key is not asked to set up, and after a wallet change the old address is not shown until the ETH Wallet re-checks it.
         // 2.2.209: ETH Wallet - the send confirmation shows the signed amount (floored to the token's decimals), and a non-https node address is refused with a message instead of silently ignored.
         // 2.2.210: PandaMinima - the battery exemption is asked once, not at every start (the Battery screen asks again with one tap).
-        versionCode 480
-        versionName "2.2.210"
+        // 2.2.211: PandaMinima - a resync or restore keeps the phone awake (30 min cap) until it has finished and the node has saved and stopped.
+        versionCode 481
+        versionName "2.2.211"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.

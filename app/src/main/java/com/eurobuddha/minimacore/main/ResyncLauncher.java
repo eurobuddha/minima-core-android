@@ -81,6 +81,8 @@ public final class ResyncLauncher {
             return fail("Another " + job.label().toLowerCase() + " is already in progress.");
         }
 
+        holdAwake(context);
+
         // MainActivity binds the service; release the binding on the main thread.
         final MainActivity open = MainActivity.MAIN_ACTIVITY;
         if (open != null) {
@@ -89,6 +91,34 @@ public final class ResyncLauncher {
             });
         }
         return new Result(true, null);
+    }
+
+    private static android.os.PowerManager.WakeLock sAwake;
+
+    /**
+     * 2.2.211, PandaMinima (battery audit #4): a resync or restore keeps the CPU awake until it has finished and the node
+     * has saved and stopped - an automatic one runs with the screen off, where Balanced and Saver let the phone sleep in
+     * the middle of the download. Capped at 30 minutes, so it can never be held for good.
+     */
+    static synchronized void holdAwake(Context context) {
+        if (!com.eurobuddha.minimacore.BuildConfig.PANDAMINIMA) return;
+        try {
+            if (sAwake == null) {
+                android.os.PowerManager pm = (android.os.PowerManager) context.getApplicationContext()
+                        .getSystemService(Context.POWER_SERVICE);
+                if (pm == null) return;
+                sAwake = pm.newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "Minima::Resync");
+                sAwake.setReferenceCounted(false);
+            }
+            sAwake.acquire(30 * 60_000L);
+        } catch (Exception e) {
+            org.minima.utils.MinimaLogger.log("Resync: could not keep the phone awake - " + e);
+        }
+    }
+
+    /** 2.2.211: the job ended (failed, or done with nothing left to save) or the node has stopped. */
+    static synchronized void releaseAwake() {
+        try { if (sAwake != null && sAwake.isHeld()) sAwake.release(); } catch (Exception ignored) { }
     }
 
     /**
@@ -101,6 +131,7 @@ public final class ResyncLauncher {
      * automatic jobs - is the fallback.
      */
     public static void afterShutdown(Context context) {
+        releaseAwake();   // 2.2.211: the job and the node's save are both done
         ResyncSession session = ResyncSession.get();
         ResyncJob job = session.job();
         if (job == null || !job.automatic() || session.state() != ResyncSession.State.SUCCEEDED) return;

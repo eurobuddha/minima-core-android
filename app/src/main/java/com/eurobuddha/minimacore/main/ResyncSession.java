@@ -79,6 +79,9 @@ public final class ResyncSession implements LogBuffer.Sink {
         if (reply != null) log.append(redacted(reply));
         log.append(error == null ? result : label() + " failed: " + error);
         LogBuffer.removeObserver(this);
+        // 2.2.211: nothing more runs on its own - a failure, or a success that waits for the user's restart. A success
+        // that stops the node keeps the CPU awake through the node's save (released in ResyncLauncher.afterShutdown).
+        if (error != null || !waits) ResyncLauncher.releaseAwake();
     }
 
     /**
