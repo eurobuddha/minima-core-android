@@ -161,4 +161,5 @@
     <string name="l10n_eth_tab_imported" formatted="false">"This ETH Wallet uses a private key you imported. Open it to see its address and balances."</string>
     <string name="l10n_eth_tab_confirm" formatted="false">"This phone\'s wallet changed (reset, restored or rebuilt from a phrase). Open the ETH Wallet so it can check which ETH address belongs to it now: the address shown before may not be yours any more."</string>
     <string name="l10n_eth_tab_open" formatted="false">"Open ETH Wallet"</string>
+    <string name="l10n_params_keymode_fixed" formatted="false">"The key mode is fixed for this wallet: the same recovery words make different keys in each mode.\n• Classic to block-based keys: Backup &amp; Recovery &gt; Move to block-based keys.\n• Block-based to classic: Reset Minima, then restore choosing Minima Classic."</string>
 </resources>

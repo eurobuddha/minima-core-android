@@ -100,6 +100,23 @@ public class ParamsActivity extends AppCompatActivity {
         //Load the current values
         SharedPreferences prefs = getSharedPreferences("main_prefs", MODE_PRIVATE);
         mClassicSwitch.setChecked(prefs.getBoolean(StartupMode.PREF_CLASSIC_MODE, false));
+        // 2.2.213, PandaMinima (onboarding audit #3, the one-way door): once a wallet exists its key mode shows here,
+        // read-only, with the way to change it - instead of a setting that silently is not there.
+        if (BuildConfig.PANDAMINIMA && prefs.getBoolean("SEED_SET", false)) {
+            int fixed = getResources().getIdentifier("l10n_params_keymode_fixed", "string", getPackageName());
+            if (fixed != 0) {
+                android.widget.LinearLayout row = findViewById(R.id.params_classic_row);
+                row.setVisibility(View.VISIBLE);
+                mClassicSwitch.setChecked(!StartupMode.usesBlockKeys(prefs));
+                mClassicSwitch.setEnabled(false);
+                android.widget.TextView how = new android.widget.TextView(this);
+                Language.setText(how, Language.msg(fixed));
+                how.setTextSize(12);
+                how.setTextColor(getResources().getColor(R.color.core_text, getTheme()));
+                how.setPadding(0, Math.round(6 * getResources().getDisplayMetrics().density), 0, 0);
+                row.addView(how);
+            }
+        }
         mServerSwitch.setChecked(prefs.getBoolean(PREF_PARAM_SERVER, false));
         mMegaSwitch.setChecked(prefs.getBoolean(PREF_PARAM_MEGAMMR, false));
         mRpcSwitch.setChecked(prefs.getBoolean(PREF_PARAM_RPC, false));

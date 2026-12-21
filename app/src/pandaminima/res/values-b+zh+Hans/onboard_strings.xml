@@ -161,4 +161,5 @@
     <string name="l10n_eth_tab_imported" formatted="false">"此 ETH 钱包使用你导入的私钥。打开它以查看地址和余额。"</string>
     <string name="l10n_eth_tab_confirm" formatted="false">"此手机上的钱包已更改（重置、恢复或用助记词重建）。请打开 ETH 钱包，让它确认现在属于它的 ETH 地址：之前显示的地址可能已不再属于你。"</string>
     <string name="l10n_eth_tab_open" formatted="false">"打开 ETH 钱包"</string>
+    <string name="l10n_params_keymode_fixed" formatted="false">"此钱包的密钥模式已固定：同一组助记词在两种模式下生成不同的密钥。\n• 经典改为基于区块的密钥：备份与恢复 &gt; 迁移到基于区块的密钥。\n• 基于区块改为经典：重置 Minima，然后恢复时选择 Minima Classic。"</string>
 </resources>
