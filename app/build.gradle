@@ -530,8 +530,9 @@ android {
         // 2.2.218: PandaMinima restore - the archive key check can be cancelled (it held the restore screen until it finished).
         // 2.2.219: PandaMinima History - rows say "Details" (the on-chain check is in the detail view), not "Unverified" on every row.
         // 2.2.220: PandaMinima battery screen - opening it no longer re-reads a Keets switch that is saved but not yet restarted (it flipped the running node's DHT mode).
-        versionCode 490
-        versionName "2.2.220"
+        // 2.2.221: PandaMinima - the node notification's block line is not redrawn on every block while the screen is off; it is redrawn when the screen comes on.
+        versionCode 491
+        versionName "2.2.221"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.

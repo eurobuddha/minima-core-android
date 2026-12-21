@@ -225,6 +225,12 @@ public class MinimaService extends Service {
                         mHandler.post(new Runnable() {
                             @Override
                             public void run() {
+                                // 2.2.221, PandaMinima (battery review #9): with the screen off nobody reads the block
+                                // line, so the per-block update (a system call every ~50 s) waits for the screen.
+                                if (BuildConfig.PANDAMINIMA && foregroundActive && !BatteryPolicy.screenOn()) {
+                                    mNotificationStale = true;
+                                    return;
+                                }
                                 //Set status Bar notification
                                 setMinimaNotification();
                             }
@@ -581,8 +587,17 @@ public class MinimaService extends Service {
         return block + " @ " + Language.date(timestamp, "yMdHms");
     }
 
+    /** 2.2.221: a block arrived while the screen was off; the notification is redrawn when it comes on. */
+    private volatile boolean mNotificationStale;
+    private final BatteryPolicy.Listener mScreenNotification = () -> {
+        if (!mNotificationStale || !BatteryPolicy.screenOn() || mHandler == null) return;
+        mNotificationStale = false;
+        mHandler.post(() -> { if (!serviceDestroyed && foregroundActive) setMinimaNotification(); });
+    };
+
     private void setMinimaNotification(){
         if (serviceDestroyed) return;
+        if (BuildConfig.PANDAMINIMA) BatteryPolicy.addListener(mScreenNotification);
         startForeground(1, createNotification(nodeStatusText()));
         foregroundActive = true;
         Language.addListener(languageChanged);
@@ -621,6 +636,7 @@ public class MinimaService extends Service {
         serviceDestroyed = true;
         foregroundActive = false;
         Language.removeListener(languageChanged);
+        BatteryPolicy.removeListener(mScreenNotification);   // 2.2.221
         super.onDestroy();
 
         //Have started shutdown
