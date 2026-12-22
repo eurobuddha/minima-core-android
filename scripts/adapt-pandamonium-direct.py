@@ -606,5 +606,8 @@ public final class MinimaNotifyReceiver implements DirectNodeEvents.Listener {
     # 2.2.231: PandaMinima Dexicon's background service sleeps when nothing is live (last).
     spec=importlib.util.spec_from_file_location('review_dexicon_sleep',Path(__file__).with_name('adapt-pandamonium-review-dexicon-sleep.py'))
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);module.adapt(root)
+    # 2.2.233: PandaMinima's Wallet tab shows the real ETH Wallet screen (EthScreen, generated from MainActivity; last).
+    spec=importlib.util.spec_from_file_location('review_eth_embed',Path(__file__).with_name('adapt-pandamonium-review-eth-embed.py'))
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);module.adapt(root)
 
 if __name__=='__main__': adapt(Path(sys.argv[1]))
