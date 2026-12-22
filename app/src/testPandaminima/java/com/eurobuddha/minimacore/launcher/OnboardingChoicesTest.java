@@ -26,7 +26,7 @@ public class OnboardingChoicesTest {
         assertTrue(BuildConfig.PANDAMINIMA);
         assertTrue(BuildConfig.PANDAMONIUM);
         assertEquals("ltd.pickledigital.pandaminima", BuildConfig.APPLICATION_ID);
-        assertEquals("", BuildConfig.UPDATE_CERT_SHA256);
+        assertEquals("b6ca2637dce3ddddc3a315bec7c21d5cf101a70b18fffc098504d27afa4dc69e", BuildConfig.UPDATE_CERT_SHA256);   // 2.2.226: the new family key
         assertEquals(29001, BuildConfig.NODE_PORT);
     }
 }
