@@ -78,7 +78,7 @@
     <string name="l10n_move_report_lost" formatted="false">"Не зберігається: власні контакти Maxima вузла та встановлені MiniDapps (перевстановіть їх на вкладці «Застосунки»)."</string>
     <string name="l10n_move_report_eth_same">"ETH: без змін, %1$s."</string>
     <string name="l10n_move_report_eth_new">"ETH: ваша ETH-адреса ЗМІНЮЄТЬСЯ з\n%1$s\nна\n%2$s\nСпершу переведіть кошти ETH на нову адресу (наприклад, у MetaMask), інакше вони залишаться на старій."</string>
-    <string name="l10n_move_report_eth_imported" formatted="false">"ETH: ETH-гаманець використовує імпортований ключ, тому ETH-адреса не змінюється."</string>
+    <string name="l10n_move_report_eth_imported">"ETH: ETH-гаманець використовує імпортований вами ключ. Після перенесення він використовуватиме власну ETH-адресу цього гаманця:\n%1$s\nETH на адресі імпортованого ключа залишаться там: спершу переведіть їх (наприклад, у MetaMask) або надійно збережіть імпортований ключ."</string>
     <string name="l10n_move_report_ids" formatted="false">"З новою фразою також змінюються: ваші особи в Dexicon, MinimaMail і магазині (контактам потрібно додати вас знову)."</string>
     <string name="l10n_move_report_later" formatted="false">"Усе, що пізніше надійде на ваші старі класичні адреси, можна витратити лише зі СТАРОЮ фразою (у minimaWallet). Збережіть її."</string>
     <string name="l10n_move_eth_keys" formatted="false">"Показати приватні ключі ETH"</string>

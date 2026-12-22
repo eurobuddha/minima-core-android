@@ -78,7 +78,7 @@
     <string name="l10n_move_report_lost" formatted="false">"不保留：节点自身的 Maxima 联系人和已安装的 MiniDapp（可从“应用”标签页重新安装）。"</string>
     <string name="l10n_move_report_eth_same">"ETH：不变，%1$s。"</string>
     <string name="l10n_move_report_eth_new">"ETH：您的 ETH 地址将从\n%1$s\n变为\n%2$s\n请先把 ETH 资金转到新地址（例如在 MetaMask 中），否则它们会留在旧地址。"</string>
-    <string name="l10n_move_report_eth_imported" formatted="false">"ETH：ETH 钱包使用的是导入的密钥，因此不会改变。"</string>
+    <string name="l10n_move_report_eth_imported">"ETH：ETH 钱包使用的是您导入的密钥。迁移后，它将改用此钱包自己的 ETH 地址：\n%1$s\n导入密钥地址上的 ETH 会留在原处：请先转出（例如在 MetaMask 中），或妥善保管导入的密钥。"</string>
     <string name="l10n_move_report_ids" formatted="false">"使用新助记词时也会改变：您的 Dexicon、MinimaMail 和商店身份（联系人需要重新添加您）。"</string>
     <string name="l10n_move_report_later" formatted="false">"以后发送到您旧经典地址的任何东西只能用旧助记词（在 minimaWallet 中）花费。请妥善保管。"</string>
     <string name="l10n_move_eth_keys" formatted="false">"显示 ETH 私钥"</string>

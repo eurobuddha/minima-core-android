@@ -78,7 +78,7 @@
     <string name="l10n_move_report_lost" formatted="false">"Not kept: the node's own Maxima contacts and installed MiniDapps (reinstall them from the Apps tab)."</string>
     <string name="l10n_move_report_eth_same">"ETH: unchanged, %1$s."</string>
     <string name="l10n_move_report_eth_new">"ETH: your ETH address CHANGES from\n%1$s\nto\n%2$s\nMove your ETH funds to the new address first (for example in MetaMask), or they stay at the old one."</string>
-    <string name="l10n_move_report_eth_imported" formatted="false">"ETH: the ETH Wallet uses an imported key, so it does not change."</string>
+    <string name="l10n_move_report_eth_imported">"ETH: the ETH Wallet uses a key you imported. After the move it uses this wallet\'s own ETH address instead:\n%1$s\nETH at the imported key\'s address stays there: move it first (for example in MetaMask), or keep the imported key safe."</string>
     <string name="l10n_move_report_ids" formatted="false">"Also new with a new phrase: your Dexicon, MinimaMail and shop identities (contacts re-add you)."</string>
     <string name="l10n_move_report_later" formatted="false">"Anything sent to your old classic addresses later can only be spent with the OLD phrase (in minimaWallet). Keep it."</string>
     <string name="l10n_move_eth_keys" formatted="false">"Show ETH private keys"</string>

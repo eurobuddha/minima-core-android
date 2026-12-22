@@ -1077,6 +1077,16 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
         if (BuildConfig.PANDAMINIMA) editor.putBoolean(com.eurobuddha.minimacore.integrated.PandamoniumHooks.FRESH_TRADING_IDENTITY, true);
         editor.commit();
         ethAddressUnconfirmed(c);
+        if (BuildConfig.PANDAMINIMA) ethFollowsNewSeed(c);
+    }
+
+    /** 2.2.230, PandaMinima (owner decision 22 Dec 2026): a wipe makes a new wallet, and the ETH Wallet follows ITS seed.
+     *  A wallet that used an imported private key goes back to the address derived from the node. The imported key is
+     *  NOT deleted: it stays, unused, in the ETH Wallet's encrypted store, because deleting it could destroy the only
+     *  copy of a key that still holds ETH (the move's report says the address changes and funds there stay there). */
+    public static void ethFollowsNewSeed(android.content.Context c) {
+        SharedPreferences eth = c.getSharedPreferences("ethwallet", MODE_PRIVATE);
+        if ("import".equals(eth.getString("source", null))) eth.edit().putString("source", "node").commit();
     }
 
     /** 2.2.208, PandaMinima (trust review #4): this phone's wallet changed, so its ETH address is re-checked before the

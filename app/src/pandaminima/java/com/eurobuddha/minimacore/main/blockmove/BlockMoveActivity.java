@@ -286,7 +286,7 @@ public class BlockMoveActivity extends AppCompatActivity {
         parts.add(plan.nothingToSweep() ? Language.msg(R.string.l10n_move_report_nothing)
                 : Language.msg(R.string.l10n_move_report_coins, plan.totalsText()));
         boolean ethImported = !"node".equals(getSharedPreferences("ethwallet", MODE_PRIVATE).getString("source", "node"));
-        if (ethImported) parts.add(Language.msg(R.string.l10n_move_report_eth_imported));
+        if (ethImported) parts.add(Language.msg(R.string.l10n_move_report_eth_imported, r.ethNew));   // 2.2.230: the wipe moves ETH to this seed
         else if (r.sameSeed) parts.add(Language.msg(R.string.l10n_move_report_eth_same, r.ethOld));
         else parts.add(Language.msg(R.string.l10n_move_report_eth_new, r.ethOld, r.ethNew));
         if (!r.sameSeed) parts.add(Language.msg(R.string.l10n_move_report_ids));
@@ -310,7 +310,7 @@ public class BlockMoveActivity extends AppCompatActivity {
         BlockMoveState.save(this, kind, r.dest.address, r.dest.mx);
         reportDest = r.dest.address;
         button(true, R.string.l10n_move_continue, v -> prepareSweep());
-        if (!ethImported && !r.sameSeed) button(false, R.string.l10n_move_eth_keys, v -> revealEth());
+        if (!r.sameSeed) button(false, R.string.l10n_move_eth_keys, v -> revealEth());   // 2.2.230: imported too - the ETH Wallet follows the new seed
         button(false, R.string.l10n_move_cancel, v -> { BlockMoveState.clear(this); finish(); });
     }
 
