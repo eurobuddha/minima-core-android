@@ -8447,6 +8447,11 @@
     <string name="l10n_sweep_native_state" formatted="false">"Minima (state)"</string>
     <string name="l10n_sweep_replay" formatted="false">"Resend saved transactions"</string>
     <string name="l10n_sweep_replay_help" formatted="false">"Retry sends the identical saved transactions to the addresses below. It uses no new signatures and cannot change their amounts or destinations."</string>
+    <string name="l10n_sweep_forget" formatted="false">"Forget records whose coins are already spent"</string>
+    <string name="l10n_sweep_forget_title" formatted="false">"Forget spent sweep records"</string>
+    <string name="l10n_sweep_forget_body" formatted="false">"A saved record stops its coins from being signed a second time, which would reuse a one-time key. Forget removes a record only when this node tracks every input address and lists none of its input coins as unspent: those coins were spent, by this sweep or another transaction, and can never be signed again. A record with any unspent or unchecked input is kept. A forgotten record cannot be retried."</string>
+    <string name="l10n_sweep_forget_go" formatted="false">"Check and forget"</string>
+    <string name="l10n_sweep_forget_done">"Forgotten: %1$d. Kept, because an input coin is still unspent or could not be checked: %2$d."</string>
     <string name="l10n_sweep_splitting" formatted="false">"Batch too large. Splitting into smaller batches and continuing…"</string>
     <string name="l10n_sweep_single_large" formatted="false">"The node rejected this single coin as too large before broadcast. It cannot be split without changing its state. Other batches will continue."</string>
     <string name="l10n_sweep_split_a" formatted="false">"(split A)"</string>

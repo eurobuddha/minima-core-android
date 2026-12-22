@@ -150,6 +150,34 @@ final class SweepPending {
         JSONObject root=read();if(!root.has(transaction))throw new IllegalStateException("Sweep record changed");
         root.remove(transaction);store.write(root.toString());
     }}
+    /** 2.2.227 (owner decision, PandaMinima "Forget"): a record keeps its input coins from being signed a second time
+     *  (a new signature on a spent-once WOTS key). It may be dropped only with evidence that every input is spent:
+     *  the node tracks the input's address (`scripts address:` answers with that address) AND lists no unspent coin
+     *  with that id (`coins relevant:true coinid:` answers status true with an empty list). Inputs come from the saved,
+     *  verified signed bytes, never from the caller. */
+    static boolean inputsSpent(List<org.minima.objects.Coin> inputs,Map<String,JSONObject> coinReplies,Map<String,JSONObject> scriptReplies){
+        if(inputs==null||inputs.isEmpty())return false;
+        for(org.minima.objects.Coin input:inputs){
+            String coin=input.getCoinID().to0xString(),address=input.getAddress().to0xString();
+            JSONObject c=coinReplies.get(coin.toLowerCase(Locale.ROOT)),a=scriptReplies.get(coin.toLowerCase(Locale.ROOT));
+            if(c==null||a==null||!Boolean.TRUE.equals(c.opt("status"))||!Boolean.TRUE.equals(a.opt("status")))return false;
+            Object list=c.opt("response");if(!(list instanceof JSONArray)||((JSONArray)list).length()!=0)return false;
+            JSONObject script=a.optJSONObject("response");
+            if(script==null||!address.equalsIgnoreCase(script.optString("address","")))return false;
+        }
+        return true;
+    }
+    /** The inputs of one saved record, read from its verified signed bytes (empty when there is no such record). */
+    List<org.minima.objects.Coin> inputs(String transaction){synchronized(SweepPending.class){
+        for(TxnFactory.BuiltTxn built:savedTransactions())
+            if(transaction.equalsIgnoreCase(built.getTransactionID().to0xString()))return new ArrayList<>(built.getTransaction().getAllInputs());
+        return new ArrayList<>();
+    }}
+    /** Drop a record only when {@link #inputsSpent} proves every input is spent. */
+    void forgetSpent(String transaction,Map<String,JSONObject> coinReplies,Map<String,JSONObject> scriptReplies){synchronized(SweepPending.class){
+        if(!inputsSpent(inputs(transaction),coinReplies,scriptReplies))throw new IllegalStateException("A sweep input is not proven spent");
+        JSONObject root=read();root.remove(transaction);store.write(root.toString());
+    }}
     static boolean validId(String id){return id!=null&&id.matches("0x[0-9a-fA-F]{64}")&&new java.math.BigInteger(id.substring(2),16).signum()>0;}
     /** Reuse NFT wallet's exact transaction identity and strict current-chain depth checks. */
     static String receiptId(String transaction,JSONObject reply){

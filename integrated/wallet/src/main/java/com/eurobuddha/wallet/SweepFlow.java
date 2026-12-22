@@ -82,12 +82,68 @@ public class SweepFlow {
                 for(org.minima.objects.Coin output:built.getTransaction().getAllOutputs())summary.append("\n").append(output.getAddress().to0xString());
             }
             TextView text=new TextView(act);text.setText(summary.toString());text.setTextIsSelectable(true);text.setTextColor(Design.text());text.setPadding(dp(20),dp(12),dp(20),dp(8));
-            ScrollView wrap=new ScrollView(act);wrap.addView(text);
-            new WalletDialog(act).setTitle(t(l10n_sweep_pending)).setView(wrap)
+            ScrollView wrap=new ScrollView(act);
+            LinearLayout column=new LinearLayout(act);column.setOrientation(LinearLayout.VERTICAL);column.addView(text);
+            TextView forget=null;
+            if(sForgetSpent){   // 2.2.227: PandaMinima - forget records whose input coins are proven spent
+                forget=new TextView(act);forget.setText(t(l10n_sweep_forget));forget.setTextColor(Design.accent());
+                forget.setPadding(dp(20),dp(4),dp(20),dp(16));forget.setMinHeight(dp(48));forget.setGravity(android.view.Gravity.CENTER_VERTICAL);
+                column.addView(forget);
+            }
+            wrap.addView(column);
+            android.app.Dialog shown=new WalletDialog(act).setTitle(t(l10n_sweep_pending)).setView(wrap)
                 .setPositiveButton(t(l10n_sweep_check),(d,w)->trackConfirmations("","",new ArrayList<>(),new ArrayList<>()))
                 .setNeutralButton(t(l10n_sweep_replay),(d,w)->replay(saved,0))
                 .setNegativeButton(t(l10n_sweep_cancel),null).show();
+            if(forget!=null)forget.setOnClickListener(v->{shown.dismiss();confirmForget(saved);});
         },error->{if(current())showReport(t(l10n_sweep_pending),t(l10n_sweep_store_error),null,null);});
+    }
+    /** 2.2.227: set by the PandaMinima host. Off: the pending dialog is unchanged (Pandamonium, BlackBear). */
+    public static volatile boolean sForgetSpent;
+    private void confirmForget(List<TxnFactory.BuiltTxn> saved){
+        if(!current())return;
+        new WalletDialog(act).setTitle(t(l10n_sweep_forget_title)).setMessage(t(l10n_sweep_forget_body))
+            .setPositiveButton(t(l10n_sweep_forget_go),(d,w)->forgetSpent(saved,0,new ArrayList<>(),new ArrayList<>()))
+            .setNegativeButton(t(l10n_sweep_cancel),null).show();
+    }
+    /** For each saved record: ask the node about every input, then let SweepPending decide. Any doubt keeps the record. */
+    private void forgetSpent(List<TxnFactory.BuiltTxn> saved,int index,List<String> forgotten,List<String> kept){
+        if(!current())return;
+        if(index>=saved.size()){
+            StringBuilder body=new StringBuilder(t(l10n_sweep_forget_done,forgotten.size(),kept.size()));
+            for(String id:kept)body.append("\n\n").append(id);
+            showReport(t(l10n_sweep_forget_title),body.toString(),null,null);return;
+        }
+        TxnFactory.BuiltTxn built=saved.get(index);String id=built.getTransactionID().to0xString();
+        List<org.minima.objects.Coin> inputs=new ArrayList<>(built.getTransaction().getAllInputs());
+        Runnable keep=()->{kept.add(id);forgetSpent(saved,index+1,forgotten,kept);};
+        askInputs(inputs,0,new LinkedHashMap<>(),new LinkedHashMap<>(),(coins,scripts)->{
+            try{pending.forgetSpent(id,coins,scripts);forgotten.add(id);forgetSpent(saved,index+1,forgotten,kept);}
+            catch(Exception notProven){keep.run();}
+        },keep);
+    }
+    private void askInputs(List<org.minima.objects.Coin> inputs,int index,Map<String,org.json.JSONObject> coins,Map<String,org.json.JSONObject> scripts,
+            java.util.function.BiConsumer<Map<String,org.json.JSONObject>,Map<String,org.json.JSONObject>> done,Runnable failed){
+        if(!current())return;if(index>=inputs.size()){done.accept(coins,scripts);return;}
+        String coin=inputs.get(index).getCoinID().to0xString(),address=inputs.get(index).getAddress().to0xString();
+        if(!SweepPending.validId(coin)||!address.matches("0x[0-9a-fA-F]{64}")){failed.run();return;}   // exact values only in a command
+        String key=coin.toLowerCase(java.util.Locale.ROOT);
+        node.raw("scripts address:"+address,new NodeApi.Cb(){
+            final AtomicBoolean once=new AtomicBoolean();
+            public void onResult(org.json.JSONObject a){
+                if(!once.compareAndSet(false,true)||!current())return;
+                scripts.put(key,a==null?new org.json.JSONObject():a);
+                node.raw("coins relevant:true coinid:"+coin,new NodeApi.Cb(){
+                    final AtomicBoolean twice=new AtomicBoolean();
+                    public void onResult(org.json.JSONObject c){
+                        if(!twice.compareAndSet(false,true)||!current())return;
+                        coins.put(key,c==null?new org.json.JSONObject():c);askInputs(inputs,index+1,coins,scripts,done,failed);
+                    }
+                    public void onError(String error){if(twice.compareAndSet(false,true)&&current())failed.run();}
+                });
+            }
+            public void onError(String error){if(once.compareAndSet(false,true)&&current())failed.run();}
+        });
     }
     /** Explicit retry reuses the exact stored transaction and signatures, never a new WOTS leaf. */
     private void replay(List<TxnFactory.BuiltTxn> saved,int index){

@@ -8521,6 +8521,11 @@
     <string name="l10n_sweep_native_state" formatted="false">"Minima (состояние)"</string>
     <string name="l10n_sweep_replay" formatted="false">"Повторно отправить сохранённые транзакции"</string>
     <string name="l10n_sweep_replay_help" formatted="false">"Повтор отправит те же сохранённые транзакции на адреса ниже. Новые подписи не создаются; суммы и адреса не меняются."</string>
+    <string name="l10n_sweep_forget" formatted="false">"Забыть записи, монеты которых уже потрачены"</string>
+    <string name="l10n_sweep_forget_title" formatted="false">"Забыть записи о потраченных переводах"</string>
+    <string name="l10n_sweep_forget_body" formatted="false">"Сохранённая запись не даёт подписать её монеты повторно — это означало бы повторное использование одноразового ключа. Запись удаляется только если этот узел отслеживает каждый адрес входа и ни одна монета входа не числится непотраченной: эти монеты уже потрачены — этим переводом или другой транзакцией — и больше никогда не будут подписаны. Запись, у которой хотя бы один вход не потрачен или не проверен, сохраняется. Забытую запись нельзя отправить повторно."</string>
+    <string name="l10n_sweep_forget_go" formatted="false">"Проверить и забыть"</string>
+    <string name="l10n_sweep_forget_done">"Забыто: %1$d. Сохранено, так как монета входа ещё не потрачена или её не удалось проверить: %2$d."</string>
     <string name="l10n_sweep_splitting" formatted="false">"Группа слишком велика. Разделяем на меньшие группы и продолжаем…"</string>
     <string name="l10n_sweep_single_large" formatted="false">"Узел отклонил эту отдельную монету до отправки: транзакция слишком велика. Разделить её без изменения состояния нельзя. Остальные группы продолжатся."</string>
     <string name="l10n_sweep_split_a" formatted="false">"(часть A)"</string>

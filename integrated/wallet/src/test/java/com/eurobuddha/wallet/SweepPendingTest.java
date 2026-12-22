@@ -129,4 +129,29 @@ public class SweepPendingTest {
         pending.confirmedByOutputs(id,tip("103"),coinReply(e,"100",false,e.address,"0x00","1"));
         assertTrue(new SweepPending(store).coins().isEmpty());assertTrue(pending.expectedOutputs(id).isEmpty());
     }
+    /** 2.2.227: Forget needs, for every input, a tracked address AND no unspent coin; anything else keeps the record. */
+    @Test public void forgetNeedsEvidenceThatEveryInputIsSpent()throws Exception{
+        Store store=new Store();SweepPending pending=new SweepPending(store);TxnFactory.BuiltTxn built=built();pending.reserve(built);
+        String id=built.getTransactionID().to0xString();
+        org.minima.objects.Coin in=built.getTransaction().getAllInputs().get(0);
+        String coin=in.getCoinID().to0xString().toLowerCase(Locale.ROOT),addr=in.getAddress().to0xString();
+        JSONObject spent=new JSONObject().put("status",true).put("response",new org.json.JSONArray());
+        JSONObject unspent=new JSONObject().put("status",true).put("response",new org.json.JSONArray().put(new JSONObject().put("coinid",coin)));
+        JSONObject tracked=new JSONObject().put("status",true).put("response",new JSONObject().put("address",addr.toLowerCase(Locale.ROOT)));
+        JSONObject untracked=new JSONObject().put("status",false).put("error","Script with that address not found");
+        JSONObject otherAddress=new JSONObject().put("status",true).put("response",new JSONObject().put("address","0x"+"AB".repeat(32)));
+        JSONObject failed=new JSONObject().put("status",false);
+        // still unspent, address not tracked (a reset node says "no coin" for coins it does not track), wrong address,
+        // a failed coin query, no reply at all: every one keeps the record
+        for(JSONObject[] r:new JSONObject[][]{{unspent,tracked},{spent,untracked},{spent,otherAddress},{failed,tracked}}){
+            Map<String,JSONObject> c=new HashMap<>(),a=new HashMap<>();c.put(coin,r[0]);a.put(coin,r[1]);
+            assertThrows(IllegalStateException.class,()->pending.forgetSpent(id,c,a));
+            assertFalse(new SweepPending(store).coins().isEmpty());
+        }
+        assertThrows(IllegalStateException.class,()->pending.forgetSpent(id,new HashMap<>(),new HashMap<>()));
+        assertFalse(SweepPending.inputsSpent(new ArrayList<>(),new HashMap<>(),new HashMap<>()));
+        Map<String,JSONObject> c=new HashMap<>(),a=new HashMap<>();c.put(coin,spent);a.put(coin,tracked);
+        pending.forgetSpent(id,c,a);
+        assertTrue(new SweepPending(store).coins().isEmpty());assertTrue(new SweepPending(store).transactions().isEmpty());
+    }
 }

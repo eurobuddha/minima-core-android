@@ -8410,6 +8410,11 @@
     <string name="l10n_sweep_native_state" formatted="false">"Minima（状态）"</string>
     <string name="l10n_sweep_replay" formatted="false">"重发已保存交易"</string>
     <string name="l10n_sweep_replay_help" formatted="false">"重试会将完全相同的已保存交易发送至以下地址，不使用新签名，也不会更改金额或目标地址。"</string>
+    <string name="l10n_sweep_forget" formatted="false">"忘记其币已花费的记录"</string>
+    <string name="l10n_sweep_forget_title" formatted="false">"忘记已花费的归集记录"</string>
+    <string name="l10n_sweep_forget_body" formatted="false">"已保存的记录会阻止其中的币被再次签名，因为再次签名会重复使用一次性密钥。只有当本节点跟踪每个输入地址、且没有任何输入币显示为未花费时，才会删除该记录：这些币已被花费（由本次归集或其他交易），永远不会再被签名。只要有任何输入未花费或无法检查，记录就会保留。已忘记的记录无法重试。"</string>
+    <string name="l10n_sweep_forget_go" formatted="false">"检查并忘记"</string>
+    <string name="l10n_sweep_forget_done">"已忘记：%1$d。已保留（输入币仍未花费或无法检查）：%2$d。"</string>
     <string name="l10n_sweep_splitting" formatted="false">"批次过大。正在拆分为更小的批次并继续…"</string>
     <string name="l10n_sweep_single_large" formatted="false">"节点在广播前因交易过大拒绝了这枚单独的币。无法在保留状态的同时拆分。其他批次将继续。"</string>
     <string name="l10n_sweep_split_a" formatted="false">"（拆分 A）"</string>
