@@ -9009,4 +9009,21 @@
     <string name="l10n_history_backfill_failed">"Stopped early: %1$s. Run it again to continue."</string>
     <string name="l10n_history_backfill_not_ready" formatted="false">"This wallet\'s addresses are not loaded yet. Tap Sync, then try again."</string>
     <string name="l10n_history_backfill_source" formatted="false">"Source: block.minima.global explorer (not from this node)"</string>
+    <string name="l10n_mail_fetching_archive">"Fetching older mail from %1$s — page %2$d of %3$d"</string>
+    <string name="l10n_mail_catching_up">"Catching up — block %1$s of %2$s"</string>
+    <string name="l10n_mail_sweep_archive">"Archive — page %1$d of %2$d"</string>
+    <string name="l10n_mail_sweep_block">"Sweeping — block %1$s"</string>
+    <string name="l10n_mail_sweep_unreachable">"Couldn\'t reach %1$s"</string>
+    <string name="l10n_mail_sweep_complete" formatted="false">"Complete — all history read"</string>
+    <string name="l10n_mail_sweep_ready" formatted="false">"Ready"</string>
+    <string name="l10n_mail_history" formatted="false">"History"</string>
+    <string name="l10n_mail_fetch_older" formatted="false">"Fetch older mail"</string>
+    <string name="l10n_mail_fetch_older_hint">"Walk back through the chain, then the full mail history kept at %1$s"</string>
+    <string name="l10n_mail_fetching_older" formatted="false">"Fetching older mail…"</string>
+    <string name="l10n_mail_quote_you" formatted="false">"You"</string>
+    <string name="l10n_mail_quote_payment" formatted="false">"Payment"</string>
+    <string name="l10n_mail_earlier_message" formatted="false">"Earlier message"</string>
+    <string name="l10n_mail_original_missing" formatted="false">"Original isn\'t on this device."</string>
+    <string name="l10n_mail_replying_to">"Replying to %1$s"</string>
+    <string name="l10n_mail_replying_to_yours" formatted="false">"Replying to your message"</string>
 </resources>

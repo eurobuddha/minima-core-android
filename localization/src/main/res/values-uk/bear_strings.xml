@@ -9091,4 +9091,21 @@
     <string name="l10n_history_backfill_failed">"Зупинено достроково: %1$s. Запустіть знову, щоб продовжити."</string>
     <string name="l10n_history_backfill_not_ready" formatted="false">"Адреси цього гаманця ще не завантажено. Натисніть «Синхронізувати» і спробуйте знову."</string>
     <string name="l10n_history_backfill_source" formatted="false">"Джерело: оглядач block.minima.global (не цей вузол)"</string>
+    <string name="l10n_mail_fetching_archive">"Завантаження старої пошти з %1$s — сторінка %2$d з %3$d"</string>
+    <string name="l10n_mail_catching_up">"Надолужуємо — блок %1$s з %2$s"</string>
+    <string name="l10n_mail_sweep_archive">"Архів — сторінка %1$d з %2$d"</string>
+    <string name="l10n_mail_sweep_block">"Перегляд — блок %1$s"</string>
+    <string name="l10n_mail_sweep_unreachable">"Не вдалося зв’язатися з %1$s"</string>
+    <string name="l10n_mail_sweep_complete" formatted="false">"Готово — всю історію прочитано"</string>
+    <string name="l10n_mail_sweep_ready" formatted="false">"Готово до запуску"</string>
+    <string name="l10n_mail_history" formatted="false">"Історія"</string>
+    <string name="l10n_mail_fetch_older" formatted="false">"Завантажити стару пошту"</string>
+    <string name="l10n_mail_fetch_older_hint">"Пройти назад ланцюжком, потім повною історією пошти, що зберігається на %1$s"</string>
+    <string name="l10n_mail_fetching_older" formatted="false">"Завантаження старої пошти…"</string>
+    <string name="l10n_mail_quote_you" formatted="false">"Ви"</string>
+    <string name="l10n_mail_quote_payment" formatted="false">"Платіж"</string>
+    <string name="l10n_mail_earlier_message" formatted="false">"Попереднє повідомлення"</string>
+    <string name="l10n_mail_original_missing" formatted="false">"Оригінального повідомлення немає на цьому пристрої."</string>
+    <string name="l10n_mail_replying_to">"Відповідь: %1$s"</string>
+    <string name="l10n_mail_replying_to_yours" formatted="false">"Відповідь на ваше повідомлення"</string>
 </resources>

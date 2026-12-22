@@ -74,6 +74,7 @@ import com.eurobuddha.mail.integratedcomms.CryptoProvider;
 import com.eurobuddha.mail.integratedcomms.Hex;
 import com.eurobuddha.mail.integratedcomms.Images;
 import com.eurobuddha.mail.integratedcomms.LocalEcCryptoProvider;
+import com.eurobuddha.mail.integratedcomms.MailArchive;
 import com.eurobuddha.mail.integratedcomms.MailMessage;
 import com.eurobuddha.mail.integratedcomms.MailText;
 import com.eurobuddha.mail.integratedcomms.NodeApi;
@@ -92,6 +93,8 @@ import java.util.List;
 public class MainActivity extends AppCompatActivity {
     /** 2.2.224: set by the PandaMinima host - mail addresses wrap, never cut to one line. */
     public static volatile boolean sFullIds;
+    /** PandaMinima only (IntegratedApps.initialize): swipe a message right to reply to it. */
+    public static volatile boolean sReplies;
 
     private final java.util.Set<AlertDialog> languageDialogs = new java.util.HashSet<>();
     private final java.util.Map<PopupMenu, java.util.Map<android.view.MenuItem, CharSequence>> languageMenus = new java.util.LinkedHashMap<>();
@@ -645,12 +648,29 @@ public class MainActivity extends AppCompatActivity {
         ui.post(() -> {
             if (inboxSwipe != null) inboxSwipe.setRefreshing(false);
             updateFreshness();
-            if (newCount > 0) {
-                notifyNew(newCount);
+            int swept = scanner == null ? 0 : scanner.sweptLastRun();
+            if (newCount > 0) notifyNew(newCount);
+            if (newCount > 0 || swept > 0) {
                 if (convHashref != null && stack.size() > 1) reloadConversation(convHashref);   // in-place, dialog-safe
                 else refreshFolderIfVisible();
             }
+            if (sweepRow != null) Language.setText(sweepRow, sweepText());
+            // A sweep is paced one window per pass; keep it stepping on a quiet chain (the desktop's 10 s tick).
+            if (scanner != null && scanner.sweepActive()) ui.postDelayed(this::requestScan, 5000);
         });
+    }
+
+    private TextView sweepRow;   // Settings → History status, live while the screen is open
+
+    /** The sweep's state in the desktop's words. */
+    private CharSequence sweepText() {
+        if (scanner == null) return "";
+        int[] page = scanner.archivePage();
+        if (page != null) return Language.msg(l10n_mail_sweep_archive, page[0], page[1]);
+        if (scanner.sweepActive()) return Language.msg(l10n_mail_sweep_block, scanner.floor());
+        if (scanner.archiveError() != null) return Language.msg(l10n_mail_sweep_unreachable, MailArchive.HOST);
+        if (scanner.sweepDone()) return Language.msg(l10n_mail_sweep_complete);
+        return Language.msg(l10n_mail_sweep_ready);
     }
 
     // ---- freshness ("checked block N · Xm ago") ----
@@ -692,6 +712,12 @@ public class MainActivity extends AppCompatActivity {
         if (crypto == null) { Language.setText(freshText, paired ? Language.msg(l10n_mail_connecting) : Language.msg(l10n_mail_waiting)); return; }
         long last = scanner == null ? 0 : scanner.lastScanEnd();
         CharSequence blk = chainBlock > 0 ? Language.msg(l10n_mail_block, chainBlock) : Language.msg(l10n_mail_chain);
+        int[] page = scanner == null ? null : scanner.archivePage();
+        if (page != null) { Language.setText(freshText, Language.msg(l10n_mail_fetching_archive, MailArchive.HOST, page[0], page[1])); return; }
+        if (scanner != null && scanner.sweepActive() && scanner.scannedTip() > 0) {
+            Language.setText(freshText, Language.msg(l10n_mail_catching_up, scanner.floor(), scanner.scannedTip()));
+            return;
+        }
         if (last <= 0) { Language.setText(freshText, Language.msg(l10n_mail_checking, blk)); return; }
         long m = (System.currentTimeMillis() - last) / 60000;
         CharSequence ago = Language.since(last);
@@ -1110,6 +1136,9 @@ public class MainActivity extends AppCompatActivity {
         rv.setPadding(0, dp(8), 0, dp(8));
         rv.setClipToPadding(false);
         col.addView(rv, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        final MailMessage[] replying = {null};          // the message the next send replies to (null = none)
+        final LinearLayout replyStrip = new LinearLayout(this);
+        if (sReplies) attachReplySwipe(rv, adapter, q -> { replying[0] = q; showReplyStrip(replyStrip, q, () -> replying[0] = null); });
         currentMessages = rv;
         convAdapter = adapter; convHashref = hashref;   // enable in-place updates (no screen rebuild)
         io.execute(() -> {                              // load messages off the UI thread
@@ -1160,9 +1189,13 @@ public class MainActivity extends AppCompatActivity {
         Language.description(send, Language.msg(l10n_mail_send));
         send.setOnClickListener(v -> {
             String text = box.getText().toString();
-            doSend(send, otherKey, subject, text, () -> Language.setText(box, ""));
+            doSend(send, otherKey, subject, text, replying[0], () -> {
+                Language.setText(box, ""); replying[0] = null; replyStrip.setVisibility(View.GONE);
+            });
         });
         bar.addView(send);
+        replyStrip.setVisibility(View.GONE);
+        col.addView(replyStrip);
         col.addView(bar);
         box.requestFocus();
         return col;
@@ -1176,6 +1209,8 @@ public class MainActivity extends AppCompatActivity {
 
     private class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         List<Row> rows = new ArrayList<>();
+        final java.util.Map<String, Integer> posByRid = new java.util.HashMap<>();   // randomid → row, for reply quotes
+        String flashRid;                                                             // the row briefly highlighted after a jump
         MessagesAdapter(List<MailMessage> msgs) { setData(msgs); }
 
         void setData(List<MailMessage> msgs) {
@@ -1193,6 +1228,8 @@ public class MainActivity extends AppCompatActivity {
                 out.add(new Row(m, header, footer));
             }
             rows = out;
+            posByRid.clear();
+            for (int i = 0; i < out.size(); i++) posByRid.put(out.get(i).m.randomid, i);
             notifyDataSetChanged();
         }
 
@@ -1222,8 +1259,10 @@ public class MainActivity extends AppCompatActivity {
             rowWrap.setOrientation(LinearLayout.HORIZONTAL);
             rowWrap.setPadding(dp(12), dp(1), dp(12), dp(1));
             rowWrap.setGravity(r.m.incoming ? Gravity.START : Gravity.END);
+            boolean isReply = !r.m.replyto.isEmpty() && !"image".equals(r.m.type) && !"payment".equals(r.m.type);
             rowWrap.addView("image".equals(r.m.type) ? imageBubble(r.m)
-                    : "payment".equals(r.m.type) ? paymentBubble(r.m) : textBubble(r.m));
+                    : "payment".equals(r.m.type) ? paymentBubble(r.m) : isReply ? replyBubble(r.m) : textBubble(r.m));
+            rowWrap.setBackgroundColor(r.m.randomid.equals(flashRid) ? (Design.ACCENT & 0x00FFFFFF) | 0x33000000 : 0);
             v.addView(rowWrap);
 
             if (r.footer) {
@@ -1266,6 +1305,125 @@ public class MainActivity extends AppCompatActivity {
         }
 
         @Override public int getItemCount() { return rows.size(); }
+
+        MailMessage at(int pos) { return pos >= 0 && pos < rows.size() ? rows.get(pos).m : null; }
+
+        /** A text bubble with the quoted message on top; tapping the quote jumps to the original. */
+        private View replyBubble(final MailMessage m) {
+            Integer qp = posByRid.get(m.replyto);
+            MailMessage q = qp == null ? null : rows.get(qp).m;
+            CharSequence who = q == null ? "" : q.incoming ? nameFor(q.frompublickey) : Language.msg(l10n_mail_quote_you);
+            CharSequence what = q != null ? quoteText(q) : m.replysnip.isEmpty() ? Language.msg(l10n_mail_earlier_message) : m.replysnip;
+
+            LinearLayout b = new LinearLayout(MainActivity.this);
+            b.setOrientation(LinearLayout.VERTICAL);
+            b.setPadding(dp(6), dp(6), dp(6), 0);
+            b.setBackground(m.incoming && Design.LIGHT
+                    ? Design.cardBg(MainActivity.this, Design.SURFACE2, 18)
+                    : Design.roundBg(MainActivity.this, m.incoming ? Design.SURFACE2 : Design.ACCENT, 18));
+            View quote = quoteBlock(who, what, m.incoming ? Design.ACCENT_TEXT : Design.ON_ACCENT,
+                    m.incoming ? Design.DIM : Design.ON_ACCENT, m.incoming ? 0x1A808080 : 0x26000000);
+            quote.setOnClickListener(v -> jumpTo(m.replyto));
+            b.addView(quote);
+            TextView t = (TextView) textBubble(m);
+            t.setBackground(null);
+            t.setPadding(dp(8), dp(6), dp(8), dp(9));
+            b.addView(t);
+            return b;
+        }
+
+        /** Scroll to the quoted message and flash it, or say it isn't here. */
+        private void jumpTo(final String rid) {
+            final Integer pos = posByRid.get(rid);
+            if (pos == null || currentMessages == null) { toast(Language.msg(l10n_mail_original_missing)); return; }
+            currentMessages.smoothScrollToPosition(pos);
+            flashRid = rid; notifyItemChanged(pos);
+            ui.postDelayed(() -> {
+                if (!rid.equals(flashRid)) return;
+                flashRid = null;
+                Integer now = posByRid.get(rid);
+                if (now != null) notifyItemChanged(now);
+            }, 1500);
+        }
+    }
+
+    /** The quoted-message block: an accent bar, who wrote it, and one line of it. */
+    /** What a quote shows: the text, or Photo / Payment in the reader's language (the wire keeps MailMessage.snipOf). */
+    private CharSequence quoteText(MailMessage q) {
+        if ("image".equals(q.type)) return Language.msg(l10n_mail_photo);
+        if ("payment".equals(q.type)) return Language.msg(l10n_mail_quote_payment);
+        return MailMessage.snip(q.message);
+    }
+
+    private View quoteBlock(CharSequence who, CharSequence what, int whoColor, int whatColor, int bg) {
+        LinearLayout q = new LinearLayout(this);
+        q.setOrientation(LinearLayout.HORIZONTAL);
+        q.setBackground(Design.roundBg(this, bg, 10));
+        View bar = new View(this);
+        bar.setBackground(Design.roundBg(this, whoColor, 2));
+        q.addView(bar, new LinearLayout.LayoutParams(dp(3), ViewGroup.LayoutParams.MATCH_PARENT));
+        LinearLayout tc = new LinearLayout(this);
+        tc.setOrientation(LinearLayout.VERTICAL);
+        tc.setPadding(dp(8), dp(5), dp(10), dp(6));
+        if (who.length() > 0) {
+            TextView w = new TextView(this);
+            w.setText(who); w.setTextColor(whoColor); w.setTextSize(12f); w.setTypeface(Typeface.DEFAULT_BOLD);
+            if (!sFullIds) { w.setSingleLine(true); w.setEllipsize(android.text.TextUtils.TruncateAt.END); }   // never cut an address
+            tc.addView(w);
+        }
+        TextView t = new TextView(this);
+        t.setText(what); t.setTextColor(whatColor); t.setTextSize(13f);
+        t.setMaxLines(2); t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        tc.addView(t);
+        q.addView(tc, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        return q;
+    }
+
+    /** "Replying to …" above the composer, with × to cancel. */
+    private void showReplyStrip(final LinearLayout strip, MailMessage q, final Runnable onCancel) {
+        strip.removeAllViews();
+        strip.setOrientation(LinearLayout.HORIZONTAL);
+        strip.setGravity(Gravity.CENTER_VERTICAL);
+        strip.setBackgroundColor(Design.SURFACE);
+        strip.setPadding(dp(12), dp(8), dp(6), 0);
+        View quote = quoteBlock(q.incoming ? Language.msg(l10n_mail_replying_to, nameFor(q.frompublickey)) : Language.msg(l10n_mail_replying_to_yours),
+                quoteText(q), Design.ACCENT_TEXT, Design.DIM, 0x1A808080);
+        strip.addView(quote, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        strip.addView(iconBtn(R.drawable.pm_mail_ic_close, v -> { onCancel.run(); strip.setVisibility(View.GONE); }));
+        strip.setVisibility(View.VISIBLE);
+    }
+
+    /** Swipe a message right to reply to it; the row springs back. */
+    private void attachReplySwipe(final RecyclerView rv, final MessagesAdapter adapter, final java.util.function.Consumer<MailMessage> onReply) {
+        new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.RIGHT) {
+            @Override public boolean onMove(RecyclerView r, RecyclerView.ViewHolder a, RecyclerView.ViewHolder b) { return false; }
+
+            @Override public int getSwipeDirs(RecyclerView r, RecyclerView.ViewHolder vh) {
+                MailMessage m = adapter.at(vh.getBindingAdapterPosition());
+                return m != null && MailMessage.isReplyId(m.randomid) ? ItemTouchHelper.RIGHT : 0;
+            }
+
+            @Override public float getSwipeThreshold(RecyclerView.ViewHolder vh) { return 0.25f; }
+
+            @Override public void onSwiped(RecyclerView.ViewHolder vh, int dir) {
+                int pos = vh.getBindingAdapterPosition();
+                MailMessage m = adapter.at(pos);
+                adapter.notifyItemChanged(pos);                     // spring back
+                if (m != null) onReply.accept(m);
+            }
+
+            @Override public void onChildDraw(Canvas c, RecyclerView r, RecyclerView.ViewHolder vh, float dX, float dY, int as, boolean active) {
+                float x = Math.min(dX, dp(96));                     // drag only a little way, like a chat app
+                if (x > dp(24)) {
+                    Paint tp = new Paint();
+                    tp.setColor(Design.ACCENT_TEXT); tp.setTextSize(dp(13)); tp.setAntiAlias(true);
+                    View item = vh.itemView;
+                    float y = item.getTop() + item.getHeight() / 2f - (tp.descent() + tp.ascent()) / 2f;
+                    c.drawText(Language.msg(l10n_mail_reply).toString(), item.getLeft() + dp(14), y, tp);
+                }
+                super.onChildDraw(c, r, vh, x, dY, as, active);
+            }
+        }).attachToRecyclerView(rv);
     }
 
     private void conversationMenu(View anchor, String otherKey, String hashref) {
@@ -1764,6 +1922,25 @@ public class MainActivity extends AppCompatActivity {
         list.addView(keyRow);
         list.addView(hairline());
 
+        if (CommsScanner.sHistory) {
+        list.addView(settingsGroup(Language.msg(l10n_mail_history)));
+        LinearLayout sweepItem = settingsRow(Language.msg(l10n_mail_fetch_older), Language.msg(l10n_mail_fetch_older_hint, MailArchive.HOST));
+        sweepRow = new TextView(this);
+        Language.setText(sweepRow, sweepText());
+        sweepRow.setTextColor(Design.DIM); sweepRow.setTextSize(12.5f);
+        sweepItem.addView(sweepRow);
+        sweepItem.addView(chev());
+        sweepItem.setOnClickListener(v -> {
+            if (scanner == null) { toast(Language.msg(l10n_mail_still_connecting)); return; }
+            scanner.startSweep();
+            Language.setText(sweepRow, sweepText());
+            toast(Language.msg(l10n_mail_fetching_older));
+            requestScan();
+        });
+        list.addView(sweepItem);
+        list.addView(hairline());
+        }
+
         list.addView(settingsGroup(Language.msg(l10n_mail_about)));
         LinearLayout helpRow = settingsRow(Language.msg(l10n_mail_how_delivery), Language.msg(l10n_mail_how_delivery_hint));
         helpRow.addView(chev());
@@ -1855,6 +2032,11 @@ public class MainActivity extends AppCompatActivity {
     // ---- send (honest lifecycle: posting → sent → confirmed / failed) ----
 
     private void doSend(final View btn, String toKey, String subject, String message, Runnable onOk) {
+        doSend(btn, toKey, subject, message, null, onOk);
+    }
+
+    /** Send a text message; {@code replyTo} (may be null) is the earlier message in this thread it quotes. */
+    private void doSend(final View btn, String toKey, String subject, String message, MailMessage replyTo, Runnable onOk) {
         if (crypto == null) { toast(Language.msg(l10n_mail_still_connecting)); return; }
         if (!CommsIdentity.isValidPublicId(toKey)) { toast(Language.msg(l10n_mail_valid_key)); return; }
         if (message == null || message.trim().isEmpty()) return;
@@ -1868,6 +2050,7 @@ public class MainActivity extends AppCompatActivity {
         m.payaddr = myPayaddr;
         m.status = "posting"; m.sentblock = chainBlock;
         m.hashref = MailText.threadKey(myId, toKey, m.subject);
+        if (replyTo != null && m.hashref.equals(replyTo.hashref)) m.replyTo(replyTo);
 
         io.execute(() -> {                                   // appears in the thread + Outbox immediately
             m.id = db.insert(m);
@@ -2337,7 +2520,8 @@ public class MainActivity extends AppCompatActivity {
                         o.put("message", m.message); o.put("randomid", m.randomid);
                         o.put("incoming", m.incoming); o.put("read", m.read); o.put("date", m.date); o.put("status", m.status);
                         o.put("type", m.type == null ? "text" : m.type);
-                        if (m.uncertain) o.put("uncertain", true);   // optional: absent = false; the desktop reader ignores unknown fields
+                        if (m.uncertain) o.put("uncertain", true);
+                        if (!m.replyto.isEmpty()) { o.put("replyto", m.replyto); o.put("replysnip", m.replysnip); }   // optional, like uncertain: the desktop reader ignores unknown fields
                         if ("payment".equals(m.type)) {
                             o.put("amount", m.amount); o.put("tokenid", m.tokenid);
                             o.put("tokenname", m.tokenname); o.put("txpowid", m.txpowid);
@@ -2383,6 +2567,8 @@ public class MainActivity extends AppCompatActivity {
                     m.incoming = o.optBoolean("incoming"); m.read = o.optBoolean("read"); m.date = o.optLong("date"); m.status = o.optString("status", "");
                     m.type = o.optString("type", "text");
                     m.uncertain = o.optBoolean("uncertain", false);   // old backups lack it
+                    String rt = o.optString("replyto", "");
+                    if (MailMessage.isReplyId(rt)) { m.replyto = rt; m.replysnip = MailMessage.snip(o.optString("replysnip", "")); }
                     m.amount = o.optString("amount", ""); m.tokenid = o.optString("tokenid", "");
                     m.tokenname = o.optString("tokenname", ""); m.txpowid = o.optString("txpowid", "");
                     m.image = o.optString("image", "");

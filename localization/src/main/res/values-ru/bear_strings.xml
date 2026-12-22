@@ -9091,4 +9091,21 @@
     <string name="l10n_history_backfill_failed">"Остановлено досрочно: %1$s. Запустите снова, чтобы продолжить."</string>
     <string name="l10n_history_backfill_not_ready" formatted="false">"Адреса этого кошелька ещё не загружены. Нажмите «Синхронизировать» и попробуйте снова."</string>
     <string name="l10n_history_backfill_source" formatted="false">"Источник: обозреватель block.minima.global (не этот узел)"</string>
+    <string name="l10n_mail_fetching_archive">"Загрузка старой почты с %1$s — страница %2$d из %3$d"</string>
+    <string name="l10n_mail_catching_up">"Догоняем — блок %1$s из %2$s"</string>
+    <string name="l10n_mail_sweep_archive">"Архив — страница %1$d из %2$d"</string>
+    <string name="l10n_mail_sweep_block">"Просмотр — блок %1$s"</string>
+    <string name="l10n_mail_sweep_unreachable">"Не удалось связаться с %1$s"</string>
+    <string name="l10n_mail_sweep_complete" formatted="false">"Готово — вся история прочитана"</string>
+    <string name="l10n_mail_sweep_ready" formatted="false">"Готово к запуску"</string>
+    <string name="l10n_mail_history" formatted="false">"История"</string>
+    <string name="l10n_mail_fetch_older" formatted="false">"Загрузить старую почту"</string>
+    <string name="l10n_mail_fetch_older_hint">"Пройти назад по цепочке, затем по полной истории почты, хранящейся на %1$s"</string>
+    <string name="l10n_mail_fetching_older" formatted="false">"Загрузка старой почты…"</string>
+    <string name="l10n_mail_quote_you" formatted="false">"Вы"</string>
+    <string name="l10n_mail_quote_payment" formatted="false">"Платёж"</string>
+    <string name="l10n_mail_earlier_message" formatted="false">"Предыдущее сообщение"</string>
+    <string name="l10n_mail_original_missing" formatted="false">"Исходного сообщения нет на этом устройстве."</string>
+    <string name="l10n_mail_replying_to">"Ответ: %1$s"</string>
+    <string name="l10n_mail_replying_to_yours" formatted="false">"Ответ на ваше сообщение"</string>
 </resources>

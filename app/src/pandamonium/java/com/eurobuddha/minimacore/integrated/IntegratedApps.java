@@ -32,6 +32,8 @@ final class IntegratedApps {
             com.eurobuddha.terminalide.txn.TxnView.sFullIds = true;
             com.eurobuddha.terminalide.ide.ScriptsView.sFullIds = true;
             com.eurobuddha.mail.MainActivity.sFullIds = true;   // 2.2.224
+            com.eurobuddha.mail.MainActivity.sReplies = true;   // 2.2.237: Mail 0.5.34 reply
+            com.eurobuddha.mail.integratedcomms.CommsScanner.sHistory = true;   // 2.2.237: Mail 0.5.35/0.5.36 Fetch older mail
             com.eurobuddha.wallet.SweepFlow.sForgetSpent = true;   // 2.2.227: Forget proven-spent sweep records
             com.eurobuddha.dexicon.IdleCheck.sSleepWhenIdle = true;   // 2.2.231: Dexicon sleeps when nothing is live
             com.eurobuddha.history.HistoryExplorer.sEnabled = true;   // 2.2.234: History backfill from block.minima.global
