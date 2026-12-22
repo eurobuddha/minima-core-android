@@ -9065,4 +9065,22 @@
     </plurals>
     <string name="l10n_update_in_progress_title" formatted="false">"Встановлюється оновлення"</string>
     <string name="l10n_update_in_progress_body" formatted="false">"Вузол зупинено для оновлення, яке встановлює Android. Він запуститься сам, коли встановлення завершиться, або якщо його відхилять чи воно не вдасться."</string>
+    <!-- 2.2.229: the seed word box (WordEntry), PandaMinima -->
+    <string name="l10n_wordentry_any_min">"Фраза має містити щонайменше %1$d символів."</string>
+    <string name="l10n_wordentry_any_dash" formatted="false">"Фраза не може починатися з «-»."</string>
+    <string name="l10n_wordentry_any_chars" formatted="false">"Фраза, яку відновлює вузол, не може містити \" ; : [ ] { } або перенесення рядка."</string>
+    <string name="l10n_wordentry_any_is_words" formatted="false">"Це 24 слова зі списку: введіть їх у поля для слів."</string>
+    <string name="l10n_wordentry_any_typo" formatted="false">"Схоже, це слова зі списку з помилкою: перевірте їх у полях для слів."</string>
+    <string name="l10n_wordentry_hide" formatted="false">"Сховати слова"</string>
+    <string name="l10n_wordentry_show" formatted="false">"Показати слова"</string>
+    <string name="l10n_wordentry_clear" formatted="false">"Очистити все"</string>
+    <string name="l10n_wordentry_any_warn" formatted="false">"Використовуйте це лише для ВІДНОВЛЕННЯ гаманця, створеного саме з цією фразою. Будь-хто, хто вгадає коротку чи відому фразу, може забрати все, що на ньому є. Мають значення великі літери, пробіли й розділові знаки: введіть фразу двічі точно так, як її було створено."</string>
+    <string name="l10n_wordentry_any_field1" formatted="false">"Ваша фраза"</string>
+    <string name="l10n_wordentry_any_field2" formatted="false">"Та сама фраза ще раз"</string>
+    <string name="l10n_wordentry_any_mismatch" formatted="false">"Дві копії фрази не збігаються."</string>
+    <string name="l10n_wordentry_word_bad">"Слово %1$d порожнє або не входить до списку з 2048 слів."</string>
+    <string name="l10n_wordentry_use_boxes" formatted="false">"Ввести 24 слова в поля"</string>
+    <string name="l10n_wordentry_not_list" formatted="false">"Моя фраза — не 24 слова зі списку"</string>
+    <string name="l10n_wordentry_all" formatted="false">"Введено всі 24 слова"</string>
+    <string name="l10n_wordentry_count">"%1$d з 24 слів"</string>
 </resources>

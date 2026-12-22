@@ -8942,4 +8942,22 @@
     </plurals>
     <string name="l10n_update_in_progress_title" formatted="false">"正在安装更新"</string>
     <string name="l10n_update_in_progress_body" formatted="false">"节点已为 Android 正在安装的更新而停止。安装完成后，或安装被拒绝或失败时，节点会自动重新启动。"</string>
+    <!-- 2.2.229: the seed word box (WordEntry), PandaMinima -->
+    <string name="l10n_wordentry_any_min">"短语至少需要 %1$d 个字符。"</string>
+    <string name="l10n_wordentry_any_dash" formatted="false">"短语不能以“-”开头。"</string>
+    <string name="l10n_wordentry_any_chars" formatted="false">"由节点恢复的短语不能包含 \" ; : [ ] { } 或换行。"</string>
+    <string name="l10n_wordentry_any_is_words" formatted="false">"这是 24 个列表单词：请改为在单词框中输入。"</string>
+    <string name="l10n_wordentry_any_typo" formatted="false">"这看起来是含有错误的列表单词：请在单词框中检查。"</string>
+    <string name="l10n_wordentry_hide" formatted="false">"隐藏单词"</string>
+    <string name="l10n_wordentry_show" formatted="false">"显示单词"</string>
+    <string name="l10n_wordentry_clear" formatted="false">"全部清除"</string>
+    <string name="l10n_wordentry_any_warn" formatted="false">"仅在恢复正是用此短语创建的钱包时使用。任何猜中简短或常见短语的人都能拿走其中的全部资产。大小写、空格和标点都有区别：请按创建时的原样准确输入两次。"</string>
+    <string name="l10n_wordentry_any_field1" formatted="false">"您的短语"</string>
+    <string name="l10n_wordentry_any_field2" formatted="false">"再次输入同一短语"</string>
+    <string name="l10n_wordentry_any_mismatch" formatted="false">"两次输入的短语不一致。"</string>
+    <string name="l10n_wordentry_word_bad">"第 %1$d 个单词为空，或不在 2048 个单词列表中。"</string>
+    <string name="l10n_wordentry_use_boxes" formatted="false">"改用 24 个单词框"</string>
+    <string name="l10n_wordentry_not_list" formatted="false">"我的助记词不是 24 个列表单词"</string>
+    <string name="l10n_wordentry_all" formatted="false">"已输入全部 24 个单词"</string>
+    <string name="l10n_wordentry_count">"已输入 %1$d / 24 个单词"</string>
 </resources>

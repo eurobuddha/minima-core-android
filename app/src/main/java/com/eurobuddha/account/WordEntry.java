@@ -17,6 +17,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import org.minima.utils.BIP39;
+import static com.eurobuddha.minimacore.i18n.R.string.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -88,14 +89,22 @@ public final class WordEntry {
      * <li>{@code forCommand} (the phrase goes into a node command): {@code " ; : [ ] { }} and control characters, which the
      *     node's command parser splits, strips, rewrites or reads as JSON (CommandRunner).</ul>
      */
+    /** 2.2.229: PandaMinima shows this box in the app's language (it was English in every language). The other
+     *  apps keep their English text; any failure to translate (no app context in a plain unit test) gives English. */
+    private static String tr(int resource, String english, Object... arguments) {
+        if (!com.eurobuddha.minimacore.BuildConfig.PANDAMINIMA) return english;
+        try { String s = com.eurobuddha.minimacore.i18n.Language.msg(resource, arguments).toString(); return s == null || s.isEmpty() ? english : s; }
+        catch (Throwable notReady) { return english; }
+    }
+
     public static String anyPhraseProblem(String phrase, boolean forCommand) { return anyPhraseProblem(phrase, forCommand, false); }
 
     public static String anyPhraseProblem(String phrase, boolean forCommand, boolean nodeWords) {
         String t = phrase == null ? "" : phrase.trim();
-        if (t.length() < ANY_MIN) return "A phrase needs at least " + ANY_MIN + " characters.";
-        if (t.startsWith("-")) return "A phrase cannot start with \"-\".";
+        if (t.length() < ANY_MIN) return tr(l10n_wordentry_any_min, "A phrase needs at least " + ANY_MIN + " characters.", ANY_MIN);
+        if (t.startsWith("-")) return tr(l10n_wordentry_any_dash, "A phrase cannot start with \"-\".");
         if (forCommand && t.matches("(?s).*[\";:\\[\\]{}\\p{Cntrl}].*"))
-            return "A phrase restored by the node cannot contain \" ; : [ ] { } or a line break.";
+            return tr(l10n_wordentry_any_chars, "A phrase restored by the node cannot contain \" ; : [ ] { } or a line break.");
         List<String> tok = splitPasted(t);
         int n = tok.size(), listish = 0; boolean allWords = n > 0;
         for (String w : tok) {
@@ -104,8 +113,8 @@ public final class WordEntry {
         }
         if (n >= 12 && n <= 30 && listish * 4 >= n * 3) {
             if (nodeWords && allWords) return null;
-            return n == WORDS && allWords ? "These are 24 list words: enter them in the word boxes instead."
-                    : "This looks like list words with a mistake in them: check them in the word boxes.";
+            return n == WORDS && allWords ? tr(l10n_wordentry_any_is_words, "These are 24 list words: enter them in the word boxes instead.")
+                    : tr(l10n_wordentry_any_typo, "This looks like list words with a mistake in them: check them in the word boxes.");
         }
         return null;
     }
@@ -152,8 +161,8 @@ public final class WordEntry {
         wordsPanel = new LinearLayout(c); wordsPanel.setOrientation(LinearLayout.VERTICAL);
 
         LinearLayout top = new LinearLayout(c);
-        hide = button("Hide words", v -> setHidden(!hidden));
-        Button clear = button("Clear all", v -> clearAll());
+        hide = button(tr(l10n_wordentry_hide, "Hide words"), v -> setHidden(!hidden));
+        Button clear = button(tr(l10n_wordentry_clear, "Clear all"), v -> clearAll());
         top.addView(hide, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
         top.addView(clear, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
         view.addView(top);
@@ -198,12 +207,12 @@ public final class WordEntry {
         this.forCommand = forCommand; this.nodeWords = nodeWords;
         anyPanel = new LinearLayout(c); anyPanel.setOrientation(LinearLayout.VERTICAL); anyPanel.setVisibility(View.GONE);
         TextView warn = new TextView(c);
-        warn.setText("Only use this to RESTORE a wallet that was made with exactly this phrase. Anyone who guesses a short "
+        warn.setText(tr(l10n_wordentry_any_warn, "Only use this to RESTORE a wallet that was made with exactly this phrase. Anyone who guesses a short "
                 + "or well-known phrase can take everything on it. Capital letters, spaces and punctuation all count: type it "
-                + "exactly as it was made, twice.");
+                + "exactly as it was made, twice."));
         warn.setTextColor(RED); warn.setTextSize(13);
         anyPanel.addView(warn);
-        any1 = anyField("Your phrase"); any2 = anyField("The same phrase again");
+        any1 = anyField(tr(l10n_wordentry_any_field1, "Your phrase")); any2 = anyField(tr(l10n_wordentry_any_field2, "The same phrase again"));
         anyPanel.addView(any1); anyPanel.addView(any2);
         view.addView(anyPanel);
         toggle = new TextView(c); toggle.setTextColor(this.textColor); toggle.setTextSize(13);
@@ -235,17 +244,17 @@ public final class WordEntry {
             String a = any1.getText().toString().trim();
             String why = anyPhraseProblem(a, forCommand, nodeWords);
             if (why != null) return why;
-            return a.equals(any2.getText().toString().trim()) ? null : "The two copies of the phrase are not the same.";
+            return a.equals(any2.getText().toString().trim()) ? null : tr(l10n_wordentry_any_mismatch, "The two copies of the phrase are not the same.");
         }
         int n = firstProblem();
-        return n == 0 ? null : "Word " + n + " is empty or not one of the 2048 words.";
+        return n == 0 ? null : tr(l10n_wordentry_word_bad, "Word " + n + " is empty or not one of the 2048 words.", n);
     }
 
     private void setAnyMode(boolean on) {
         anyMode = on;
         wordsPanel.setVisibility(on ? View.GONE : View.VISIBLE);
         anyPanel.setVisibility(on ? View.VISIBLE : View.GONE);
-        toggle.setText(on ? "Use the 24 word boxes instead" : "My phrase is not 24 list words");
+        toggle.setText(on ? tr(l10n_wordentry_use_boxes, "Use the 24 word boxes instead") : tr(l10n_wordentry_not_list, "My phrase is not 24 list words"));
         if (on) { any1.requestFocus(); suggRow.removeAllViews(); }
         if (onChange != null) onChange.run();
     }
@@ -398,14 +407,14 @@ public final class WordEntry {
 
     private void refresh() {
         int ok = 0; for (EditText e : boxes) if (isWord(e.getText().toString())) ok++;
-        count.setText(ok == WORDS ? "All 24 words entered" : ok + " of 24 words");
+        count.setText(ok == WORDS ? tr(l10n_wordentry_all, "All 24 words entered") : tr(l10n_wordentry_count, ok + " of 24 words", ok));
         count.setTextColor(ok == WORDS ? GREEN : textColor);
         if (onChange != null) onChange.run();
     }
 
     private void setHidden(boolean on) {
         hidden = on;
-        hide.setText(on ? "Show words" : "Hide words");
+        hide.setText(on ? tr(l10n_wordentry_show, "Show words") : tr(l10n_wordentry_hide, "Hide words"));
         for (EditText e : boxes) e.setTransformationMethod(on ? PasswordTransformationMethod.getInstance() : null);
         if (any1 != null) { any1.setTransformationMethod(on ? PasswordTransformationMethod.getInstance() : null); any2.setTransformationMethod(on ? PasswordTransformationMethod.getInstance() : null); }
         suggScroll.setVisibility(on ? View.INVISIBLE : View.VISIBLE);

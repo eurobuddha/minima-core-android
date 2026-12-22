@@ -8983,4 +8983,22 @@
     </plurals>
     <string name="l10n_update_in_progress_title" formatted="false">"Update being installed"</string>
     <string name="l10n_update_in_progress_body" formatted="false">"The node was stopped for an update that Android is installing. It starts again by itself when the install finishes, or if it is declined or fails."</string>
+    <!-- 2.2.229: the seed word box (WordEntry), PandaMinima -->
+    <string name="l10n_wordentry_any_min">"A phrase needs at least %1$d characters."</string>
+    <string name="l10n_wordentry_any_dash" formatted="false">"A phrase cannot start with \"-\"."</string>
+    <string name="l10n_wordentry_any_chars" formatted="false">"A phrase restored by the node cannot contain \" ; : [ ] { } or a line break."</string>
+    <string name="l10n_wordentry_any_is_words" formatted="false">"These are 24 list words: enter them in the word boxes instead."</string>
+    <string name="l10n_wordentry_any_typo" formatted="false">"This looks like list words with a mistake in them: check them in the word boxes."</string>
+    <string name="l10n_wordentry_hide" formatted="false">"Hide words"</string>
+    <string name="l10n_wordentry_show" formatted="false">"Show words"</string>
+    <string name="l10n_wordentry_clear" formatted="false">"Clear all"</string>
+    <string name="l10n_wordentry_any_warn" formatted="false">"Only use this to RESTORE a wallet that was made with exactly this phrase. Anyone who guesses a short or well-known phrase can take everything on it. Capital letters, spaces and punctuation all count: type it exactly as it was made, twice."</string>
+    <string name="l10n_wordentry_any_field1" formatted="false">"Your phrase"</string>
+    <string name="l10n_wordentry_any_field2" formatted="false">"The same phrase again"</string>
+    <string name="l10n_wordentry_any_mismatch" formatted="false">"The two copies of the phrase are not the same."</string>
+    <string name="l10n_wordentry_word_bad">"Word %1$d is empty or not one of the 2048 words."</string>
+    <string name="l10n_wordentry_use_boxes" formatted="false">"Use the 24 word boxes instead"</string>
+    <string name="l10n_wordentry_not_list" formatted="false">"My phrase is not 24 list words"</string>
+    <string name="l10n_wordentry_all" formatted="false">"All 24 words entered"</string>
+    <string name="l10n_wordentry_count">"%1$d of 24 words"</string>
 </resources>
