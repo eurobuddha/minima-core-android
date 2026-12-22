@@ -229,6 +229,7 @@ public class MakerService extends Service {
                 if (now - lastRegisterMs >= REREGISTER_GAP_MS) { lastRegisterMs = now; node.reRegister(); }
                 return;
             }
+            if (com.eurobuddha.dexicon.IdleCheck.sSleepWhenIdle && maybeSleep()) return;   // 2.2.231: PandaMinima
             ActivityLog.track(node, db, MakerService.this::changed);   // BOOK/POOL rows need no relay or identity
             runPendingRepublish();
             // ② Pools: PandaPools' keep-alive (keep-fresh, stranding alarm, re-announce, collections), at most every 5 min.
@@ -252,6 +253,28 @@ public class MakerService extends Service {
             });
         }
     };
+
+    // ---- 2.2.231 (PandaMinima): sleep while there is nothing to trade or settle ----
+    static final long IDLE_CHECK_MS = 60_000, IDLE_SLEEP_AFTER_MS = 5 * 60_000;
+    private long lastIdleCheckMs, idleSinceMs;
+
+    /** Checked once a minute; sleeps once every check for 5 minutes found nothing (IdleCheck.busy null). */
+    private boolean maybeSleep() {
+        long now = System.currentTimeMillis();
+        if (now - lastIdleCheckMs < IDLE_CHECK_MS) return false;
+        lastIdleCheckMs = now;
+        String busy = com.eurobuddha.dexicon.IdleCheck.busy(this, db);
+        if (busy != null) { idleSinceMs = 0; return false; }
+        if (idleSinceMs == 0) { idleSinceMs = now; return false; }
+        if (now - idleSinceMs < IDLE_SLEEP_AFTER_MS) return false;
+        log("idle: no pool, market, order, swap or settlement - sleeping until Dexicon is opened");
+        started = false;
+        h.removeCallbacksAndMessages(null);
+        HeartbeatReceiver.cancel(this);
+        try { if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE); else stopForeground(true); } catch (Exception ignored) {}
+        stopSelf();
+        return true;
+    }
 
     static final String PREFS_REPUBLISH = "dexicon_pool_republish";
 

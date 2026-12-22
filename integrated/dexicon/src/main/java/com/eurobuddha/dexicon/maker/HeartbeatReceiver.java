@@ -25,6 +25,16 @@ public class HeartbeatReceiver extends BroadcastReceiver {
         catch (Exception ignored) { }
     }
 
+    /** 2.2.231: the idle service stops its heartbeat; the next start schedules it again. */
+    public static void cancel(Context ctx) {
+        try {
+            AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+            PendingIntent pi = PendingIntent.getBroadcast(ctx, REQUEST_CODE, new Intent(ctx, HeartbeatReceiver.class),
+                    PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
+            if (am != null && pi != null) { am.cancel(pi); pi.cancel(); }
+        } catch (Exception ignored) {}
+    }
+
     public static void schedule(Context ctx) {
         try {
             AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);

@@ -33,6 +33,7 @@ final class IntegratedApps {
             com.eurobuddha.terminalide.ide.ScriptsView.sFullIds = true;
             com.eurobuddha.mail.MainActivity.sFullIds = true;   // 2.2.224
             com.eurobuddha.wallet.SweepFlow.sForgetSpent = true;   // 2.2.227: Forget proven-spent sweep records
+            com.eurobuddha.dexicon.IdleCheck.sSleepWhenIdle = true;   // 2.2.231: Dexicon sleeps when nothing is live
         }
         com.eurobuddha.wallet.MainActivity.installScreenshotPolicy(() ->
                 com.eurobuddha.minimacore.MinimaApplication.screenshotsAllowed(context));

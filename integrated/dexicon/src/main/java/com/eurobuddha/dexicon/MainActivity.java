@@ -1940,6 +1940,8 @@ public class MainActivity extends com.eurobuddha.pandapools.MainActivity {
         // backup's file picker must restart My pools' fast "confirming" poll, not wait for a page switch.
         if (chromeRoot != null) { poolPageShown(tab); if (tab2 >= 0) poolPageShown(tab2); }
         FOREGROUND = true;
+        // 2.2.231 (PandaMinima): the background service may have slept while Dexicon was closed - wake it with the screen.
+        if (IdleCheck.sSleepWhenIdle) try { ContextCompat.startForegroundService(this, new Intent(this, MakerService.class)); } catch (Exception ignored) {}
         startCcyGlow();   // the pill survived the pause; re-arm exactly one animator on it
         if (node != null && !paired) node.reRegister();   // back from the node app's Apps screen: re-ask at once
         applySettings();
