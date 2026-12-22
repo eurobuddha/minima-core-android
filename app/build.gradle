@@ -532,8 +532,8 @@ android {
         // 2.2.220: PandaMinima battery screen - opening it no longer re-reads a Keets switch that is saved but not yet restarted (it flipped the running node's DHT mode).
         // 2.2.221: PandaMinima - the node notification's block line is not redrawn on every block while the screen is off; it is redrawn when the screen comes on.
         // 2.2.222: PandaMinima - after Reset Minima or the move to block-based keys, Dexicon's AtomiX swap identity (a key of the old wallet) is replaced by one of the new wallet's keys once its node is up, when Dexicon holds nothing on the old keys; before, AtomiX halted for good.
-        versionCode 507
-        versionName "2.2.237"
+        versionCode 508
+        versionName "2.2.238"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.
