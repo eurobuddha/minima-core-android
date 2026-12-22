@@ -183,11 +183,11 @@ public class ChatBackupActivity extends AppCompatActivity {
         android.widget.ScrollView scroll = new android.widget.ScrollView(this);
         scroll.addView(column);
 
-        new LanguageDialog(this)
+        androidx.appcompat.app.AlertDialog shown = new LanguageDialog(this)
                 .setTitle(Language.msg(l10n_chatbak_confirm_title))
                 .setView(scroll)
                 .setPositiveButton(Language.msg(l10n_wallet_restore), (d, w) -> {
-                    if (!"RESTORE".contentEquals(typed.getText().toString().trim().toUpperCase(Locale.UK))) {
+                    if (!TypedConfirm.matches(typed.getText())) {
                         Language.setText(restoreStatus, Language.msg(l10n_backup_not_confirmed));
                         return;
                     }
@@ -195,6 +195,7 @@ public class ChatBackupActivity extends AppCompatActivity {
                 })
                 .setNegativeButton(Language.msg(l10n_common_cancel), null)
                 .show();
+        TypedConfirm.gate(shown, typed);   // 2.2.232: greyed out until scrolled to the end and RESTORE typed
     }
 
     private void stageAndRestart(ChatBackup.Contents c) {

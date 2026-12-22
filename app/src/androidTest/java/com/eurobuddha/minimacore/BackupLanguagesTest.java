@@ -128,8 +128,13 @@ public class BackupLanguagesTest {
                 screen.onActivity(a->{secure(a);assertEquals(t(l10n_backup_selected,fixture.getName()),((TextView)a.findViewById(R.id.backup_restore_status)).getText().toString());});
             }
             // Incomplete REST must never be mistaken for RESTORE in any locale.
+            if(com.eurobuddha.minimacore.BuildConfig.PANDAMINIMA){   // 2.2.232: greyed out until RESTORE is typed
+                onView(withText(t(l10n_wallet_restore))).inRoot(isDialog()).check(matches(org.hamcrest.Matchers.not(androidx.test.espresso.matcher.ViewMatchers.isEnabled())));
+                onView(withText(t(l10n_common_cancel))).inRoot(isDialog()).perform(click());
+            }else{
             onView(withText(t(l10n_wallet_restore))).inRoot(isDialog()).perform(click());
             screen.onActivity(a->assertEquals(t(l10n_backup_not_confirmed),((TextView)a.findViewById(R.id.backup_restore_status)).getText().toString()));
+            }
             assertEquals(ResyncSession.State.IDLE,ResyncSession.get().state());
             screen.onActivity(a->{LinearLayout rows=a.findViewById(R.id.backup_restore_files);
                 for(int i=0;i<rows.getChildCount();i++){

@@ -35,7 +35,6 @@ import com.eurobuddha.minimacore.utils.Peers;
 
 import java.io.File;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * Restore this node from a backup file - the route the node's own UI never had.
@@ -246,12 +245,12 @@ public class RestoreFileActivity extends AppCompatActivity {
         int pad = Math.round(20 * getResources().getDisplayMetrics().density);
         typed.setPadding(pad, pad, pad, pad);
 
-        new LanguageDialog(this)
+        androidx.appcompat.app.AlertDialog shown = new LanguageDialog(this)
                 .setTitle(Language.msg(l10n_backup_replace_title))
                 .setMessage(Language.msg(l10n_backup_replace_warning, selected))
                 .setView(typed)
                 .setPositiveButton(Language.msg(l10n_wallet_restore), (d, w) -> {
-                    if (!"RESTORE".contentEquals(typed.getText().toString().trim().toUpperCase(Locale.UK))) {
+                    if (!TypedConfirm.matches(typed.getText())) {
                         setTextIfChanged(status, Language.msg(l10n_backup_not_confirmed));
                         return;
                     }
@@ -271,6 +270,7 @@ public class RestoreFileActivity extends AppCompatActivity {
                 })
                 .setNegativeButton(Language.msg(l10n_common_cancel), null)
                 .show();
+        TypedConfirm.gate(shown, typed);   // 2.2.232: greyed out until scrolled to the end and RESTORE typed
     }
 
     private void launch(ResyncJob job) {
