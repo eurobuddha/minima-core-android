@@ -9001,4 +9001,12 @@
     <string name="l10n_wordentry_not_list" formatted="false">"My phrase is not 24 list words"</string>
     <string name="l10n_wordentry_all" formatted="false">"All 24 words entered"</string>
     <string name="l10n_wordentry_count">"%1$d of 24 words"</string>
+    <string name="l10n_history_backfill" formatted="false">"Backfill from block.minima.global"</string>
+    <string name="l10n_history_backfill_body">"A resync keeps only today\'s chain, so older transactions are not on this phone. This looks up this wallet\'s %1$d addresses on the block.minima.global explorer and adds the transactions it finds.\n\n• Your addresses are sent to block.minima.global.\n• Added rows say they came from the explorer, not from this node.\n• Rows already here are not changed."</string>
+    <string name="l10n_history_backfill_go" formatted="false">"Backfill"</string>
+    <string name="l10n_history_backfill_progress">"Backfill: address %1$d of %2$d · %3$d added"</string>
+    <string name="l10n_history_backfill_done">"Backfill done: %1$d added, %2$d already here, %3$d skipped"</string>
+    <string name="l10n_history_backfill_failed">"Stopped early: %1$s. Run it again to continue."</string>
+    <string name="l10n_history_backfill_not_ready" formatted="false">"This wallet\'s addresses are not loaded yet. Tap Sync, then try again."</string>
+    <string name="l10n_history_backfill_source" formatted="false">"Source: block.minima.global explorer (not from this node)"</string>
 </resources>

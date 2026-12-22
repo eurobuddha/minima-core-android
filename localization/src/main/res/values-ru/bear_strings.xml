@@ -9083,4 +9083,12 @@
     <string name="l10n_wordentry_not_list" formatted="false">"Моя фраза — не 24 слова из списка"</string>
     <string name="l10n_wordentry_all" formatted="false">"Введены все 24 слова"</string>
     <string name="l10n_wordentry_count">"%1$d из 24 слов"</string>
+    <string name="l10n_history_backfill" formatted="false">"Дополнить из block.minima.global"</string>
+    <string name="l10n_history_backfill_body">"После ресинхронизации остаётся только текущая цепочка, поэтому старых транзакций на этом телефоне нет. Будут найдены %1$d адресов этого кошелька в обозревателе block.minima.global, и найденные транзакции будут добавлены.\n\n• Ваши адреса отправляются на block.minima.global.\n• Добавленные записи помечены как полученные из обозревателя, а не от этого узла.\n• Уже имеющиеся записи не меняются."</string>
+    <string name="l10n_history_backfill_go" formatted="false">"Дополнить"</string>
+    <string name="l10n_history_backfill_progress">"Дополнение: адрес %1$d из %2$d · добавлено %3$d"</string>
+    <string name="l10n_history_backfill_done">"Дополнение завершено: добавлено %1$d, уже было %2$d, пропущено %3$d"</string>
+    <string name="l10n_history_backfill_failed">"Остановлено досрочно: %1$s. Запустите снова, чтобы продолжить."</string>
+    <string name="l10n_history_backfill_not_ready" formatted="false">"Адреса этого кошелька ещё не загружены. Нажмите «Синхронизировать» и попробуйте снова."</string>
+    <string name="l10n_history_backfill_source" formatted="false">"Источник: обозреватель block.minima.global (не этот узел)"</string>
 </resources>

@@ -288,6 +288,7 @@ public final class HistoryScreen extends android.view.ContextThemeWrapper {
         if (chainBlock > 0) s = Language.join(s, " · ", Language.msg(l10n_history_synced_block, chainBlock));
         String last = db.getMeta("last_sync_ts", "");
         if (!last.isEmpty()) { try { s = Language.join(s, " · ", relative(Long.parseLong(last))); } catch (Exception ignored) {} }
+        if (backfillNote != null) s = Language.join(s, "\n", backfillNote);   // 2.2.234
         Language.setText(status, s);
     }
 
@@ -311,6 +312,7 @@ public final class HistoryScreen extends android.view.ContextThemeWrapper {
         kv(box, Language.msg(l10n_history_amount), (e.incoming ? "+" : e.direction.equals("sent") ? "−" : "") + Util.tidyAmount(e.amount) + " " + e.tokenName);
         kv(box, "Created at height (not confirmation)", String.valueOf(e.block));
         showChainStatus(box,e.txpowid);
+        explorerSource(box, e.txpowid);   // 2.2.234
         kv(box, Language.msg(l10n_history_date_time), Language.stamp(e.timemilli, "yMMMdHms"));
         copyRow(box, Language.msg(l10n_history_txpow), e.txpowid);
         if (!Util.isMinima(e.tokenid)) copyRow(box, Language.msg(l10n_history_token), e.tokenid);
@@ -518,11 +520,13 @@ public final class HistoryScreen extends android.view.ContextThemeWrapper {
         m.getMenu().add(0, 3, 1, Language.msg(l10n_history_export_csv));
         m.getMenu().add(0, 2, 2, Language.msg(l10n_history_import_history));
         m.getMenu().add(0, 4, 3, Language.msg(l10n_history_hide_foreign)).setCheckable(true).setChecked(hideForeign);
+        if (HistoryExplorer.sEnabled) m.getMenu().add(0, 5, 4, Language.msg(l10n_history_backfill));   // 2.2.234
         m.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
                 case 1: exportLauncher.launch("minima-history.json"); return true;
                 case 3: csvLauncher.launch("minima-history.csv"); return true;
                 case 2: importLauncher.launch(new String[]{"application/json", "*/*"}); return true;
+                case 5: confirmBackfill(); return true;
                 case 4:
                     hideForeign = !hideForeign;
                     io.execute(() -> db.setMeta("hide_foreign", hideForeign ? "true" : "false"));
@@ -532,6 +536,59 @@ public final class HistoryScreen extends android.view.ContextThemeWrapper {
             }
         });
         m.show();
+    }
+
+    // ---- 2.2.234 (PandaMinima): backfill from the block.minima.global explorer ----
+    private boolean backfilling;
+
+    private void confirmBackfill() {
+        if (backfilling) return;
+        final Ownership snapshot = own;
+        if (!snapshot.isLoaded()) { Language.setText(status, Language.msg(l10n_history_backfill_not_ready)); return; }
+        final List<String> addresses = HistoryExplorer.addresses(snapshot);
+        if (addresses.isEmpty()) { Language.setText(status, Language.msg(l10n_history_backfill_not_ready)); return; }
+        new LanguageDialog(this)
+                .setTitle(Language.msg(l10n_history_backfill))
+                .setMessage(Language.msg(l10n_history_backfill_body, addresses.size()))
+                .setPositiveButton(Language.msg(l10n_history_backfill_go), (d, w) -> backfill(addresses, snapshot))
+                .setNegativeButton(Language.msg(l10n_common_cancel), null)
+                .show();
+    }
+
+    private void backfill(List<String> addresses, Ownership snapshot) {
+        backfilling = true;
+        backfillNote(Language.msg(l10n_history_backfill_progress, 0, addresses.size(), 0));
+        io.execute(() -> {
+            HistoryExplorer.Result r = HistoryExplorer.run(addresses, snapshot, db, (at, of, added) ->
+                    ui.post(() -> { if (!closed) backfillNote(Language.msg(l10n_history_backfill_progress, at, of, added)); }));
+            ui.post(() -> {
+                backfilling = false;
+                if (closed) return;
+                explorerRows = null;
+                CharSequence done = Language.msg(l10n_history_backfill_done, r.added, r.known, r.skippedTokens + r.skippedForeign);
+                backfillNote(r.error == null ? done : Language.join(done, "\n", Language.msg(l10n_history_backfill_failed, r.error)));
+                reloadList();
+            });
+        });
+    }
+
+    /** The backfill's progress / result: a line under the status line that a list reload keeps. */
+    private CharSequence backfillNote;
+    private void backfillNote(CharSequence note) { backfillNote = note; updateStatus(); }
+
+    private java.util.Set<String> explorerRows;
+
+    /** Rows the backfill added say where they came from. */
+    private void explorerSource(LinearLayout box, String txpowid) {
+        if (!HistoryExplorer.sEnabled || txpowid == null) return;
+        if (explorerRows == null) explorerRows = HistoryExplorer.rows(db);
+        if (!explorerRows.contains(txpowid.toLowerCase(java.util.Locale.ROOT))) return;
+        TextView note = new TextView(this);
+        Language.setText(note, Language.msg(l10n_history_backfill_source));
+        note.setTextColor(HistoryDesign.ACCENT);
+        note.setTextSize(12f);
+        note.setPadding(0, dp(6), 0, dp(2));
+        box.addView(note);
     }
 
     /** Write the whole local DB to a user-chosen JSON file (Downloads, Drive, …). */

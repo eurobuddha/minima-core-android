@@ -8960,4 +8960,12 @@
     <string name="l10n_wordentry_not_list" formatted="false">"我的助记词不是 24 个列表单词"</string>
     <string name="l10n_wordentry_all" formatted="false">"已输入全部 24 个单词"</string>
     <string name="l10n_wordentry_count">"已输入 %1$d / 24 个单词"</string>
+    <string name="l10n_history_backfill" formatted="false">"从 block.minima.global 补全"</string>
+    <string name="l10n_history_backfill_body">"重新同步后只保留当前链，因此此手机上没有较早的交易。将在 block.minima.global 浏览器中查找此钱包的 %1$d 个地址，并添加找到的交易。\n\n• 您的地址会发送到 block.minima.global。\n• 添加的记录会标明来自浏览器，而非此节点。\n• 已有的记录不会更改。"</string>
+    <string name="l10n_history_backfill_go" formatted="false">"补全"</string>
+    <string name="l10n_history_backfill_progress">"补全：第 %1$d 个地址，共 %2$d 个 · 已添加 %3$d"</string>
+    <string name="l10n_history_backfill_done">"补全完成：添加 %1$d，已有 %2$d，跳过 %3$d"</string>
+    <string name="l10n_history_backfill_failed">"提前停止：%1$s。再次运行即可继续。"</string>
+    <string name="l10n_history_backfill_not_ready" formatted="false">"此钱包的地址尚未加载。请点击同步后重试。"</string>
+    <string name="l10n_history_backfill_source" formatted="false">"来源：block.minima.global 浏览器（非此节点）"</string>
 </resources>

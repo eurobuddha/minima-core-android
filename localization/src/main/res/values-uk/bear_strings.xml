@@ -9083,4 +9083,12 @@
     <string name="l10n_wordentry_not_list" formatted="false">"Моя фраза — не 24 слова зі списку"</string>
     <string name="l10n_wordentry_all" formatted="false">"Введено всі 24 слова"</string>
     <string name="l10n_wordentry_count">"%1$d з 24 слів"</string>
+    <string name="l10n_history_backfill" formatted="false">"Доповнити з block.minima.global"</string>
+    <string name="l10n_history_backfill_body">"Після ресинхронізації залишається лише поточний ланцюжок, тому старих транзакцій на цьому телефоні немає. Буде знайдено %1$d адрес цього гаманця в оглядачі block.minima.global, і знайдені транзакції буде додано.\n\n• Ваші адреси надсилаються на block.minima.global.\n• Додані записи позначено як отримані з оглядача, а не від цього вузла.\n• Наявні записи не змінюються."</string>
+    <string name="l10n_history_backfill_go" formatted="false">"Доповнити"</string>
+    <string name="l10n_history_backfill_progress">"Доповнення: адреса %1$d з %2$d · додано %3$d"</string>
+    <string name="l10n_history_backfill_done">"Доповнення завершено: додано %1$d, уже було %2$d, пропущено %3$d"</string>
+    <string name="l10n_history_backfill_failed">"Зупинено достроково: %1$s. Запустіть знову, щоб продовжити."</string>
+    <string name="l10n_history_backfill_not_ready" formatted="false">"Адреси цього гаманця ще не завантажено. Натисніть «Синхронізувати» і спробуйте знову."</string>
+    <string name="l10n_history_backfill_source" formatted="false">"Джерело: оглядач block.minima.global (не цей вузол)"</string>
 </resources>
