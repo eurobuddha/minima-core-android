@@ -56,16 +56,17 @@
     <string name="l10n_move_seed_help" formatted="false">"Keeping your phrase keeps your ETH address and Dexicon identity. A new phrase gives a fresh wallet: write it down before anything moves."</string>
     <string name="l10n_move_seed_same" formatted="false">"Keep my current phrase"</string>
     <string name="l10n_move_seed_new" formatted="false">"New 24 words"</string>
-    <string name="l10n_move_seed_any" formatted="false">"My own phrase"</string>
+    <string name="l10n_move_seed_any" formatted="false">"Enter a different phrase"</string>
     <string name="l10n_move_words_title" formatted="false">"Write down your new 24 words"</string>
     <string name="l10n_move_words_help" formatted="false">"These words will hold all your funds. Write them on paper, in this order. Next you type them back."</string>
     <string name="l10n_move_words_done" formatted="false">"I have written them down"</string>
     <string name="l10n_move_typeback_title" formatted="false">"Type your new words back"</string>
     <string name="l10n_move_typeback_wrong" formatted="false">"That is not the phrase shown. Check your paper and try again."</string>
-    <string name="l10n_move_any_title" formatted="false">"Enter the new phrase"</string>
+    <string name="l10n_move_any_title" formatted="false">"Enter a different phrase"</string>
     <string name="l10n_move_any_help" formatted="false">"Use the word boxes, or \"My phrase is not 24 list words\" for your own phrase. Write it down exactly: capitals and spaces count. Anyone who guesses a short or well-known phrase can take your funds."</string>
     <string name="l10n_move_any_same" formatted="false">"That is this node's current phrase. Choose \"Keep my current phrase\" instead."</string>
-    <string name="l10n_move_seed_same_unsafe">"This phrase cannot be kept. One of this node's keys has signed %1$s times, and a phrase can be kept only while every key is well below %2$s. Past that, block-based keys would sign with one-time keys this node has already used, and that can expose your funds. Choose a new phrase: your funds move to it."</string>
+    <string name="l10n_move_any_same_blocked" formatted="false">"That is this node's current phrase, and it cannot be kept in block mode. Choose \"New 24 words\", or enter a phrase that is not this node's."</string>
+    <string name="l10n_move_seed_same_unsafe">"Your current phrase cannot be kept. This node counts %1$s uses on one of its keys (a restore counts every key up to the key uses entered), and a phrase can be kept only while every key is well below %2$s. Past that, block-based keys would sign with one-time keys this phrase may already have used, and that can expose your funds. Choose new words: your funds move to them."</string>
     <string name="l10n_move_any_classic">"Use a phrase that never ran a classic node, or one whose classic keys each signed fewer than %1$s times. A phrase used more than that is not safe with block-based keys. If you are not sure, choose new words."</string>
     <string name="l10n_move_seed_same_late">"The phrase cannot be kept after all: one of this node's keys has now signed %1$s times and the limit is %2$s. Nothing was wiped. Your funds are at %3$s, which only this phrase opens in block mode. Do not rebuild on this phone. Ask for help before doing anything else."</string>
     <string name="l10n_move_deriving" formatted="false">"Working out the new wallet's address…"</string>

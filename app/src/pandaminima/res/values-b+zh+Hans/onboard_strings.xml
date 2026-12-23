@@ -56,16 +56,17 @@
     <string name="l10n_move_seed_help" formatted="false">"保留助记词会保留您的 ETH 地址和 Dexicon 身份。新的助记词会生成一个全新的钱包：在转移任何东西之前先把它抄下来。"</string>
     <string name="l10n_move_seed_same" formatted="false">"保留我当前的助记词"</string>
     <string name="l10n_move_seed_new" formatted="false">"新的 24 个单词"</string>
-    <string name="l10n_move_seed_any" formatted="false">"我自己的助记词"</string>
+    <string name="l10n_move_seed_any" formatted="false">"输入另一个助记词"</string>
     <string name="l10n_move_words_title" formatted="false">"抄下您的 24 个新单词"</string>
     <string name="l10n_move_words_help" formatted="false">"这些单词将掌管您的全部资金。请按顺序抄在纸上。接下来您需要把它们输入回来。"</string>
     <string name="l10n_move_words_done" formatted="false">"我已经抄好了"</string>
     <string name="l10n_move_typeback_title" formatted="false">"输入您的新单词"</string>
     <string name="l10n_move_typeback_wrong" formatted="false">"这不是显示的助记词。请核对您的纸条后再试。"</string>
-    <string name="l10n_move_any_title" formatted="false">"输入新的助记词"</string>
+    <string name="l10n_move_any_title" formatted="false">"输入另一个助记词"</string>
     <string name="l10n_move_any_help" formatted="false">"使用单词框，或用“我的助记词不是 24 个列表单词”输入您自己的助记词。请准确抄下：大小写和空格都有区别。任何猜中简短或常见助记词的人都能拿走您的资金。"</string>
     <string name="l10n_move_any_same" formatted="false">"这就是此节点当前的助记词。请改选“保留我当前的助记词”。"</string>
-    <string name="l10n_move_seed_same_unsafe">"此助记词不能保留。此节点的一个密钥已签名 %1$s 次，而只有每个密钥都明显低于 %2$s 时才能保留助记词。超过后，基于区块的密钥会使用此节点已用过的一次性密钥签名，这可能暴露您的资金。请选择新的助记词：您的资金会转移到新助记词。"</string>
+    <string name="l10n_move_any_same_blocked" formatted="false">"这是此节点当前的助记词，在区块模式下不能保留。请选择“新的 24 个单词”，或输入不属于此节点的助记词。"</string>
+    <string name="l10n_move_seed_same_unsafe">"您当前的助记词不能保留。此节点的一个密钥计有 %1$s 次使用（恢复时，每个密钥都按输入的密钥使用次数计算），而只有每个密钥都明显低于 %2$s 时才能保留助记词。超过后，基于区块的密钥会使用此助记词可能已用过的一次性密钥签名，这可能暴露您的资金。请选择新的单词：您的资金会转移到新单词。"</string>
     <string name="l10n_move_any_classic">"请使用从未运行过经典节点的助记词，或其每个经典密钥签名都少于 %1$s 次的助记词。超过此次数的助记词在基于区块的密钥下不安全。如不确定，请选择新单词。"</string>
     <string name="l10n_move_seed_same_late">"最终无法保留此助记词：此节点的一个密钥现已签名 %1$s 次，上限为 %2$s。未清除任何内容。您的资金在 %3$s，只有此助记词在区块模式下才能打开。不要在这部手机上重建。在做任何其他操作之前请先寻求帮助。"</string>
     <string name="l10n_move_deriving" formatted="false">"正在计算新钱包的地址…"</string>

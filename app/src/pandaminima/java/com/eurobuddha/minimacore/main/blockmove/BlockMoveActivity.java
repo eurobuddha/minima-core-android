@@ -181,9 +181,20 @@ public class BlockMoveActivity extends AppCompatActivity {
     private void seedChoice() {
         // 2.2.178: the phrase may be kept only while no classic key has reached the one-time keys block mode signs with.
         boolean keep = samePhraseAllowed();
-        show(R.string.l10n_move_seed_title, keep ? Language.msg(R.string.l10n_move_seed_help)
-                : Language.join(Language.msg(R.string.l10n_move_seed_help), "\n\n", samePhraseRefusal()));
-        if (keep) button(true, R.string.l10n_move_seed_same, v -> { kind = BlockMoveState.SAME; chosenPhrase = null; derive(); });
+        show(R.string.l10n_move_seed_title, Language.msg(R.string.l10n_move_seed_help));
+        // 2.2.239 (owner): the keep choice is always on screen. When it cannot be taken it is greyed out with the reason
+        // directly under it; hiding it left the user typing their own phrase into "My own phrase", which then refused it.
+        View same = button(keep, R.string.l10n_move_seed_same, keep ? v -> { kind = BlockMoveState.SAME; chosenPhrase = null; derive(); } : null);
+        if (!keep) {
+            same.setEnabled(false);
+            same.setAlpha(0.45f);
+            TextView why = new TextView(this);
+            Language.setText(why, samePhraseRefusal());
+            why.setTextColor(getColor(R.color.core_text));
+            why.setTextSize(13f);
+            why.setPadding(0, dp(4), 0, dp(16));
+            options.addView(why);
+        }
         button(!keep, R.string.l10n_move_seed_new, v -> newWords());
         button(false, R.string.l10n_move_seed_any, v -> ownPhrase());
         button(false, R.string.l10n_move_cancel, v -> finish());
@@ -241,7 +252,9 @@ public class BlockMoveActivity extends AppCompatActivity {
         button(true, R.string.l10n_onboard_continue, v -> SeedEntry.resolve(this, w, (phrase, asTyped) -> {
             MiniData base = BlockMoveKeys.baseSeed(phrase, asTyped);
             if (currentBase != null && base.isEqual(currentBase)) {
-                Language.setText(note, Language.msg(R.string.l10n_move_any_same)); return;
+                Language.setText(note, samePhraseAllowed() ? Language.msg(R.string.l10n_move_any_same)
+                        : Language.join(Language.msg(R.string.l10n_move_any_same_blocked), "\n\n", samePhraseRefusal()));
+                return;
             }
             kind = BlockMoveState.ANY; chosenPhrase = phrase; chosenAny = asTyped;
             derive();
@@ -851,12 +864,13 @@ public class BlockMoveActivity extends AppCompatActivity {
         Language.setText(note, "");
     }
 
-    private void button(boolean primary, int label, View.OnClickListener click) {
+    private View button(boolean primary, int label, View.OnClickListener click) {
         View b = getLayoutInflater().inflate(primary ? R.layout.pandaminima_onboarding_primary
                 : R.layout.pandaminima_onboarding_outlined, options, false);
         Language.setText((TextView) b, Language.msg(label));
-        b.setOnClickListener(click);
+        if (click != null) b.setOnClickListener(click);
         options.addView(b);
+        return b;
     }
 
     private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
