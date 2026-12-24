@@ -533,8 +533,8 @@ android {
         // 2.2.221: PandaMinima - the node notification's block line is not redrawn on every block while the screen is off; it is redrawn when the screen comes on.
         // 2.2.222: PandaMinima - after Reset Minima or the move to block-based keys, Dexicon's AtomiX swap identity (a key of the old wallet) is replaced by one of the new wallet's keys once its node is up, when Dexicon holds nothing on the old keys; before, AtomiX halted for good.
         // 2.2.239: PandaMinima move to block-based keys - "Keep my current phrase" is always shown; when the phrase cannot be kept it is greyed out with the reason under it (it was hidden). "My own phrase" is now "Enter a different phrase", and typing the current phrase there no longer points at a button that is not shown.
-        versionCode 509
-        versionName "2.2.239"
+        versionCode 510
+        versionName "2.2.240"
 
         buildConfigField "boolean", "PANDAMONIUM", "false"
         // INTEGRATED: embedded integrated apps + the Dexicon tab + the drawer (2.2.156). True for pandamonium and block.
